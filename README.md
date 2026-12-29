@@ -45,6 +45,22 @@ Measured on one PC: RTX 5070 12 GB, Ryzen 7 8700F, 32 GB, 1080p, native version.
 
 **Known limits:** 4K at native resolution does not fit in 12 GB (4 to 8 FPS). Other programs that use the graphics card, such as a 3D render in the background, cut these numbers in half. How each figure was taken is in the [test results](TEST_RESULTS.md).
 
+## What works
+
+As of v1.0.0, on the PC above:
+
+| Part | Status |
+|---|---|
+| Start, city, playing and closing, native version | Works, played |
+| DLSS, Ray Reconstruction, neural rendering, frame generation 2× to 4× | Works, measured in the game |
+| F10 panel, launcher, updates page | Works |
+| Drill, photo mode, Esc, menu tabs, weapon wheel with the mouse | Played in an earlier build, not again in this one |
+| Shorter waits for late shaders | New. Passes its tests, not yet seen at work in play |
+| Classic version | Passes its tests, except four of the old shader cache's. Not played in this version |
+| Radeon and Arc | Experimental. Automatic tests only |
+| 4K at native resolution on 12 GB | Too slow to play |
+| Linux | Not supported for now, see the [roadmap](docs/ROADMAP.md) |
+
 ## Graphics cards
 
 | | GeForce RTX | Radeon | Arc |
@@ -103,6 +119,23 @@ DUVALBR can also run the game as a Windows program of its own, made on your PC f
 The native version comes from Hustler, Darner and LarpSandwich Native, among others; see [ATTRIBUTION.md](ATTRIBUTION.md).
 
 ---
+
+## How it works
+
+The game's processor code is ordinary x86-64, so it runs as it is. What a PC lacks is the console around it, and DUVALBR supplies that:
+
+- **Loader** (`larp-loader`, `larp-pe`): a PE32+ loader that maps your copy of the program, lets Windows do the relocation and the TLS set-up, and connects its imports.
+- **System** (`larp-hle`): the console's own libraries written anew, among them `xgameruntime`, `xmem` and `d3d12_xs`, with DirectStorage reads, saves, sound and controllers.
+- **Graphics** (`larp-gpu`): the console's D3D12 calls carried out on the PC's Direct3D 12: command lists, descriptor heaps, root signatures and pipelines.
+- **Shaders** (`larp-shader`): a recompiler that takes the console GPU's RDNA2 code and writes DXIL for your card. Programs that need care have HLSL replacements in `shaders/`.
+- **Formats** (`larp-formats`): tiled textures, BCPack, and XMA2 and Opus sound.
+- **Native version** (`native/`): makes a Windows program from your copy of the game, with a renderer of its own in `duvalbr-pc`.
+
+There is more in [how it behaves](docs/TECHNICAL_REPORT.md) and in [the native renderer](native/docs/PC_RENDER.md).
+
+## Tests
+
+More than 7,000 automatic tests cover the port and its launcher, run with `cargo test` in the main folder, in `native` and in `launcher/src-tauri`. A handful fail, and [TEST_RESULTS.md](TEST_RESULTS.md) says which and why, together with everything measured in the game.
 
 ## Building from source (Windows x64)
 
