@@ -54,7 +54,7 @@ pub use script_null::answer_gone_objects;
 pub use script_guard::enable_script_guard;
 pub use frame_batch_take::{enable_frame_batch_take, frame_batch_waits};
 pub use after::call_after;
-pub use detour::{DetourError, call_site, call_stub, detour, jmp_site, near_data, patch, replace};
+pub use detour::{DetourError, call_site, call_stub, detour, jmp_site, jump_stub, near_data, patch, replace};
 pub use prepare::{PrepareError, PreparedImage, prepare};
 pub use relocate::{MoveError, Moved, function_ends, move_data};
 pub use replay::{MAX_ADDED, detour_found, replay_bytes, replay_dirty, replay_for, replay_install, replayed};

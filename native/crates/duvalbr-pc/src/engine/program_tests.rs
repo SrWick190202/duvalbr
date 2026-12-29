@@ -124,6 +124,23 @@ const CHANGED: &[(usize, &str)] = &[
     (0x000A_8B7C, "how small an object the reflections keep, through an opening"),
     (0x01DF_5040, "the start of the levels of detail"),
     (0x0235_6CC2, "whether the pause menu has Exit Game"),
+    (0x055D_43A0, "the events of batches"),
+    (0x00AD_5DB0, "the locks of batches"),
+    (0x0005_4982, "the pool of small jobs, empty"),
+    (0x0256_FD63, "the pool of small jobs, given back"),
+    (0x00E5_0F92, "a slot shown too early"),
+    (0x02E1_DD38, "an area cleared after it is filled"),
+    (0x0057_381C, "the list of pairs"),
+    (0x02FE_B48, "the bodies of a pair"),
+    (0x051C_34DC, "the bodies of a pair, looked up again"),
+    (0x051C_3608, "the bodies of a pair, the last time"),
+    (0x0131_A8B8, "what hangs on an object that breaks"),
+    (0x0131_A8EB, "the bone it hangs on"),
+    (0x0202_15C5, "someone without a physical body"),
+    (0x0202_6FD2, "a foot without a physical body"),
+    (0x04F0_1507, "what swings on a body"),
+    (0x0086_95C3, "what swings on a body, one more"),
+    (0x050E_7329, "an interior without bounds"),
 ];
 
 #[test]
@@ -141,6 +158,7 @@ fn every_change_of_the_engine_fits_the_program_and_the_others() {
         // Match startup order. The audio queue must coexist with the decoder hooks.
         duvalbr_sound::install(laid.base, duvalbr_sound::Host::default()).unwrap();
         super::install(laid.base).unwrap();
+        super::install_weather(laid.base).unwrap();
         super::finish(laid.base, &laid.info);
         // Compared with a second one, which nothing has touched.
         let own = lay_out();

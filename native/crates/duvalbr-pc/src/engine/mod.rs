@@ -23,6 +23,7 @@ pub mod effects;
 mod exit_game;
 mod far_objects;
 pub(crate) mod fast_startup;
+mod faults;
 pub(crate) mod finer;
 pub mod first_person;
 mod futex;
@@ -200,6 +201,8 @@ pub unsafe fn install(base: usize) -> Result<(), String> {
         crashguard::install(crate::title::BUILD, base);
         repairguard::install(crate::title::BUILD, base);
     }
+    // SAFETY: by contract.
+    unsafe { faults::install(crate::title::BUILD, base) }?;
     jobpool::install(crate::title::BUILD, base);
     poolfull::install(crate::title::BUILD, base);
     vehfree::install(crate::title::BUILD, base, image::BYTES);

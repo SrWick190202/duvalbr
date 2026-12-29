@@ -110,6 +110,7 @@ dependencies = [
  "duvalbr-input",
  "duvalbr-overlay",
  "duvalbr-sound",
+ "iced-x86",
  "larp-core",
  "larp-deflate",
  "larp-formats",

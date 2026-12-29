@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Fewer crashes (native version):** eight faults of the game's own that could close it or leave it frozen are guarded: two objects touching while one of them is taken away, something hanging on an object that breaks, legs and feet of a character without a physical body, hair, cloth and chains whose memory moved, an area cleared while it is being filled (also on fast travel), an interior still loading, and two small pools of jobs that ran empty in busy places. Found and corrected by PengVIn; each can be turned off by its own variable. They have been tested against the game's program, not yet over long play.
+
 ## v1.0.0 (2026-12-29): first release of DUVALBR
 
 - **Safe drill:** the left and right mouse buttons work the meter on their own side.
