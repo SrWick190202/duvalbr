@@ -1,0 +1,81 @@
+# English text (a trailing … stands for the rest of the text in the sources), a tab, the translation. {0} {1} stand for values.
+Picture	화면
+HDR & FX	HDR 및 효과
+Untested	미검증
+Controls	조작
+Native	네이티브 버전
+Settings	설정
+Display, performance, upscaling, and world density.	디스플레이, 성능, 업스케일링, 도시 밀도.
+HDR, camera, screen effects, and overlay options.	HDR, 카메라, 화면 효과, 오버레이.
+Read by the title; their effect on this host is not known.	게임이 읽지만 PC에서의 효과는 알 수 없습니다.
+Options only the native way to run the game has.	네이티브 버전에만 있는 옵션입니다.
+Controller and mouse & keyboard.	컨트롤러, 마우스, 키보드.
+SELECTED SETTING	선택한 설정
+PERFORMANCE ADVISOR	성능
+GPU UTILIZATION	GPU 사용률
+SESSION SNAPSHOT	이번 세션
+ENGINE & STATUS	상태
+RESTART REQUIRED	재시작 필요
+OUTPUT	출력
+PIPELINE	화면
+ON	켜짐
+OFF	꺼짐
+default	기본값
+Reset	초기화
+live	즉시
+reset	새로 고침
+restart	재시작
+Instant	즉시 적용
+Instant Reset	화면 새로 고침
+Next Launch	다음 실행
+Navigate	이동
+Tab	탭
+Toggle / Edit	변경
+Close	닫기
+Hide	숨기기
+Cancel	취소
+Save	저장
+Choose	선택
+Apply	적용
+Clear	지우기
+Takes effect at once.	바로 적용됩니다.
+Takes effect at once: the title makes its renderer's resources again.	바로 적용되며 화면이 잠시 새로 고쳐집니다.
+Takes effect at the next start ({0}).	다음에 게임을 실행할 때 적용됩니다.
+Preview live. Confirm to save to settings.ini.	실시간 미리 보기입니다. 확인하면 저장됩니다.
+Exit Game	게임 종료
+Confirm exit?	종료할까요?
+To desktop	바탕 화면으로
+Press A or Enter again to exit. Press B or Esc to cancel.	A 또는 Enter를 다시 누르면 종료, B 또는 Esc는 취소.
+measuring...	측정 중...
+GPU ({0}% busy) - {1}	GPU(사용률 {0}%) - {1}
+CPU (GPU {0}% busy) - {1}	CPU(GPU 사용률 {0}%) - {1}
+FPS cap ({0} FPS) - {1}	FPS 제한({0} FPS) - {1}
+No problem found (GPU {0}% busy)	문제 없음(GPU 사용률 {0}%)
+quality	품질
+balanced	균형
+performance	성능
+ultra performance	울트라 성능
+low	낮음
+medium	중간
+high	높음
+Game default	게임 기본값
+native	네이티브
+close background apps	다른 프로그램을 닫으세요
+enable Frame Gen or lower DLSS mode	Frame Generation을 켜거나 DLSS 모드를 낮추세요
+lower DLSS mode or resolution	DLSS 모드나 해상도를 낮추세요
+raise cap in F10	F10에서 제한을 올리세요
+Fixed by {0} in the environment; the file's value is not used.	실행 시 {0}(으)로 고정되어 저장된 값은 쓰이지 않습니다.
+on	켜짐
+off	꺼짐
+Enabled	켜짐
+Disabled	꺼짐
+Default (ON)	기본값 (켜짐)
+Default (OFF)	기본값 (꺼짐)
+default ({0})	기본값 ({0})
+Keep	저장
+Adjust	변경
+Bind	선택
+GPU BOUND	GPU
+CPU BOUND	CPU
+title	게임 기본값
+title ({0})	게임 기본값 ({0})

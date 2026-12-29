@@ -1,0 +1,81 @@
+# English text (a trailing … stands for the rest of the text in the sources), a tab, the translation. {0} {1} stand for values.
+Picture	Bild
+HDR & FX	HDR & Effekte
+Untested	Ungetestet
+Controls	Steuerung
+Native	Nativ
+Settings	Einstellungen
+Display, performance, upscaling, and world density.	Anzeige, Leistung, Upscaling und Dichte der Welt.
+HDR, camera, screen effects, and overlay options.	HDR, Kamera, Bildeffekte und Anzeigen.
+Read by the title; their effect on this host is not known.	Vom Spiel gelesen; ihre Wirkung am PC ist nicht bekannt.
+Options only the native way to run the game has.	Optionen, die nur die native Version hat.
+Controller and mouse & keyboard.	Controller, Maus und Tastatur.
+SELECTED SETTING	AUSGEWÄHLTE OPTION
+PERFORMANCE ADVISOR	LEISTUNG
+GPU UTILIZATION	GPU-AUSLASTUNG
+SESSION SNAPSHOT	DIESE SITZUNG
+ENGINE & STATUS	STATUS
+RESTART REQUIRED	NEUSTART NÖTIG
+OUTPUT	AUSGABE
+PIPELINE	BILD
+ON	EIN
+OFF	AUS
+default	Standard
+Reset	Zurücksetzen
+live	sofort
+reset	lädt neu
+restart	Neustart
+Instant	Sofort
+Instant Reset	Lädt das Bild neu
+Next Launch	Nächster Start
+Navigate	Navigieren
+Tab	Tab
+Toggle / Edit	Ändern
+Close	Schließen
+Hide	Ausblenden
+Cancel	Abbrechen
+Save	Speichern
+Choose	Wählen
+Apply	Anwenden
+Clear	Löschen
+Takes effect at once.	Wirkt sofort.
+Takes effect at once: the title makes its renderer's resources again.	Wirkt sofort; das Bild lädt kurz neu.
+Takes effect at the next start ({0}).	Wirkt beim nächsten Start.
+Preview live. Confirm to save to settings.ini.	Live-Vorschau. Zum Speichern bestätigen.
+Exit Game	Spiel beenden
+Confirm exit?	Wirklich beenden?
+To desktop	Zum Desktop
+Press A or Enter again to exit. Press B or Esc to cancel.	Zum Beenden erneut A oder Enter drücken. B oder Esc bricht ab.
+measuring...	messe...
+GPU ({0}% busy) - {1}	GPU ({0}% ausgelastet) - {1}
+CPU (GPU {0}% busy) - {1}	CPU (GPU {0}% ausgelastet) - {1}
+FPS cap ({0} FPS) - {1}	FPS-Limit ({0} FPS) - {1}
+No problem found (GPU {0}% busy)	Kein Problem gefunden (GPU {0}%)
+quality	Qualität
+balanced	Ausgewogen
+performance	Leistung
+ultra performance	Ultra-Leistung
+low	niedrig
+medium	mittel
+high	hoch
+Game default	Spielstandard
+native	nativ
+close background apps	Hintergrundprogramme schließen
+enable Frame Gen or lower DLSS mode	Frame Generation einschalten oder DLSS-Modus senken
+lower DLSS mode or resolution	DLSS-Modus oder Auflösung senken
+raise cap in F10	Limit in F10 anheben
+Fixed by {0} in the environment; the file's value is not used.	Beim Start durch {0} festgelegt; der gespeicherte Wert gilt nicht.
+on	ein
+off	aus
+Enabled	EIN
+Disabled	AUS
+Default (ON)	Standard (ein)
+Default (OFF)	Standard (aus)
+default ({0})	Standard ({0})
+Keep	Speichern
+Adjust	Ändern
+Bind	Wählen
+GPU BOUND	GPU
+CPU BOUND	CPU
+title	spielstandard
+title ({0})	spielstandard ({0})

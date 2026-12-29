@@ -1,0 +1,374 @@
+1 level down	1段階下げる
+2 levels down	2段階下げる
+A frame rate the title keeps beside the cap; no reader of it was found.	上限とは別にタイトルが保持しているフレームレートです。読み取る処理は見つかっていません。
+A second sharpening strength, of the advanced part; no reader of it was found.	詳細部分に使われる 2 つ目のシャープネス強度です。読み取る処理は見つかっていません。
+Adjust	変更
+Aim and speed vignette	エイム時と高速時のビネット
+Aim sensitivity	1:1 エイム感度
+Apply	適用
+Aspect ratio	アスペクト比
+Asynchronous compute	非同期コンピュート
+Audio cores	オーディオ用コア
+Audio latency	オーディオの遅延
+Auto warns only when VRAM, memory or shader compiling hurts FPS (F11 hides it). Always shows what limits FPS at the top. Off: none.	「自動」では、VRAM、メインメモリ、シェーダーのコンパイルが原因で FPS が低下したときだけ警告します。F11 で警告を非表示にできます。「常時表示」では FPS を制限している要因を画面上部に表示します。「オフ」では警告を表示しません。
+Base horizontal field of view at 16:9. Zoom still works.	16:9 での基準となる水平視野角です。ズームは引き続き使えます。
+Bind	選択
+Borderless: fills the whole monitor with Direct Flip and instant Alt+Tab (default). Windowed: standard movable window with a frame. Alt+Enter toggles while playing.	ボーダーレス: Direct Flip でモニター全体に表示し、Alt+Tab がすぐに切り替わります (デフォルト)。ウィンドウ: 枠付きで移動できる通常のウィンドウです。プレイ中に Alt+Enter で切り替えます。
+Brightest highlights in HDR, in nits. Set it to your display's peak brightness. The game's default is 1000.	HDRで最も明るいハイライト（nit）。ディスプレイのピーク輝度に合わせてください。ゲームの既定は1000です。
+Brightness of the HUD, the game's menus and the F9 and F10 overlays in HDR, in nits. The default is 150.	HDRでのHUD、ゲームメニュー、F9・F10オーバーレイの明るさ（nit）。既定は150です。
+CPU (GPU {0}% busy) - {1}	CPU(GPU使用率{0}%) - {1}
+CPU BOUND	CPU
+Cancel	キャンセル
+Choose	選択
+Choose Off to free F7 for another action.	オフにすると F7 を別の操作に使えます。
+Clear	消去
+Close	閉じる
+Confirm exit?	終了しますか?
+Controller and mouse & keyboard.	コントローラー、マウス、キーボード。
+Controls	操作
+Crowd density	群衆の密度
+D-Pad Down	十字キー下
+D-Pad Left	十字キー左
+DLSS sharpener	DLSS シャープナー
+Damage models	破損モデル
+Damage models of vehicles and objects.	車両や物体の破損モデル。
+Dark screen edges	画面端を暗くする
+Decal quality	デカールの品質
+Decoration texture shift	装飾テクスチャのシフト
+Deep surface quality	深部サーフェスの品質
+Default (OFF)	既定 (オフ)
+Default (ON)	既定 (オン)
+Default follows the launcher. On or Off overrides it immediately. Missions and cutscenes keep their own rain.	既定はランチャーに従います。オン/オフは即座に上書きします。ミッションとカットシーンは独自の雨を保ちます。
+Delete	削除
+Depth of field	被写界深度
+Desired frame rate	目標フレームレート
+Detail bias of vehicles.	車両の詳細度バイアス。
+Disabled	オフ
+Display	ディスプレイ
+Display refreshes a frame; it sets the frame rate only while the frame-rate cap is 0.	1 フレームあたりの画面リフレッシュ回数です。フレームレート上限が 0 の場合にのみフレームレートを決めます。
+Display, performance, upscaling, and world density.	表示、性能、アップスケール、街の密度。
+Distance scale of grass detail.	草の詳細を表示する距離の倍率。
+Distance scale of object detail.	物体の詳細を表示する距離の倍率。
+Dive	ダイブ
+Down	下
+Draw distance scale	描画距離の倍率
+ENGINE & STATUS	状態
+Enabled	オン
+Esc goes back	Escで戻る
+Exit Game	ゲームを終了
+Experimental, game build 1.0.2.1 only. Off: no dark vignette when aiming or moving fast; the exposure then stays as it is too.	試験的、ゲームビルド 1.0.2.1 のみ。オフ: エイム時や高速移動時に暗いビネットが表示されず、露出もそのままになります。
+Exposure (EV)	露出 (EV)
+FPS cap ({0} FPS) - {1}	FPS上限({0} FPS) - {1}
+First-person FOV	一人称視点の FOV
+First-person key	一人称視点のキー
+First-person view	一人称視点
+Fixed by {0} in the environment; the file's value is not used.	起動時に{0}で固定されています。保存値は使われません。
+Focus	フォーカス
+Frame Warp reach	フレームワープの最大回転角
+Frame generation	フレーム生成
+Frame generator	フレーム生成方式
+Frame-rate cap	フレームレート上限
+Frames a second the title aims for: the frame interval it asks for and the least step of its game clock.	タイトルが目標とする 1 秒あたりのフレーム数です。要求するフレーム間隔と、ゲーム内時計の最小ステップを決めます。
+Full	完全
+Full-detail reflections	フルディテールの反射
+Fur display quality	毛皮の表示品質
+GPU ({0}% busy) - {1}	GPU(使用率{0}%) - {1}
+GPU BOUND	GPU
+GPU UTILIZATION	GPU使用率
+Game	ゲーム
+Game Default (TAAU)	ゲームのデフォルト (TAAU)
+Game Default (TAAU) uses the game's upscaler. At 1920x1080 it renders at 1280x720. Select DLSS, FSR or XeSS to change the render scale.	Game Default (TAAU) はゲームのアップスケーラーを使います。1920x1080では1280x720でレンダリングします。レンダースケールを変えるには DLSS、FSR、XeSS を選択してください。
+Game default	ゲームの既定
+Gamma	ガンマ
+Global illumination quality	グローバルイルミネーションの品質
+Graphics card	グラフィックスカード
+Graphics quality preset	グラフィックス品質のプリセット
+Grass detail distance	草の詳細を表示する距離
+Grass shadows	草の影
+HDR & FX	HDRと効果
+HDR HUD brightness	HDR 時の HUD の明るさ
+HDR black level	HDR 黒レベル
+HDR brightness	HDR の明るさ
+HDR peak brightness	HDR ピーク輝度
+HDR, camera, screen effects, and overlay options.	HDR、カメラ、画面効果、オーバーレイ。
+Hair memory budget	髪のメモリ予算
+Hair simulation quality	髪のシミュレーション品質
+Handbrake	ハンドブレーキ
+Headlights	ヘッドライト
+Heat haze	陽炎
+Height of the water reflection.	水面反射の高さ。
+Height-map shadow quality	ハイトマップシャドウの品質
+Hide	隠す
+High-detail vehicles	高精細な車両
+Highest texture quality of people's props.	人物の小物の最高テクスチャ品質。
+Highest texture quality of people.	人物の最高テクスチャ品質。
+Highest texture quality of vehicles.	車両の最高テクスチャ品質。
+Highest texture quality of weapons.	武器の最高テクスチャ品質。
+Hold for Quick Navigation. Press Space while holding to cycle cameras.	長押しでクイックナビゲーションを開きます。そのまま Space を押すとカメラを切り替えられます。
+Horn	クラクション
+How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.	HDRでの影の暗さ。低いほど黒が深くなります。ゲームの既定は50です。
+How solid the F9 overlay's background is. Lower lets more of the game show through.	F9オーバーレイの背景の不透明度。低いほどゲームが透けて見えます。
+Imposter quality	インポスターの品質
+Instant	すぐに反映
+Instant Reset	映像を再読込
+Keep	保存
+LMB	左クリック
+Left	左
+Lens flare resolution shift	レンズフレアの解像度シフト
+Lets the title run work on its asynchronous compute queue.	タイトルが非同期コンピュートキューで処理を実行できるようにします。
+Lets the title use its transfer queues.	タイトルが転送キューを使えるようにします。
+Light through thin surfaces	薄い表面を透過する光
+Lighting quality	ライティングの品質
+Local shadow quality	ローカルシャドウの品質
+Long shadows	長い影
+Long shadows.	長い影。
+Longest blur, the limit of the motion blur's length (the title's default is 16).	ブラーの最大長、モーションブラーの長さの上限です (タイトルのデフォルトは 16)。
+Lower the nose. Bind both pitch directions to use forward/back for throttle.	機首を下げます。両方のピッチ方向を割り当てると、前進/後退キーをスロットルに使えます。
+MMB	中クリック
+Map / View	マップ / ビュー
+Map multisampling	マップのマルチサンプリング
+Memory budget of hair on the card.	カード上の髪のメモリ予算。
+Menu	メニュー
+Mirror quality	鏡の品質
+Motion blur	モーションブラー
+Motion blur limit	モーションブラーの上限
+Motion blur scale	モーションブラーの倍率
+Mouse camera in photo mode	フォトモードのマウスカメラ
+Multisampling of the map.	マップのマルチサンプリング。
+Mute in the background	バックグラウンドでミュート
+Native	ネイティブ版
+Navigate	移動
+Neural Rendering (DLSS 5)	ニューラルレンダリング (DLSS 5)
+Neural Rendering resolution	ニューラルレンダリングの解像度
+Next Launch	次回起動時
+No problem found (GPU {0}% busy)	問題なし(GPU使用率{0}%)
+OFF	オフ
+ON	オン
+OUTPUT	出力
+Object detail distance	物体の詳細を表示する距離
+Off	オフ
+On	オン
+Options only the native way to run the game has.	ネイティブ版だけのオプションです。
+Output device	出力デバイス
+Output size the title renders at: its window, its back buffers and the targets sized from the output (the render size is a part of it).	タイトルが描画する出力サイズです。ウィンドウ、バックバッファー、出力に合わせたターゲットのサイズを決めます (描画サイズはその一部です)。
+Overall brightness of the picture in HDR. Highlights stay under the peak brightness. The game's default is 50.	HDRでの画面全体の明るさ。ハイライトはピーク輝度以下に保たれます。ゲームの既定は50です。
+PERFORMANCE ADVISOR	パフォーマンス
+PIPELINE	映像
+Parallax occlusion quality	視差オクルージョンの品質
+Particle quality	パーティクルの品質
+Particle shadows	パーティクルの影
+People props texture limit	人物の小物のテクスチャ上限
+People texture limit	人物のテクスチャ上限
+Perf Alerts	パフォーマンス警告
+Performance overlay key	パフォーマンスオーバーレイの切り替えキー
+Performance overlay mode	パフォーマンスオーバーレイの表示モード
+Performance overlay opacity	パフォーマンスオーバーレイの不透明度
+Performance overlay size	パフォーマンスオーバーレイのサイズ
+Picture	映像
+Pictures generated between the title's frames: one, two or three to each (2x to 4x; FSR is 2x; XeSS is 2x on NVIDIA/AMD and up to 4x on Intel Arc). Needs DLSS, FSR or XeSS upscaling.	タイトルのフレームの間に生成するフレームです。各フレームに 1、2、3 枚 (2x～4x。FSR は 2x、XeSS は NVIDIA/AMD で 2x、Intel Arc で最大 4x)。DLSS、FSR、XeSS のいずれかのアップスケーリングが必要です。
+Pipelines	パイプライン
+Press A or Enter again to exit. Press B or Esc to cancel.	もう一度AかEnterで終了、BかEscでキャンセル。
+Preview live. Confirm to save to settings.ini.	ライブプレビュー中。決定で保存します。
+Quality of decals.	デカールの品質。
+Quality of deep surfaces (snow, mud, sand that deforms).	深部サーフェス (変形する雪、泥、砂) の品質。
+Quality of fur.	毛皮の品質。
+Quality of grass shadows.	草の影の品質。
+Quality of imposters (flat stand-ins for distant objects).	インポスター (遠くの物体の代わりに使う平面) の品質。
+Quality of light through thin surfaces (leaves, cloth).	薄い表面 (葉、布) を透過する光の品質。
+Quality of mirror reflections.	鏡の反射の品質。
+Quality of parallax occlusion mapping.	視差オクルージョンマッピングの品質。
+Quality of particles.	パーティクルの品質。
+Quality of reflections.	反射の品質。
+Quality of shadows of see-through surfaces.	透ける表面の影の品質。
+Quality of subsurface scattering (skin and the like).	表面下散乱 (肌など) の品質。
+Quality of texture streaming.	テクスチャストリーミングの品質。
+Quality of the global illumination.	グローバルイルミネーションの品質。
+Quality of the hair simulation.	髪のシミュレーションの品質。
+Quality of the lighting of volumetric effects.	ボリュメトリックエフェクトのライティングの品質。
+Quality of the lighting of water.	水のライティングの品質。
+Quality of the lighting.	ライティングの品質。
+Quality of the ray-tracing structures.	レイトレーシング構造の品質。
+Quality of the shadows of local lights.	ローカルライトの影の品質。
+Quality of the sun's screen-space shadows.	太陽のスクリーンスペースシャドウの品質。
+Quality of the sun's shadows.	太陽の影の品質。
+Quality of the time-of-day effects.	時間帯エフェクトの品質。
+Quality of the water simulation.	水のシミュレーションの品質。
+Quality of the water surface wave simulation.	水面の波のシミュレーションの品質。
+Quality of the world height-map shadows.	ワールドのハイトマップシャドウの品質。
+Quality of trees.	樹木の品質。
+Quality of volumetric effects (fog, light shafts).	ボリュメトリックエフェクト (霧、光の筋) の品質。
+Quality of water.	水の品質。
+Quick Throw / Detonate	クイック投擲 / 起爆
+RESTART REQUIRED	再起動が必要
+RMB	右クリック
+Rain Fix override (F10)	雨の修正の上書き (F10)
+Raise the nose. Clear either pitch direction to restore forward/back for pitch.	機首を上げます。どちらかのピッチ方向の割り当てを解除すると、前進/後退キーがピッチ操作に戻ります。
+Ray Reconstruction	レイ再構成
+Ray Reconstruction preset	Ray Reconstruction プリセット
+Ray marching of volumetric effects at an unclamped resolution.	ボリュメトリックエフェクトのレイマーチングを解像度の制限なしで行います。
+Ray-traced distant lights	レイトレーシングによる遠くの光
+Ray-traced local shadows	レイトレーシングによるローカルシャドウ
+Ray-traced moving shadows	レイトレーシングによる動く影
+Ray-traced shadows of distant lights.	遠くの光源のレイトレーシングによる影。
+Ray-traced shadows of local lights.	ローカルライトのレイトレーシングによる影。
+Ray-traced shadows of moving objects.	動く物体のレイトレーシングによる影。
+Ray-traced shadows of the sun.	太陽のレイトレーシングによる影。
+Ray-traced sun shadows	レイトレーシングによる太陽の影
+Ray-tracing structure quality	レイトレーシング構造の品質
+Read by the title; their effect on this host is not known.	ゲームは読み取りますが、PCでの効果は不明です。
+Real-time audio	リアルタイムオーディオ
+Reflection quality	反射の品質
+Reflex 2 Frame Warp	Reflex 2 フレームワープ
+Render scale (title's)	描画スケール (タイトル側)
+Reset	リセット
+Resize the F9 performance overlay and its text. Large sizes shrink to fit the screen.	F9パフォーマンスオーバーレイと文字のサイズを変更します。大きいサイズは画面に収まるよう縮小されます。
+Resolution	解像度
+Resolution of decoration textures, as a power-of-two shift down.	装飾テクスチャの解像度 (2 のべき乗単位で下げるシフト量)。
+Resolution of lens flares, as a power-of-two division of the screen.	レンズフレアの解像度 (画面を 2 のべき乗で割った値)。
+Right	右
+SELECTED SETTING	選択中の設定
+SESSION SNAPSHOT	このセッション
+Safe drill follows the mouse sides	金庫ドリルをマウスの左右に合わせる
+Samples of the screen-space reflection and occlusion.	スクリーンスペース反射とオクルージョンのサンプル数。
+Save	保存
+Scales ambient pedestrian and scenario spawn density live (0% to 150%) to cut CPU AI and draw load (1.0.2.1).	歩行者とシナリオの出現密度をリアルタイムで調整し（0%〜150%）、CPUのAIと描画の負荷を下げます（1.0.2.1）。
+Scales object, grass and nearby texture detail distances. Default 100%. Higher values increase CPU and VRAM use.	オブジェクト、草、近くのテクスチャの詳細距離を調整します。既定は100%。高い値はCPUとVRAMの使用量を増やします。
+Scales road and parked vehicle spawn density live (0% to 150%) to cut CPU simulation and draw load (1.0.2.1).	道路と駐車車両の出現密度をリアルタイムで調整し（0%〜150%）、CPUのシミュレーションと描画の負荷を下げます（1.0.2.1）。
+Screen-space reflections on water.	水面のスクリーンスペース反射。
+Screen-space samples	スクリーンスペースのサンプル数
+See-through shadow quality	透ける影の品質
+Sends the View button to open the map. For Quick Navigation, hold D-Pad Down and press Space to cycle cameras. Press F7 for first-person view.	ビューボタンの入力を送信してマップを開きます。方向パッドの下を押しながら Space を押すと、クイックナビゲーションでカメラを切り替えられます。F7 で一人称視点に切り替えます。
+Series S defaults to Quality (1280x720 at 1920x1080), Series X to Quality. Native DLAA on Series S is experimental up to 2560x1440.	Series S の既定は Quality（1920x1080で1280x720）、Series X は Quality。Series S のネイティブDLAAは2560x1440まで実験的です。
+Sets the model resolution. Lower settings reduce GPU work and fine detail. The display resolution stays the same.	モデルの解像度を設定します。低い設定はGPU負荷と細部を減らします。表示解像度は変わりません。
+Settings	設定
+Shadows of particles.	パーティクルの影。
+Sharpening filter used with DLSS: AMD RCAS (anti-ringing + denoise, default) or AMD CAS (contrast-adaptive micro-contrast). Switches live.	DLSS で使うシャープ化フィルター：AMD RCAS（リンギング抑制 + ノイズ除去、既定）または AMD CAS（コントラスト適応型マイクロコントラスト）。即時に切り替わります。
+Sharpening strength (adv.)	シャープネス強度 (詳細)
+Sharpening strength for the upscaled picture (off to 1.0): runs AMD RCAS or CAS under DLSS, FSR's own RCAS under FSR, none with the title's own upscaler.	アップスケール後の画像のシャープ化の強さ（オフ〜1.0）：DLSS では AMD RCAS または CAS、FSR では FSR 独自の RCAS、タイトル独自のアップスケーラーでは無し。
+Silent while another window is in front.	別のウィンドウが手前にある間は無音になります。
+Size under which small objects are not drawn.	このサイズより小さい物体は描画しません。
+Skip intro videos	オープニングムービーをスキップ
+Small object cull size	小物体のカリングサイズ
+Soft shadows	ソフトシャドウ
+Soft shadows.	ソフトシャドウ。
+Speakers	スピーカー
+Sprint	ダッシュ
+Streamed textures one or two levels coarser than the title asks for, at every distance: each level down takes about three quarters off the nearest textures' memory on the card. For a card whose memory fills (the VRAM row of the panel, F9).	ストリーミングするテクスチャを、すべての距離でタイトルの要求より 1～2 段階粗くします。1 段階下げるごとに、最も近いテクスチャのカード上のメモリが約 4 分の 3 減ります。メモリが埋まってしまうカード向けです (F9 パネルの VRAM 行)。
+Strength of the motion blur, a factor on its length (the title's default is 1).	モーションブラーの強さ。長さに掛ける係数です (タイトルのデフォルトは 1)。
+Subsurface scattering	表面下散乱
+Sun screen-space shadows	太陽のスクリーンスペースシャドウ
+Sun shadow quality	太陽の影の品質
+Switches to the character's view on foot and while driving. F7 also toggles it. Game build 1.0.2.1 only.	徒歩時も運転時もキャラクターの視点に切り替えます。F7 でも切り替えられます。ゲームビルド 1.0.2.1 のみ。
+Sync interval	同期間隔
+Tab	タブ
+Takes effect at once.	すぐに反映されます。
+Takes effect at once: the title makes its renderer's resources again.	すぐに反映されます。映像が一瞬再読込されます。
+Takes effect at the next start ({0}).	次回のゲーム起動時に反映されます。
+Temporal anti-aliasing	テンポラルアンチエイリアス
+Tessellation	テッセレーション
+Tessellation level.	テッセレーションのレベル。
+Tessellation of water.	水のテッセレーション。
+Texture LOD bias	テクスチャ MIP バイアス
+Texture detail	テクスチャの詳細
+Texture detail distance scale, all textures.	テクスチャ詳細の距離倍率 (すべてのテクスチャ)。
+Texture detail distance scale, buildings.	テクスチャ詳細の距離倍率 (建物)。
+Texture detail distance scale, distant models.	テクスチャ詳細の距離倍率 (遠景モデル)。
+Texture detail distance scale, far models, level 1.	テクスチャ詳細の距離倍率 (遠方モデル、レベル 1)。
+Texture detail distance scale, far models, level 2.	テクスチャ詳細の距離倍率 (遠方モデル、レベル 2)。
+Texture detail distance scale, far models, level 3.	テクスチャ詳細の距離倍率 (遠方モデル、レベル 3)。
+Texture detail distance scale, far models, level 4.	テクスチャ詳細の距離倍率 (遠方モデル、レベル 4)。
+Texture detail distance scale, high-detail materials.	テクスチャ詳細の距離倍率 (高精細マテリアル)。
+Texture detail distance scale, high-detail models without a parent.	テクスチャ詳細の距離倍率 (親を持たない高精細モデル)。
+Texture detail distance scale, high-detail models.	テクスチャ詳細の距離倍率 (高精細モデル)。
+Texture detail distance scale, low-detail materials.	テクスチャ詳細の距離倍率 (低精細マテリアル)。
+Texture detail distance scale, medium-detail materials.	テクスチャ詳細の距離倍率 (中精細マテリアル)。
+Texture detail distance scale, objects.	テクスチャ詳細の距離倍率 (物体)。
+Texture detail upgrades the streamer makes a frame at most.	ストリーマーが 1 フレームで行うテクスチャ詳細の引き上げの最大数。
+Texture distance, HD models	テクスチャ距離 (HD モデル)
+Texture distance, all	テクスチャ距離 (すべて)
+Texture distance, buildings	テクスチャ距離 (建物)
+Texture distance, distant	テクスチャ距離 (遠景)
+Texture distance, far 1	テクスチャ距離 (遠方 1)
+Texture distance, far 2	テクスチャ距離 (遠方 2)
+Texture distance, far 3	テクスチャ距離 (遠方 3)
+Texture distance, far 4	テクスチャ距離 (遠方 4)
+Texture distance, high mat.	テクスチャ距離 (高精細マテリアル)
+Texture distance, lone HD	テクスチャ距離 (単独 HD)
+Texture distance, low mat.	テクスチャ距離 (低精細マテリアル)
+Texture distance, medium mat.	テクスチャ距離 (中精細マテリアル)
+Texture distance, objects	テクスチャ距離 (物体)
+Texture level bias	テクスチャレベルのバイアス
+Texture level bias added by hand (below 0 sharper, above 0 blurrier).	手動で加えるテクスチャレベルのバイアス (0 未満でシャープ、0 より大きいとぼやける)。
+Texture quality	テクスチャの品質
+Texture quality; no reader of it was found.	テクスチャの品質。読み取る処理は見つかっていません。
+Texture streaming quality	テクスチャストリーミングの品質
+Texture upgrades a frame	1 フレームあたりのテクスチャ引き上げ数
+The mouse turns the camera, its buttons zoom and the wheel moves through the options.	マウスでカメラを回し、ボタンでズーム、ホイールで項目を移動します。
+The picture's gamma, 2.4 at the title's default of 15 (gamma x 0.0533 + 1.6).	画像のガンマです。タイトルのデフォルト値 15 で 2.4 になります (gamma x 0.0533 + 1.6)。
+The title's graphics preset number; no reader of it was found.	タイトルのグラフィックスプリセット番号です。読み取る処理は見つかっていません。
+The title's motion blur.	タイトルのモーションブラー。
+The title's own render size as a part of the output size; while DLSS or FSR upscales its size is used instead.	出力サイズに対するタイトル独自の描画サイズの割合です。DLSS や FSR でアップスケールしている間は、そちらのサイズが使われます。
+Time-of-day quality	時間帯エフェクトの品質
+Tinted see-through shadows	色付きの透ける影
+Tinted shadows of see-through surfaces.	透ける表面の色付きの影。
+To desktop	デスクトップへ
+Toggle / Edit	変更
+Toggle landing gear while piloting. This key takes priority over Quick Throw.	操縦中にランディングギアを出し入れします。このキーはクイック投擲より優先されます。
+Traffic density	交通量
+Transfer queues	転送キュー
+Tree quality	樹木の品質
+Tree tessellation	樹木のテッセレーション
+Untested	未検証
+Up	上
+Upscaler	アップスケーラー
+Upscaler mode	アップスケーラーのモード
+Upscaler sharpening	アップスケーラーのシャープ化
+Variable-rate shading	可変レートシェーディング
+Variable-rate shading.	可変レートシェーディング。
+Vehicle detail bias	車両の詳細度バイアス
+Vehicle texture limit	車両のテクスチャ上限
+Vehicles in high detail at once.	同時に高精細で表示する車両の数。
+View	ビュー
+Vignette	ビネット
+Volume	音量
+Volumetric full resolution	ボリュメトリックのフル解像度
+Volumetric lighting quality	ボリュメトリックライティングの品質
+Volumetrics quality	ボリュメトリックの品質
+Water lighting quality	水のライティングの品質
+Water quality	水の品質
+Water reflection height	水面反射の高さ
+Water reflection width	水面反射の幅
+Water screen-space reflection	水面のスクリーンスペース反射
+Water simulation quality	水のシミュレーションの品質
+Water tessellation	水のテッセレーション
+Water wave simulation	水面の波のシミュレーション
+Weapon texture limit	武器のテクスチャ上限
+Width of the water reflection.	水面反射の幅。
+Window mode	ウィンドウモード
+Windows default	Windows の既定
+adapter	アダプター
+balanced	バランス
+borderless	ボーダーレス
+close background apps	他のアプリを閉じてください
+default	既定
+default ({0})	既定 ({0})
+enable Frame Gen or lower DLSS mode	Frame Generationを有効にするかDLSSモードを下げてください
+full	完全
+high	高
+live	即時
+low	低
+lower DLSS mode or resolution	DLSSモードか解像度を下げてください
+measuring...	測定中...
+medium	中
+native	ネイティブ
+off	オフ
+on	オン
+performance	パフォーマンス
+quality	品質
+raise cap in F10	F10で上限を上げてください
+rcas	RCAS
+reset	再読込
+restart	再起動
+title	ゲームの既定
+title ({0})	ゲームの既定 ({0})
+ultra performance	ウルトラパフォーマンス

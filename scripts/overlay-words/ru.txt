@@ -1,0 +1,81 @@
+# English text (a trailing … stands for the rest of the text in the sources), a tab, the translation. {0} {1} stand for values.
+Picture	Картинка
+HDR & FX	HDR и эффекты
+Untested	Не проверено
+Controls	Управление
+Native	Нативная версия
+Settings	Настройки
+Display, performance, upscaling, and world density.	Экран, производительность, апскейлинг и плотность мира.
+HDR, camera, screen effects, and overlay options.	HDR, камера, эффекты экрана и панели.
+Read by the title; their effect on this host is not known.	Игра их читает; их действие на ПК неизвестно.
+Options only the native way to run the game has.	Параметры, которые есть только в нативной версии.
+Controller and mouse & keyboard.	Геймпад, мышь и клавиатура.
+SELECTED SETTING	ВЫБРАННЫЙ ПАРАМЕТР
+PERFORMANCE ADVISOR	ПРОИЗВОДИТЕЛЬНОСТЬ
+GPU UTILIZATION	ЗАГРУЗКА ВИДЕОКАРТЫ
+SESSION SNAPSHOT	ЭТОТ СЕАНС
+ENGINE & STATUS	СОСТОЯНИЕ
+RESTART REQUIRED	НУЖЕН ПЕРЕЗАПУСК
+OUTPUT	ВЫВОД
+PIPELINE	КАРТИНКА
+ON	ВКЛ.
+OFF	ВЫКЛ.
+default	по умолчанию
+Reset	Сбросить
+live	сразу
+reset	обновит
+restart	перезапуск
+Instant	Сразу
+Instant Reset	Обновит картинку
+Next Launch	Следующий запуск
+Navigate	Навигация
+Tab	Вкладка
+Toggle / Edit	Изменить
+Close	Закрыть
+Hide	Скрыть
+Cancel	Отмена
+Save	Сохранить
+Choose	Выбрать
+Apply	Применить
+Clear	Очистить
+Takes effect at once.	Действует сразу.
+Takes effect at once: the title makes its renderer's resources again.	Действует сразу; картинка на миг обновится.
+Takes effect at the next start ({0}).	Подействует при следующем запуске игры.
+Preview live. Confirm to save to settings.ini.	Предпросмотр вживую. Подтвердите, чтобы сохранить.
+Exit Game	Выйти из игры
+Confirm exit?	Подтвердить выход?
+To desktop	На рабочий стол
+Press A or Enter again to exit. Press B or Esc to cancel.	Нажмите A или Enter ещё раз, чтобы выйти. B или Esc — отмена.
+measuring...	измерение...
+GPU ({0}% busy) - {1}	Видеокарта (загрузка {0}%) - {1}
+CPU (GPU {0}% busy) - {1}	Процессор (видеокарта {0}%) - {1}
+FPS cap ({0} FPS) - {1}	Лимит {0} FPS - {1}
+No problem found (GPU {0}% busy)	Проблем нет (видеокарта {0}%)
+quality	качество
+balanced	баланс
+performance	производительность
+ultra performance	ультрапроизводительность
+low	низкое
+medium	среднее
+high	высокое
+Game default	Как в игре
+native	нативно
+close background apps	закройте другие программы
+enable Frame Gen or lower DLSS mode	включите Frame Generation или понизьте режим DLSS
+lower DLSS mode or resolution	понизьте режим DLSS или разрешение
+raise cap in F10	поднимите лимит в F10
+Fixed by {0} in the environment; the file's value is not used.	Задано при запуске через {0}; сохранённое значение не используется.
+on	вкл.
+off	выкл.
+Enabled	ВКЛ.
+Disabled	ВЫКЛ.
+Default (ON)	по умолчанию (вкл.)
+Default (OFF)	по умолчанию (выкл.)
+default ({0})	по умолчанию ({0})
+Keep	Сохранить
+Adjust	Изменить
+Bind	Выбрать
+GPU BOUND	GPU
+CPU BOUND	CPU
+title	как в игре
+title ({0})	как в игре ({0})

@@ -1,0 +1,356 @@
+0 turns TAA off. External temporal upscalers use 1 instead of 0 to preserve camera jitter.	0 sẽ tắt TAA. Bộ nâng cấp độ phân giải theo thời gian bên ngoài dùng 1 thay cho 0 để giữ jitter của camera.
+1 level down	Giảm 1 mức
+2 levels down	Giảm 2 mức
+A frame rate the title keeps beside the cap; no reader of it was found.	Tốc độ khung hình mà game giữ bên cạnh giới hạn; không tìm thấy nơi nào đọc giá trị này.
+A second sharpening strength, of the advanced part; no reader of it was found.	Độ sắc nét thứ hai, thuộc phần nâng cao; không tìm thấy nơi nào đọc giá trị này.
+Adjust	Thay đổi
+Aim and speed vignette	Vignette khi ngắm và chạy nhanh
+Aim sensitivity	Độ nhạy ngắm
+Apply	Áp dụng
+Aspect ratio	Tỷ lệ khung hình
+Asynchronous compute	Compute bất đồng bộ
+Auto warns only when VRAM, memory or shader compiling hurts FPS (F11 hides it). Always shows what limits FPS at the top. Off: none.	Tự động chỉ cảnh báo khi VRAM, bộ nhớ hoặc biên dịch shader làm giảm FPS (F11 để ẩn). Luôn bật sẽ hiện yếu tố giới hạn FPS ở phía trên. Tắt: không hiện gì.
+Base horizontal field of view at 16:9. Zoom still works.	Trường nhìn ngang cơ bản ở tỷ lệ 16:9. Thu phóng vẫn hoạt động.
+Bind	Chọn
+Borderless: fills the whole monitor with Direct Flip and instant Alt+Tab (default). Windowed: standard movable window with a frame. Alt+Enter toggles while playing.	Không viền: lấp đầy toàn màn hình với Direct Flip và Alt+Tab tức thì (mặc định). Cửa sổ: cửa sổ tiêu chuẩn có khung, di chuyển được. Alt+Enter để chuyển đổi khi đang chơi.
+Brightest highlights in HDR, in nits. Set it to your display's peak brightness. The game's default is 1000.	Độ sáng vùng sáng nhất ở chế độ HDR, tính bằng nit. Đặt theo độ sáng tối đa của màn hình. Mặc định của game là 1000.
+Brightness of the HUD, the game's menus and the F9 and F10 overlays in HDR, in nits. The default is 150.	Độ sáng của HUD, menu game và các lớp phủ F9, F10 ở chế độ HDR, tính bằng nit. Mặc định là 150.
+CPU (GPU {0}% busy) - {1}	CPU (GPU đang dùng {0}%) - {1}
+CPU BOUND	CPU
+Cancel	Hủy
+Choose	Chọn
+Choose Off to free F7 for another action.	Chọn Tắt để giải phóng F7 cho hành động khác.
+Clear	Xóa
+Close	Đóng
+Confirm exit?	Xác nhận thoát?
+Controller and mouse & keyboard.	Tay cầm, chuột và bàn phím.
+Controls	Điều khiển
+Crowd density	Mật độ đám đông
+D-Pad Down	D-Pad Xuống
+D-Pad Left	D-Pad Trái
+DLSS sharpener	Bộ làm sắc nét DLSS
+Damage models	Mô hình hư hại
+Damage models of vehicles and objects.	Mô hình hư hại của phương tiện và vật thể.
+Dark screen edges	Viền màn hình tối
+Decal quality	Chất lượng decal
+Decoration texture shift	Mức giảm texture trang trí
+Deep surface quality	Chất lượng bề mặt lún
+Default (OFF)	mặc định (tắt)
+Default (ON)	mặc định (bật)
+Default follows the launcher. On or Off overrides it immediately. Missions and cutscenes keep their own rain.	Mặc định làm theo trình khởi chạy. Bật hoặc Tắt sẽ ghi đè ngay. Nhiệm vụ và đoạn phim vẫn giữ hiệu ứng mưa riêng.
+Delete	Xóa
+Depth of field	Độ sâu trường ảnh
+Desired frame rate	Tốc độ khung hình mong muốn
+Detail bias of vehicles.	Độ lệch chi tiết của phương tiện.
+Disabled	TẮT
+Display	Hiển thị
+Display refreshes a frame; it sets the frame rate only while the frame-rate cap is 0.	Số lần làm mới màn hình cho mỗi khung hình; chỉ quyết định tốc độ khung hình khi giới hạn FPS là 0.
+Display, performance, upscaling, and world density.	Màn hình, hiệu năng, upscaling và mật độ thế giới.
+Distance scale of grass detail.	Tỷ lệ khoảng cách chi tiết của cỏ.
+Distance scale of object detail.	Tỷ lệ khoảng cách chi tiết của vật thể.
+Dive	Lặn
+Down	Xuống
+Draw distance scale	Tỷ lệ khoảng cách hiển thị
+ENGINE & STATUS	TRẠNG THÁI
+Enabled	BẬT
+Esc goes back	Esc để quay lại
+Exit Game	Thoát trò chơi
+Experimental, game build 1.0.2.1 only. Off: no dark vignette when aiming or moving fast; the exposure then stays as it is too.	Thử nghiệm, chỉ dành cho game bản 1.0.2.1. Tắt: không có vignette tối khi ngắm hoặc di chuyển nhanh; độ phơi sáng cũng giữ nguyên.
+Exposure (EV)	Độ phơi sáng (EV)
+FPS cap ({0} FPS) - {1}	Giới hạn {0} FPS - {1}
+First-person FOV	FOV góc nhìn thứ nhất
+First-person key	Phím góc nhìn thứ nhất
+First-person view	Góc nhìn thứ nhất
+Fixed by {0} in the environment; the file's value is not used.	Bị {0} cố định khi mở; giá trị đã lưu không được dùng.
+Focus	Tập trung
+Frame Warp reach	Phạm vi Frame Warp
+Frame generation	Tạo khung hình
+Frame generator	Bộ tạo khung hình
+Frame-rate cap	Giới hạn tốc độ khung hình
+Frames a second the title aims for: the frame interval it asks for and the least step of its game clock.	Số khung hình mỗi giây mà game hướng tới: khoảng cách khung hình mà game yêu cầu và bước nhỏ nhất của đồng hồ game.
+Full	Đầy đủ
+Fur display quality	Chất lượng hiển thị lông
+GPU ({0}% busy) - {1}	GPU (đang dùng {0}%) - {1}
+GPU BOUND	GPU
+GPU UTILIZATION	MỨC DÙNG GPU
+Game Default (TAAU)	Mặc định của game (TAAU)
+Game Default (TAAU) uses the game's upscaler. At 1920x1080 it renders at 1280x720. Select DLSS, FSR or XeSS to change the render scale.	Mặc định của game (TAAU) dùng bộ nâng cấp độ phân giải của game. Với đầu ra 1920x1080, game kết xuất ở 1280x720. Chọn DLSS, FSR hoặc XeSS để thay đổi tỷ lệ kết xuất.
+Game default	Theo trò chơi
+Global illumination quality	Chất lượng chiếu sáng toàn cục
+Graphics card	Card đồ họa
+Graphics quality preset	Preset chất lượng đồ họa
+Grass detail distance	Khoảng cách chi tiết cỏ
+Grass shadows	Bóng đổ của cỏ
+HDR & FX	HDR và hiệu ứng
+HDR HUD brightness	Độ sáng HUD trong HDR
+HDR black level	Mức đen HDR
+HDR brightness	Độ sáng HDR
+HDR peak brightness	Độ sáng đỉnh HDR
+HDR, camera, screen effects, and overlay options.	HDR, camera, hiệu ứng màn hình và bảng thông tin.
+Hair memory budget	Hạn mức bộ nhớ cho tóc
+Hair simulation quality	Chất lượng mô phỏng tóc
+Handbrake	Phanh tay
+Headlights	Đèn pha
+Heat haze	Hơi nóng
+Height of the water reflection.	Độ cao của phản chiếu trên nước.
+Height-map shadow quality	Chất lượng bóng height-map
+Hide	Ẩn
+High-detail vehicles	Phương tiện chi tiết cao
+Highest texture quality of people's props.	Chất lượng texture cao nhất của đồ vật người đi bộ mang theo.
+Highest texture quality of people.	Chất lượng texture cao nhất của người đi bộ.
+Highest texture quality of vehicles.	Chất lượng texture cao nhất của phương tiện.
+Highest texture quality of weapons.	Chất lượng texture cao nhất của vũ khí.
+Hold for Quick Navigation. Press Space while holding to cycle cameras.	Giữ để Điều hướng nhanh. Nhấn Space khi đang giữ để chuyển camera.
+Horn	Còi xe
+How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.	Độ tối của bóng ở chế độ HDR. Giá trị càng thấp thì màu đen càng sâu. Mặc định của game là 50.
+How solid the F9 overlay's background is. Lower lets more of the game show through.	Độ đậm của nền lớp phủ F9. Thấp hơn thì nhìn xuyên qua thấy game rõ hơn.
+Imposter quality	Chất lượng imposter
+Instant	Có hiệu lực ngay
+Instant Reset	Tải lại hình ảnh
+Keep	Lưu
+LMB	Chuột trái
+Left	Trái
+Lens flare resolution shift	Mức giảm độ phân giải lóa ống kính
+Lets the title run work on its asynchronous compute queue.	Cho phép game chạy công việc trên hàng đợi compute bất đồng bộ.
+Lets the title use its transfer queues.	Cho phép game sử dụng các hàng đợi truyền dữ liệu.
+Light through thin surfaces	Ánh sáng xuyên qua bề mặt mỏng
+Lighting quality	Chất lượng ánh sáng
+Local shadow quality	Chất lượng bóng cục bộ
+Long shadows	Bóng đổ dài
+Long shadows.	Bóng đổ dài.
+Longest blur, the limit of the motion blur's length (the title's default is 16).	Độ dài vệt mờ tối đa của làm mờ chuyển động (mặc định của game là 16).
+Lower the nose. Bind both pitch directions to use forward/back for throttle.	Hạ mũi máy bay. Gán cả hai hướng chúi/ngóc để dùng tiến/lùi cho ga.
+MMB	Chuột giữa
+Map / View	Bản đồ / View
+Map multisampling	MSAA bản đồ
+Memory budget of hair on the card.	Hạn mức bộ nhớ dành cho tóc trên card đồ họa.
+Mirror quality	Chất lượng gương
+Motion blur	Làm mờ chuyển động
+Motion blur limit	Giới hạn làm mờ chuyển động
+Motion blur scale	Cường độ làm mờ chuyển động
+Mouse camera in photo mode	Camera chế độ chụp ảnh bằng chuột
+Multisampling of the map.	Khử răng cưa đa mẫu (MSAA) của bản đồ.
+Native	Bản native
+Navigate	Di chuyển
+Neural Rendering resolution	Độ phân giải Neural Rendering
+Next Launch	Lần mở sau
+No problem found (GPU {0}% busy)	Không có vấn đề (GPU đang dùng {0}%)
+OFF	TẮT
+ON	BẬT
+OUTPUT	ĐẦU RA
+Object detail distance	Khoảng cách chi tiết vật thể
+Off	Tắt
+On	Bật
+Options only the native way to run the game has.	Các tùy chọn chỉ có ở bản native.
+Output size the title renders at: its window, its back buffers and the targets sized from the output (the render size is a part of it).	Kích thước đầu ra mà game kết xuất: cửa sổ, các back buffer và các target được định kích thước theo đầu ra (kích thước kết xuất là một phần của nó).
+Overall brightness of the picture in HDR. Highlights stay under the peak brightness. The game's default is 50.	Độ sáng tổng thể của hình ảnh ở chế độ HDR. Vùng sáng không vượt quá độ sáng tối đa. Mặc định của game là 50.
+PERFORMANCE ADVISOR	HIỆU NĂNG
+PIPELINE	HÌNH ẢNH
+Parallax occlusion quality	Chất lượng parallax occlusion
+Particle quality	Chất lượng hạt
+Particle shadows	Bóng của hạt
+People props texture limit	Giới hạn texture đồ vật của người đi bộ
+People texture limit	Giới hạn texture người đi bộ
+Perf Alerts	Cảnh báo hiệu năng
+Performance overlay key	Phím lớp phủ hiệu năng
+Performance overlay mode	Chế độ lớp phủ hiệu năng
+Performance overlay opacity	Độ đậm lớp phủ hiệu năng
+Performance overlay size	Kích thước lớp phủ hiệu năng
+Picture	Hình ảnh
+Pictures generated between the title's frames: one, two or three to each (2x to 4x; FSR is 2x; XeSS is 2x on NVIDIA/AMD and up to 4x on Intel Arc). Needs DLSS, FSR or XeSS upscaling.	Khung hình được tạo thêm giữa các khung hình của game: một, hai hoặc ba cho mỗi khung (2x đến 4x; FSR là 2x; XeSS là 2x trên NVIDIA/AMD và tối đa 4x trên Intel Arc). Cần nâng cấp độ phân giải bằng DLSS, FSR hoặc XeSS.
+Pipelines	Pipeline
+Press A or Enter again to exit. Press B or Esc to cancel.	Nhấn A hoặc Enter lần nữa để thoát. B hoặc Esc để hủy.
+Preview live. Confirm to save to settings.ini.	Xem trước trực tiếp. Xác nhận để lưu.
+Quality of decals.	Chất lượng decal.
+Quality of deep surfaces (snow, mud, sand that deforms).	Chất lượng bề mặt lún (tuyết, bùn, cát biến dạng được).
+Quality of fur.	Chất lượng lông.
+Quality of grass shadows.	Chất lượng bóng đổ của cỏ.
+Quality of imposters (flat stand-ins for distant objects).	Chất lượng imposter (hình phẳng thay thế cho vật thể ở xa).
+Quality of light through thin surfaces (leaves, cloth).	Chất lượng ánh sáng xuyên qua bề mặt mỏng (lá cây, vải).
+Quality of mirror reflections.	Chất lượng phản chiếu của gương.
+Quality of parallax occlusion mapping.	Chất lượng parallax occlusion mapping.
+Quality of particles.	Chất lượng hạt.
+Quality of reflections.	Chất lượng phản chiếu.
+Quality of shadows of see-through surfaces.	Chất lượng bóng đổ của bề mặt trong suốt.
+Quality of subsurface scattering (skin and the like).	Chất lượng tán xạ dưới bề mặt (da và những thứ tương tự).
+Quality of texture streaming.	Chất lượng texture streaming.
+Quality of the global illumination.	Chất lượng chiếu sáng toàn cục.
+Quality of the hair simulation.	Chất lượng mô phỏng tóc.
+Quality of the lighting of volumetric effects.	Chất lượng chiếu sáng của hiệu ứng volumetric.
+Quality of the lighting of water.	Chất lượng chiếu sáng của nước.
+Quality of the lighting.	Chất lượng ánh sáng.
+Quality of the ray-tracing structures.	Chất lượng các cấu trúc ray tracing.
+Quality of the shadows of local lights.	Chất lượng bóng đổ của đèn cục bộ.
+Quality of the sun's screen-space shadows.	Chất lượng bóng đổ screen-space của mặt trời.
+Quality of the sun's shadows.	Chất lượng bóng đổ của mặt trời.
+Quality of the time-of-day effects.	Chất lượng các hiệu ứng thời gian trong ngày.
+Quality of the water simulation.	Chất lượng mô phỏng nước.
+Quality of the water surface wave simulation.	Chất lượng mô phỏng sóng trên mặt nước.
+Quality of the world height-map shadows.	Chất lượng bóng đổ height-map của thế giới.
+Quality of trees.	Chất lượng cây.
+Quality of volumetric effects (fog, light shafts).	Chất lượng hiệu ứng volumetric (sương mù, tia sáng).
+Quality of water.	Chất lượng nước.
+Quick Throw / Detonate	Ném nhanh / Kích nổ
+RESTART REQUIRED	CẦN KHỞI ĐỘNG LẠI
+RMB	Chuột phải
+Rain Fix override (F10)	Ghi đè Sửa mưa (F10)
+Raise the nose. Clear either pitch direction to restore forward/back for pitch.	Nâng mũi máy bay. Xóa một trong hai hướng chúi/ngóc để trả tiến/lùi về chức năng chúi/ngóc.
+Ray Reconstruction preset	Preset Ray Reconstruction
+Ray marching of volumetric effects at an unclamped resolution.	Ray marching hiệu ứng volumetric ở độ phân giải không bị giới hạn.
+Ray-traced distant lights	Đèn xa ray tracing
+Ray-traced local shadows	Bóng đổ cục bộ ray tracing
+Ray-traced moving shadows	Bóng đổ chuyển động ray tracing
+Ray-traced shadows of distant lights.	Bóng đổ ray tracing của đèn ở xa.
+Ray-traced shadows of local lights.	Bóng đổ ray tracing của đèn cục bộ.
+Ray-traced shadows of moving objects.	Bóng đổ ray tracing của vật thể chuyển động.
+Ray-traced shadows of the sun.	Bóng đổ ray tracing của mặt trời.
+Ray-traced sun shadows	Bóng đổ mặt trời ray tracing
+Ray-tracing structure quality	Chất lượng cấu trúc ray tracing
+Read by the title; their effect on this host is not known.	Trò chơi có đọc; tác dụng trên PC chưa rõ.
+Reflection quality	Chất lượng phản chiếu
+Render scale (title's)	Tỷ lệ kết xuất (của game)
+Reset	Đặt lại
+Resize the F9 performance overlay and its text. Large sizes shrink to fit the screen.	Đổi cỡ lớp phủ hiệu năng F9 và chữ trên đó. Cỡ lớn sẽ tự thu lại cho vừa màn hình.
+Resolution	Độ phân giải
+Resolution of decoration textures, as a power-of-two shift down.	Độ phân giải texture trang trí, giảm theo lũy thừa của hai.
+Resolution of lens flares, as a power-of-two division of the screen.	Độ phân giải lóa ống kính, bằng màn hình chia theo lũy thừa của 2.
+Right	Phải
+SELECTED SETTING	TÙY CHỌN ĐANG CHỌN
+SESSION SNAPSHOT	PHIÊN NÀY
+Safe drill follows the mouse sides	Khoan két theo hai bên chuột
+Samples of the screen-space reflection and occlusion.	Số mẫu của phản chiếu và occlusion screen-space.
+Save	Lưu
+Scales ambient pedestrian and scenario spawn density live (0% to 150%) to cut CPU AI and draw load (1.0.2.1).	Điều chỉnh trực tiếp mật độ người đi bộ và tình huống nền xuất hiện (0% đến 150%) để giảm tải AI và lệnh vẽ cho CPU (1.0.2.1).
+Scales object, grass and nearby texture detail distances. Default 100%. Higher values increase CPU and VRAM use.	Điều chỉnh khoảng cách chi tiết của vật thể, cỏ và texture ở gần. Mặc định 100%. Giá trị cao hơn tốn thêm CPU và VRAM.
+Scales road and parked vehicle spawn density live (0% to 150%) to cut CPU simulation and draw load (1.0.2.1).	Điều chỉnh trực tiếp mật độ phương tiện đang chạy và đang đỗ xuất hiện (0% đến 150%) để giảm tải mô phỏng và lệnh vẽ cho CPU (1.0.2.1).
+Screen-space reflections on water.	Phản chiếu screen-space trên nước.
+Screen-space samples	Số mẫu screen-space
+See-through shadow quality	Chất lượng bóng của vật trong suốt
+Sends the View button to open the map. For Quick Navigation, hold D-Pad Down and press Space to cycle cameras. Press F7 for first-person view.	Gửi nút View để mở bản đồ. Với Điều hướng nhanh, giữ D-Pad Xuống và nhấn Space để chuyển camera. Nhấn F7 để vào góc nhìn thứ nhất.
+Series S defaults to Quality (1280x720 at 1920x1080), Series X to Quality. Native DLAA on Series S is experimental up to 2560x1440.	Series S mặc định là Chất lượng (1280x720 với đầu ra 1920x1080), Series X cũng là Chất lượng. Native DLAA trên Series S đang thử nghiệm, tối đa 2560x1440.
+Sets the model resolution. Lower settings reduce GPU work and fine detail. The display resolution stays the same.	Đặt độ phân giải của mô hình. Mức thấp hơn giúp giảm tải GPU nhưng làm mất chi tiết nhỏ. Độ phân giải màn hình không đổi.
+Settings	Cài đặt
+Shadows of particles.	Bóng đổ của hiệu ứng hạt.
+Sharpening filter used with DLSS: AMD RCAS (anti-ringing + denoise, default) or AMD CAS (contrast-adaptive micro-contrast). Switches live.	Bộ lọc làm sắc nét dùng với DLSS: AMD RCAS (chống viền sáng + khử nhiễu, mặc định) hoặc AMD CAS (tương phản chi tiết nhỏ thích ứng). Chuyển đổi ngay.
+Sharpening strength (adv.)	Độ sắc nét (nâng cao)
+Sharpening strength for the upscaled picture (off to 1.0): runs AMD RCAS or CAS under DLSS, FSR's own RCAS under FSR, none with the title's own upscaler.	Độ sắc nét của hình ảnh đã nâng cấp (tắt đến 1.0): dùng AMD RCAS hoặc CAS với DLSS, RCAS riêng của FSR với FSR, không áp dụng với bộ nâng cấp của chính game.
+Size under which small objects are not drawn.	Vật thể nhỏ hơn cỡ này sẽ không được vẽ.
+Skip intro videos	Bỏ qua video giới thiệu
+Small object cull size	Cỡ lược bỏ vật thể nhỏ
+Soft shadows	Bóng mềm
+Soft shadows.	Bóng đổ mềm.
+Sprint	Chạy nước rút
+Strength of the motion blur, a factor on its length (the title's default is 1).	Cường độ làm mờ chuyển động, hệ số nhân với độ dài vệt mờ (mặc định của game là 1).
+Subsurface scattering	Tán xạ dưới bề mặt
+Sun screen-space shadows	Bóng đổ screen-space của mặt trời
+Sun shadow quality	Chất lượng bóng đổ mặt trời
+Sync interval	Khoảng thời gian đồng bộ
+Tab	Thẻ
+Takes effect at once.	Có hiệu lực ngay.
+Takes effect at once: the title makes its renderer's resources again.	Có hiệu lực ngay; hình ảnh tải lại trong giây lát.
+Takes effect at the next start ({0}).	Có hiệu lực ở lần mở trò chơi sau.
+Temporal anti-aliasing	Khử răng cưa theo thời gian
+Tessellation	Chia nhỏ bề mặt
+Tessellation level.	Mức chia nhỏ bề mặt.
+Tessellation of water.	Chia nhỏ bề mặt của nước.
+Texture LOD bias	Độ lệch LOD texture
+Texture detail	Chi tiết texture
+Texture detail distance scale, all textures.	Tỷ lệ khoảng cách chi tiết texture, tất cả texture.
+Texture detail distance scale, buildings.	Tỷ lệ khoảng cách chi tiết texture, công trình.
+Texture detail distance scale, distant models.	Tỷ lệ khoảng cách chi tiết texture, model ở xa.
+Texture detail distance scale, far models, level 1.	Tỷ lệ khoảng cách chi tiết texture, model xa, mức 1.
+Texture detail distance scale, far models, level 2.	Tỷ lệ khoảng cách chi tiết texture, model xa, mức 2.
+Texture detail distance scale, far models, level 3.	Tỷ lệ khoảng cách chi tiết texture, model xa, mức 3.
+Texture detail distance scale, far models, level 4.	Tỷ lệ khoảng cách chi tiết texture, model xa, mức 4.
+Texture detail distance scale, high-detail materials.	Tỷ lệ khoảng cách chi tiết texture, vật liệu chi tiết cao.
+Texture detail distance scale, high-detail models without a parent.	Tỷ lệ khoảng cách chi tiết texture, model chi tiết cao không có model cha.
+Texture detail distance scale, high-detail models.	Tỷ lệ khoảng cách chi tiết texture, model chi tiết cao.
+Texture detail distance scale, low-detail materials.	Tỷ lệ khoảng cách chi tiết texture, vật liệu chi tiết thấp.
+Texture detail distance scale, medium-detail materials.	Tỷ lệ khoảng cách chi tiết texture, vật liệu chi tiết trung bình.
+Texture detail distance scale, objects.	Tỷ lệ khoảng cách chi tiết texture, vật thể.
+Texture detail upgrades the streamer makes a frame at most.	Số lần nâng chi tiết texture tối đa mà streamer thực hiện mỗi khung hình.
+Texture distance, HD models	Khoảng cách texture, model HD
+Texture distance, all	Khoảng cách texture, tất cả
+Texture distance, buildings	Khoảng cách texture, công trình
+Texture distance, distant	Khoảng cách texture, xa
+Texture distance, far 1	Khoảng cách texture, xa 1
+Texture distance, far 2	Khoảng cách texture, xa 2
+Texture distance, far 3	Khoảng cách texture, xa 3
+Texture distance, far 4	Khoảng cách texture, xa 4
+Texture distance, high mat.	Khoảng cách texture, vật liệu cao
+Texture distance, lone HD	Khoảng cách texture, HD riêng lẻ
+Texture distance, low mat.	Khoảng cách texture, vật liệu thấp
+Texture distance, medium mat.	Khoảng cách texture, vật liệu trung bình
+Texture distance, objects	Khoảng cách texture, vật thể
+Texture level bias	Độ lệch cấp texture
+Texture level bias added by hand (below 0 sharper, above 0 blurrier).	Độ lệch mức texture thêm thủ công (dưới 0 nét hơn, trên 0 mờ hơn).
+Texture quality	Chất lượng texture
+Texture quality; no reader of it was found.	Chất lượng texture; không tìm thấy nơi nào đọc giá trị này.
+Texture streaming quality	Chất lượng streaming texture
+Texture upgrades a frame	Số lần nâng cấp texture mỗi khung hình
+The mouse turns the camera, its buttons zoom and the wheel moves through the options.	Chuột xoay camera, các nút thu phóng và con lăn chuyển qua các tùy chọn.
+The picture's gamma, 2.4 at the title's default of 15 (gamma x 0.0533 + 1.6).	Gamma của hình ảnh, là 2.4 ở mặc định 15 của game (gamma x 0.0533 + 1.6).
+The title's graphics preset number; no reader of it was found.	Số preset đồ họa của game; không tìm thấy nơi nào đọc giá trị này.
+The title's motion blur.	Làm mờ chuyển động của game.
+The title's own render size as a part of the output size; while DLSS or FSR upscales its size is used instead.	Kích thước kết xuất của chính game, tính theo tỷ lệ so với kích thước đầu ra; khi DLSS hoặc FSR nâng cấp độ phân giải thì dùng kích thước của chúng.
+Time-of-day quality	Chất lượng thời gian trong ngày
+Tinted see-through shadows	Bóng đổ có màu của vật trong suốt
+Tinted shadows of see-through surfaces.	Bóng đổ có màu của các bề mặt trong suốt.
+To desktop	Về màn hình chính
+Toggle / Edit	Thay đổi
+Toggle landing gear while piloting. This key takes priority over Quick Throw.	Thu/thả càng đáp khi lái máy bay. Phím này được ưu tiên hơn Ném nhanh.
+Traffic density	Mật độ giao thông
+Transfer queues	Hàng đợi truyền
+Tree quality	Chất lượng cây
+Tree tessellation	Chia nhỏ bề mặt cây
+Untested	Chưa thử
+Up	Lên
+Upscaler	Bộ nâng cấp độ phân giải
+Upscaler mode	Chế độ nâng cấp độ phân giải
+Upscaler sharpening	Độ sắc nét sau nâng cấp
+Variable-rate shading	Tô bóng tốc độ biến thiên (VRS)
+Variable-rate shading.	Tô bóng tốc độ biến thiên (VRS).
+Vehicle detail bias	Độ lệch chi tiết phương tiện
+Vehicle texture limit	Giới hạn texture phương tiện
+Vehicles in high detail at once.	Số phương tiện hiển thị chi tiết cao cùng lúc.
+View	Xem
+Vignette	Vignette (tối góc ảnh)
+Volumetric full resolution	Volumetric độ phân giải đầy đủ
+Volumetric lighting quality	Chất lượng ánh sáng volumetric
+Volumetrics quality	Chất lượng volumetric
+Water lighting quality	Chất lượng ánh sáng nước
+Water quality	Chất lượng nước
+Water reflection height	Chiều cao phản chiếu nước
+Water reflection width	Chiều rộng phản chiếu nước
+Water screen-space reflection	Phản chiếu screen-space của nước
+Water simulation quality	Chất lượng mô phỏng nước
+Water tessellation	Chia nhỏ bề mặt nước
+Water wave simulation	Mô phỏng sóng nước
+Weapon texture limit	Giới hạn texture vũ khí
+Width of the water reflection.	Độ rộng của phản chiếu trên nước.
+Window mode	Chế độ cửa sổ
+adapter	bộ điều hợp
+balanced	cân bằng
+borderless	không viền
+close background apps	đóng các chương trình khác
+default	mặc định
+default ({0})	mặc định ({0})
+enable Frame Gen or lower DLSS mode	bật Frame Generation hoặc hạ chế độ DLSS
+full	đầy đủ
+high	cao
+live	ngay
+low	thấp
+lower DLSS mode or resolution	hạ chế độ DLSS hoặc độ phân giải
+measuring...	đang đo...
+medium	trung bình
+native	gốc
+off	tắt
+on	bật
+performance	hiệu năng
+quality	chất lượng
+raise cap in F10	tăng giới hạn trong F10
+reset	tải lại
+restart	khởi động lại
+title	theo trò chơi
+title ({0})	theo trò chơi ({0})
+ultra performance	siêu hiệu năng

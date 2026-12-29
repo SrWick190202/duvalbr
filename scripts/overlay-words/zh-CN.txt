@@ -1,0 +1,81 @@
+# English text (a trailing … stands for the rest of the text in the sources), a tab, the translation. {0} {1} stand for values.
+Picture	画面
+HDR & FX	HDR 与特效
+Untested	未测试
+Controls	控制
+Native	原生版本
+Settings	设置
+Display, performance, upscaling, and world density.	显示、性能、超分辨率与世界密度。
+HDR, camera, screen effects, and overlay options.	HDR、镜头、屏幕特效与面板。
+Read by the title; their effect on this host is not known.	游戏会读取这些选项，但在 PC 上的效果未知。
+Options only the native way to run the game has.	只有原生版本才有的选项。
+Controller and mouse & keyboard.	手柄、鼠标与键盘。
+SELECTED SETTING	当前选项
+PERFORMANCE ADVISOR	性能
+GPU UTILIZATION	显卡占用
+SESSION SNAPSHOT	本次会话
+ENGINE & STATUS	状态
+RESTART REQUIRED	需要重启
+OUTPUT	输出
+PIPELINE	画面
+ON	开
+OFF	关
+default	默认
+Reset	重置
+live	即时
+reset	重载
+restart	重启
+Instant	即时生效
+Instant Reset	重新加载画面
+Next Launch	下次启动
+Navigate	导航
+Tab	标签页
+Toggle / Edit	更改
+Close	关闭
+Hide	隐藏
+Cancel	取消
+Save	保存
+Choose	选择
+Apply	应用
+Clear	清除
+Takes effect at once.	立即生效。
+Takes effect at once: the title makes its renderer's resources again.	立即生效，画面会短暂重新加载。
+Takes effect at the next start ({0}).	下次启动游戏时生效。
+Preview live. Confirm to save to settings.ini.	实时预览。确认后保存。
+Exit Game	退出游戏
+Confirm exit?	确认退出？
+To desktop	返回桌面
+Press A or Enter again to exit. Press B or Esc to cancel.	再按一次 A 或 Enter 退出，按 B 或 Esc 取消。
+measuring...	测量中...
+GPU ({0}% busy) - {1}	显卡（占用 {0}%）- {1}
+CPU (GPU {0}% busy) - {1}	处理器（显卡占用 {0}%）- {1}
+FPS cap ({0} FPS) - {1}	帧率上限（{0} FPS）- {1}
+No problem found (GPU {0}% busy)	未发现问题（显卡占用 {0}%）
+quality	质量
+balanced	平衡
+performance	性能
+ultra performance	超级性能
+low	低
+medium	中
+high	高
+Game default	游戏默认
+native	原生
+close background apps	关闭其他程序
+enable Frame Gen or lower DLSS mode	开启 Frame Generation 或降低 DLSS 模式
+lower DLSS mode or resolution	降低 DLSS 模式或分辨率
+raise cap in F10	在 F10 中提高上限
+Fixed by {0} in the environment; the file's value is not used.	启动时由 {0} 固定，不使用已保存的值。
+on	开
+off	关
+Enabled	开
+Disabled	关
+Default (ON)	默认 (开)
+Default (OFF)	默认 (关)
+default ({0})	默认 ({0})
+Keep	保存
+Adjust	更改
+Bind	选择
+GPU BOUND	GPU
+CPU BOUND	CPU
+title	游戏默认
+title ({0})	游戏默认 ({0})

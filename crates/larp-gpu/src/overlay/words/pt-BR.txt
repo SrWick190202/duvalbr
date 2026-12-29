@@ -1,0 +1,799 @@
+(unbound)	(nenhuma)
+0 turns TAA off. External temporal upscalers use 1 instead of 0 to preserve camera jitter.	0 desliga o TAA. Upscalers externos usam 1 em vez de 0 para funcionar direito.
+1 level down	1 nível abaixo
+1-button LS + RS press simultaneously.	Aperta LS e RS juntos com uma tecla só.
+1:1 native mouse sensitivity (rad/count). Hotkeys: [ / ] adjust live.	Sensibilidade do mouse na mira. As teclas [ e ] ajustam na hora.
+2 levels down	2 níveis abaixo
+A frame rate the title keeps beside the cap; no reader of it was found.	FPS que o jogo guarda junto com o limite; não se sabe se ele usa este valor.
+A second sharpening strength, of the advanced part; no reader of it was found.	Segunda força de nitidez; não se sabe se o jogo usa este valor.
+Adapt on-foot keys to the controller layout. Turn off to send the buttons you mapped.	Adapta as teclas a pé ao layout do controle. Desligue para enviar os botões que você definiu.
+Adjust	Ajustar
+Aim / Left Trigger	Mirar (gatilho esquerdo)
+Aim and speed vignette	Vinheta ao mirar e em alta velocidade
+Aim sensitivity	Sensibilidade da mira
+Aircraft Landing Gear (LS)	Aeronave: trem de pouso (LS)
+Aircraft Pitch Back	Aeronave: subir o nariz
+Aircraft Pitch Forward	Aeronave: baixar o nariz
+Aircraft Roll Left	Aeronave: inclinar à esquerda
+Aircraft Roll Right	Aeronave: inclinar à direita
+Aircraft Yaw Left (X)	Aeronave: virar à esquerda (X)
+Aircraft Yaw Right (B)	Aeronave: virar à direita (B)
+Alerts dismissed with {0} for this session.	Avisos fechados com {0} nesta sessão.
+Applied for this session.	Vale nesta sessão.
+Applies immediately and is kept for every start (menu_style.ini).	Vale na hora e fica salvo.
+Applies immediately and saves to bindings.ini. Hotkeys: F5 on-foot, F6 cursor, F8 auto-center, [/] sens.	Vale na hora e fica salvo. Atalhos: F5 a pé, F6 cursor, F8 centralizar, [ e ] sensibilidade.
+Applies now and saves to settings.ini. Launch overrides still take priority.	Vale na hora e fica salvo.
+Applies until the game closes. The launcher keeps this choice for every start.	Vale até fechar o jogo. Para sempre, escolha no launcher.
+Apply	Aplicar
+Arrows / D-Pad	Setas / D-Pad
+As in VODKA / GIN TONIC: stronger USB haptics and rumble than on PS5, up to about an Xbox pad at max. Quiet effects grow, full stays full.	Vibração mais forte que no PS5 pelo cabo USB, até perto de um controle de Xbox no máximo. O que é fraco aumenta; o que é forte fica igual.
+As in VODKA: 10 is the PS5's strength, 11 to 20 stiffer, up to the controller's full at 20. Needs trigger strength on strong.	10 é a força do PS5; de 11 a 20 os gatilhos ficam mais duros. Precisa da força dos gatilhos em forte.
+As in VODKA: on the map one finger moves it and two zoom it; while playing, swipes press the D-pad.	No mapa, um dedo move e dois dão zoom; durante o jogo, deslizar aperta o D-pad.
+Aspect ratio	Proporção da tela
+Asynchronous compute	Computação assíncrona
+Audio cores	Núcleos de áudio
+Audio latency	Latência de áudio
+Auto Display	Automática
+Auto follows the output device. Changing it cuts the sound for about a second.	Automático segue o aparelho de som. Mudar corta o som por cerca de um segundo.
+Auto runs Xbox Guide and GameSir/PadLights RGB when no DualSense is detected. Dynamic/color overrides always run.	Automático acende o botão Xbox e as luzes GameSir quando não há DualSense. Dinâmico e cores valem sempre.
+Auto warns only when VRAM, memory or shader compiling hurts FPS (F11 hides it). Always shows what limits FPS at the top. Off: none.	“Auto” só avisa quando a memória de vídeo, a RAM ou a compilação de shaders reduz o FPS. Pressione F11 para ocultar o aviso. “Sempre” mostra no topo da tela o que limita o FPS. “Desativado” desliga os alertas.
+Auto-Sprint (Optional)	Corrida automática (opcional)
+Automatic controller layout	Layout automático do controle
+Back / Brake (LS Down)	Voltar / Frear
+Base horizontal field of view at 16:9. Zoom still works.	Campo de visão horizontal base em 16:9. O zoom continua funcionando.
+Beer RR reflections: sharper on water, wet roads, glass and cars. Needs an RTX card, DLSS and Ray Reconstruction.	Reflexos Beer RR: mais nítidos na água, no asfalto molhado, nos vidros e nos carros. Precisa de placa RTX, DLSS e Ray Reconstruction.
+Below 0 surfaces are sharper and may flicker. Stable follows the upscaler's render size where the title has not asked for sharper ones itself; auto goes one level further than the render size, auto-soft does not.	Abaixo de 0 as superfícies ficam mais nítidas e podem piscar. Estável acompanha a resolução interna do upscaler; automático vai um nível além.
+Bind	Definir
+Black bars beside the pause menu	Faixas pretas no menu de pausa
+Black bars in cutscenes	Faixas pretas nas cenas
+Blend in DLSS 5 colors. At 0% only light and detail change. Below 100% this adds a color pass and may reload the model.	Mistura as cores do DLSS 5. Em 0% só mudam a luz e os detalhes. Abaixo de 100% há uma etapa a mais.
+Borderless: fills the whole monitor with Direct Flip and instant Alt+Tab (default). Windowed: standard movable window with a frame. Alt+Enter toggles while playing.	Sem bordas: ocupa a tela toda e troca de janela na hora com Alt+Tab (padrão). Janela: janela comum, com moldura. Alt+Enter alterna durante o jogo.
+Bound {0} -> {1} ({2}).	{0}: agora é {1} ({2}).
+Brightest highlights in HDR, in nits. Set it to your display's peak brightness. The game's default is 1000.	Realces mais fortes em HDR, em nits. Ajuste para o brilho máximo da sua tela. O padrão do jogo é 1000.
+Brightness of the HUD, the game's menus and the F9 and F10 overlays in HDR, in nits. The default is 150.	Brilho do HUD, dos menus do jogo e dos overlays F9 e F10 em HDR, em nits. O padrão é 150.
+Busiest thread	Núcleo mais usado
+Button prompts	Ícones dos botões
+COMPILING SHADERS ({0} left) - brief stutters or pop-in until done	PREPARANDO SHADERS (faltam {0}) - pequenos engasgos até terminar
+CPU (GPU {0}% busy) - {1}	Processador (placa {0}% em uso) - {1}
+CPU BOUND	LIMITE: PROCESSADOR
+Camera switch notice	Aviso de troca de câmera
+Cancel	Cancelar
+Capped at {0} FPS (F10 -> Frame-rate cap)	Limitado a {0} FPS (F10 -> Limite de FPS)
+Change resistance and vibration on adaptive triggers. Requires DualSense trigger effects.	Muda a resistência e a vibração dos gatilhos. Precisa dos efeitos de gatilho do DualSense.
+Change saved for the next launch. The current session is unchanged.	Salvo para a próxima abertura. A sessão atual não muda.
+Changes apply at the next frame reset.	Vale quando a imagem recarregar.
+Choose	Escolher
+Choose Off to free F7 for another action.	Escolha Desativado para liberar F7 para outra ação.
+Choose a highlight curve for HDR10. Bypass uses the original picture without the HDR layer.	Escolhe a curva dos brilhos em HDR10. Bypass usa a imagem original.
+Clear	Limpar
+Cleared {0} (saved {1}).	{0} sem tecla (salvo em {1}).
+Close	Fechar
+Close the game and return to the desktop. Unsaved progress may be lost.	Fecha o jogo e volta para o Windows. O que não foi salvo pode se perder.
+Color temperature	Temperatura de cor
+Compiling pipelines	Preparando pipelines
+Compiling shaders ({0} left)	Preparando shaders (faltam {0})
+Configure this option to tune visual fidelity, latency, or frame pacing.	Ajuste esta opção para mudar a qualidade, a latência ou a fluidez.
+Confirm exit?	Confirmar saída?
+Controller and mouse & keyboard (use Classic for bindings).	Controle, mouse e teclado (teclas: use a versão clássica).
+Controller and mouse & keyboard.	Controle, mouse e teclado.
+Controller in the background	Controle em segundo plano
+Controls	Controles
+Controls has its own panel	Os controles têm um painel próprio
+Cool the scene toward blue or warm it toward yellow. At 0% the colors are unchanged. The separate interface keeps its own colors.	Esfria a cena para o azul ou esquenta para o amarelo. Em 0% nada muda. A interface mantém as próprias cores.
+Could not save bindings.ini ({0}).	Não deu para salvar o bindings.ini ({0}).
+Could not save settings.ini. Check file access and try again.	Não deu para salvar o settings.ini. Confira se o arquivo está liberado e tente de novo.
+Cover / Car Fire (RB)	Cobertura / Atirar do carro (RB)
+Crouch / Gear (LS)	Agachar / Marcha (LS)
+Crouch on foot. Driving uses Shift/Ctrl to lean. In flight dedicated pitch keys take priority.	Agacha a pé. Ao dirigir, Shift e Ctrl inclinam.
+Crowd density	Densidade da multidão
+D-Pad Down	D-Pad para baixo
+D-Pad Left	D-Pad para a esquerda
+D-Pad Left / Vehicle Menu.	D-Pad para a esquerda: menu do veículo.
+D-Pad Right / Context Interact / Partner Menu.	D-Pad para a direita: interagir e menu do parceiro.
+D-Pad Right / Interact	D-Pad para a direita / Interagir
+D-Pad Up (Phone)	D-Pad para cima (celular)
+D-Pad Up / Cellphone.	D-Pad para cima: celular.
+DLSS cleans up ray tracing. Force on: not paused at low VRAM, also for Max RT (next start). Can overfill VRAM and stutter.	O DLSS limpa o ray tracing. Forçar ligado: não pausa com pouca VRAM, nem no Max RT (próxima abertura). Pode encher a VRAM e engasgar.
+DLSS model	Modelo do DLSS
+DLSS sharpener	Nitidez do DLSS
+DLSS where the card has it, else FSR	DLSS se a placa tiver; senão, FSR
+Damage models	Modelos de danos
+Damage models of vehicles and objects.	Modelos de dano de veículos e objetos.
+Dark screen edges	Bordas escuras na tela
+Dark title bar	Barra de título escura
+Darken the corners in SDR and HDR. The screen gradient and aim vignette have separate controls.	Escurece os cantos em SDR e HDR. O degradê da tela e a vinheta da mira têm opções próprias.
+Decal quality	Qualidade dos decalques
+Decoration texture shift	Deslocamento das texturas da decoração
+Deep surface quality	Qualidade das superfícies profundas
+Default (OFF)	Padrão (desativado)
+Default (ON)	Padrão (ativado)
+Default follows the launcher. On or Off overrides it immediately. Missions and cutscenes keep their own rain.	Padrão segue o launcher. Ligado ou Desligado substitui na hora. Missões e cutscenes mantêm a própria chuva.
+Default: {0}. Applies immediately and saves to bindings.ini.	Padrão: {0}. Vale na hora e fica salvo.
+Degrees Frame Warp may turn a frame (less in 3rd person, vehicles, low FPS). Above 1.9 more edge smear, most of all with nvngx_latewarp.dll.	Quantos graus o Frame Warp pode girar a imagem (menos em 3ª pessoa, veículos e FPS baixo). Acima de 1,9 as bordas borram mais.
+Delete	Excluir
+Depth of field	Profundidade de campo
+Desired frame rate	FPS desejados
+Detail bias of vehicles.	Ajuste do detalhe dos veículos.
+Direct PC native controls: wheel weapon switch, H headlights, G quick-throw, X shoulder, Ctrl dive, RMB car aim.	Controles diretos de PC: roda troca de arma, H farol, G arremesso, X troca de ombro, Ctrl mergulha, botão direito mira no carro.
+Disabled	Desativado
+Display	Tela
+Display refreshes a frame; it sets the frame rate only while the frame-rate cap is 0.	Atualizações da tela por quadro; só define o FPS quando o limite de FPS é 0.
+Display, performance, upscaling, and world density.	Tela, desempenho, upscaling e movimento da cidade.
+Distance scale of grass detail.	Distância do detalhe da grama.
+Distance scale of object detail.	Distância do detalhe dos objetos.
+Distant RT shadows	Sombras RT distantes
+Dive	Mergulho
+Down	Baixo
+Draw distance scale	Escala da distância de renderização
+Draws a larger picture than the Resolution and brings it down to it. Only up to 3840x2160 (2560x1440 on Series S): 1.5 at 2560x1440, 2 at 1920x1080.	Desenha uma imagem maior que a resolução e reduz. Só até 3840x2160: 1,5 em 2560x1440, 2 em 1920x1080.
+Driving Handbrake (A)	Freio de mão (A)
+DualSense haptics boost	Reforço da vibração do DualSense
+DualSense speaker volume	Volume do alto-falante do DualSense
+DualSense touchpad	Touchpad do DualSense
+DualSense trigger strength	Força dos gatilhos do DualSense
+DualSense triggers above PS5	Gatilhos acima do PS5
+Dynamic follows game effects. Launch default restores the original light bar setting.	Dinâmico segue o jogo. O padrão do launcher volta à configuração original.
+ENGINE & STATUS	SITUAÇÃO
+Each frame stays for the same number of screen refreshes. Auto: for as few as the PC keeps up with.	Cada quadro fica o mesmo tempo na tela. Automático: o menor tempo que o PC aguenta.
+Each frame's game tick starts as late as the card can take the frame, so what the pad does shows sooner. On NVIDIA cards with the driver's Reflex, on others with DUVALBR's own hold. Boost also holds an NVIDIA card at its highest clock.	Cada quadro começa o mais tarde possível, então seus comandos aparecem antes na tela. Usa o Reflex nas placas NVIDIA e um controle do DUVALBR nas outras. O Boost também mantém a placa NVIDIA na velocidade máxima.
+Enabled	Ativado
+Enter / Exit Vehicle (Y)	Entrar e sair do veículo (Y)
+Env Locked	Fixado
+Esc goes back	Esc volta
+Exit Game	Sair do jogo
+Experimental, game build 1.0.2.1 only. Off: no dark vignette when aiming or moving fast; the exposure then stays as it is too.	Experimental, só na versão 1.0.2.1. Desligado: a tela não escurece ao mirar ou andar rápido.
+Experimental. Warps the 3D view to your aim. Needs an upscaler. Uses DUVALBR's warp unless LARP_FRAME_WARP_BACKEND=ngx. Off with FSR or XeSS frame generation.	Experimental. Ajusta a imagem à sua mira no último instante. Precisa de um upscaler. Fica desligado com o Frame Generation do FSR ou do XeSS.
+Experimental: the size of the radar, which stays in the lower left corner. Not at 3840x2160 with LARP_UI_PLANE_4K=0, where the engine draws the interface into the picture itself.	Experimental: o tamanho do radar, que continua no canto de baixo, à esquerda.
+Experimental: where the radar is on a picture wider than 16:9, beside the rest of the interface or at the screen's edge.	Experimental: onde fica o radar em telas mais largas que 16:9, junto da interface ou na borda da tela.
+Exposure	Exposição
+Exposure (EV)	Exposição (EV)
+F9 panel side	Lado do painel F9
+FPS CAP	LIMITE DE FPS
+FPS cap ({0} FPS)	Limite de {0} FPS
+FPS cap ({0} FPS) - {1}	Limite de {0} FPS - {1}
+FPS drops, stutters & slow/blurry textures	quedas de FPS, engasgos e texturas lentas ou borradas
+FSR 4 INT8 model	Modelo INT8 do FSR 4
+FSR with your own amd_fidelityfx_upscaler_dx12.dll from the folder fsr4-int8 beside settings.ini in the place of AMD's.	Usa o seu arquivo amd_fidelityfx_upscaler_dx12.dll da pasta fsr4-int8, ao lado do settings.ini, no lugar do da AMD.
+File: {0}	Arquivo: {0}
+Fills a window of another shape with the picture, in place of black beside it.	Preenche a janela de outro formato com a imagem, no lugar das faixas pretas.
+First-person FOV	Campo de visão em primeira pessoa
+First-person key	Tecla de primeira pessoa
+First-person shortcut	Atalho da primeira pessoa
+First-person view	Visão em primeira pessoa
+Fix: Close browser/background apps, or free disk space for the Windows page file	Solução: feche o navegador e outros programas, ou libere espaço em disco para a paginação do Windows
+Fix: Lower Texture detail in F10 or close browser/Discord/OBS/Wallpaper Engine	Solução: baixe as texturas no F10 ou feche navegador/Discord/OBS/Wallpaper Engine
+Fix: Lower Texture detail, disable NR or close browser/Discord/OBS/Wallpaper Engine	Solução: baixe as texturas, desligue o NR ou feche navegador/Discord/OBS/Wallpaper Engine
+Fix: Lower Texture detail, disable RR or close browser/Discord/OBS/Wallpaper Engine	Solução: baixe as texturas, desligue o RR ou feche navegador/Discord/OBS/Wallpaper Engine
+Fix: Press F10 -> lower Texture detail, lower DLSS mode, or lower resolution	Solução: aperte F10 -> baixe as texturas, o modo do DLSS ou a resolução
+Fix: Press F10 -> lower Texture detail, turn off Ray Reconstruction, or DLSS	Solução: aperte F10 -> baixe as texturas, desligue o Ray Reconstruction ou mude o DLSS
+Fix: Press F10 -> turn off Neural Rendering, lower Texture detail, or lower DLSS	Solução: aperte F10 -> desligue o Neural Rendering, baixe as texturas ou o DLSS
+Fixed by {0} at launch.	Fixado na abertura por {0}.
+Fixed by {0} in the environment.	Fixado na abertura por {0}.
+Fixed by {0} in the environment: not changed here.	Fixado na abertura por {0}: não muda por aqui.
+Fixed by {0} in the environment; the file's value is not used.	Fixado na abertura por {0}; o valor salvo não é usado.
+Focus	Foco
+Focus / Special (LS+RS)	Foco / Especial (LS+RS)
+Fog brightness cap	Limite de brilho da neblina
+Follow dark edges	Segue as bordas escuras
+Follow upscaler	Segue o upscaler
+For an NVIDIA card with Resizable BAR where Windows has no memory of the card the processor writes (RTX 20, or Windows before 11 24H2): NVIDIA's driver gives it. Changes nothing where Windows has it.	Para placas NVIDIA com Resizable BAR em que o Windows não oferece essa memória (RTX 20, ou Windows anterior ao 11 24H2). Não muda nada onde o Windows já oferece.
+Frame Gen; graphics won't help	use o Frame Generation; gráficos não ajudam
+Frame Warp reach	Alcance do Frame Warp
+Frame generation	Geração de quadros
+Frame generator	Gerador de quadros
+Frame pacing	Ritmo dos quadros
+Frame-rate cap	Limite de quadros por segundo
+Frames a second the title aims for: the frame interval it asks for and the least step of its game clock.	Quantos quadros por segundo o jogo tenta fazer.
+Full	Completo
+Full-detail reflections	Reflexos com detalhe total
+Fur display quality	Qualidade da pelagem
+GPU ({0}% busy) - {1}	Placa de vídeo ({0}% em uso) - {1}
+GPU BOUND	LIMITE: PLACA
+GPU SHARED MEMORY NEARLY FULL ({0} / {1} GB) - {2}	MEMÓRIA COMPARTILHADA QUASE CHEIA ({0} / {1} GB) - {2}
+GPU UTILIZATION	USO DA PLACA DE VÍDEO
+Game	Jogo
+Game Default (TAAU)	Padrão do jogo (TAAU)
+Game Default (TAAU) uses the game's upscaler. At 1920x1080 it renders at 1280x720. Select DLSS, FSR or XeSS to change the render scale.	Padrão do jogo (TAAU) usa o upscaler do jogo. Em 1920x1080 renderiza em 1280x720. Escolha DLSS, FSR ou XeSS para mudar a escala de renderização.
+Game default	Padrão do jogo
+Gamma	Gama
+Geometry	Geometria
+Global illumination quality	Qualidade da iluminação global
+Goes through Off, Mini, Simple and Full. The key does nothing else then. Off: no key.	Passa por Desligado, Mini, Simples e Completo. A tecla deixa de fazer outra coisa. Desligado: sem tecla.
+Graphics card	Placa de vídeo
+Graphics quality preset	Predefinição de qualidade gráfica
+Grass detail distance	Distância de detalhe da grama
+Grass shadows	Sombras da grama
+Gray shadow lift	Clarear sombras
+HDR & FX	HDR e efeitos
+HDR Brightness Multiplier	Multiplicador de brilho do HDR
+HDR HUD brightness	Brilho do HUD em HDR
+HDR Peak Nits	Pico do HDR (nits)
+HDR Tone Mapper	Curva do HDR
+HDR black level	Nível de preto HDR
+HDR brightness	Brilho HDR
+HDR peak brightness	Brilho máximo HDR
+HDR, camera, screen effects, and overlay options.	HDR, câmera, efeitos de tela e painéis.
+HDR10 is inactive.	O HDR10 está desligado.
+HDR10: the game's own picture. RenoDX HDR: softer highlights that keep their colour, deeper shadows. Needs HDR on in Windows, else SDR.	HDR10: a imagem do próprio jogo. RenoDX HDR: brilhos mais suaves com cor e sombras mais fundas. Precisa do HDR ligado no Windows; senão, fica em SDR.
+HUD placement	Posição do radar
+HUD scale	Tamanho do radar
+Hair memory budget	Memória reservada para cabelos
+Hair simulation quality	Qualidade da simulação de cabelos
+Handbrake	Freio de mão
+Headlights	Faróis
+Heap defrag and heat haze	Desfragmentação e ar quente
+Heat haze	Distorção de calor
+Height of the water reflection.	Altura do reflexo da água.
+Height-map shadow quality	Qualidade das sombras do mapa de altura
+Hide	Ocultar
+High-detail vehicles	Veículos com alto nível de detalhe
+Highest texture quality of people's props.	Qualidade máxima das texturas dos acessórios das pessoas.
+Highest texture quality of people.	Qualidade máxima das texturas das pessoas.
+Highest texture quality of vehicles.	Qualidade máxima das texturas dos veículos.
+Highest texture quality of weapons.	Qualidade máxima das texturas das armas.
+Hold O for half RT. Add Alt (RightStickMouse) outside paired prompts or in vehicles. Top-row 9/0 lower/raise. Release O to reset. Free keys only.	Gatilho direito. Segure O para meio gatilho; 9 e 0 baixam e sobem.
+Hold U for half LT. Add Alt (RightStickMouse) outside paired prompts or in vehicles. Top-row 7/8 lower/raise. Release U to reset. Free keys only.	Gatilho esquerdo. Segure U para meio gatilho; 7 e 8 baixam e sobem.
+Hold for Quick Navigation. Press Space while holding to cycle cameras.	Segure para a navegação rápida. Aperte Espaço junto para trocar de câmera.
+Hold under NativeAim=1 for a steady 360-degree Right Stick with mouse (hotwiring/lockpicking/fishing).	Segure para usar o mouse como analógico direito (ligação direta e fechaduras).
+Horn	Buzina
+How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.	Quão escuras ficam as sombras em HDR. Menor dá pretos mais profundos. O padrão do jogo é 50.
+How fast the touchpad moves and zooms the map.	A velocidade com que o touchpad move e dá zoom no mapa.
+How loud the echo of rooms and the world's loudspeakers is.	O volume do eco dos ambientes e dos alto-falantes do mundo.
+How loud the game is.	O volume do jogo.
+How many threads compile shaders before the game starts. Auto: all of the processor's but two.	Quantos núcleos preparam shaders antes do jogo. Automático: todos menos dois.
+How much DLSS 5 lightens and darkens parts of the picture. 0% leaves that to the game's own lighting.	O quanto o DLSS 5 clareia e escurece partes da imagem. 0% deixa a iluminação do jogo.
+How much DLSS 5 works on fine detail such as textures, edges and hair. Lower is softer. Skin has its own row.	O quanto o DLSS 5 mexe nos detalhes finos, como texturas, bordas e cabelo. Menos é mais suave. A pele tem uma opção própria.
+How much louder the controller's speaker is than the game's own mix.	O quanto o alto-falante do controle é mais alto que o som do jogo.
+How much of the game's warm yellow-green tint stays. 100% is the game's own look, 0% has none. (1.0.2.1)	O quanto fica do tom amarelado do jogo. 100% é o visual original; 0% tira tudo. (1.0.2.1)
+How solid the F9 overlay's background is. Lower lets more of the game show through.	Opacidade do fundo do overlay F9. Menor deixa o jogo aparecer mais.
+How strongly DLSS 5 changes the picture. 100% is its full effect, 0% leaves the picture as it was.	O quanto o DLSS 5 muda a imagem. 100% é o efeito inteiro; 0% deixa a imagem como era.
+Idle power saver	Economia de energia
+Imposter quality	Qualidade dos impostores
+Instant	Vale na hora
+Instant Reset	Recarrega a imagem
+Invert Y	Inverter eixo Y
+Invert vertical 1:1 mouse aiming.	Inverte a mira do mouse na vertical.
+Jump / Melee (X)	Pular / Bater (X)
+Keep	Manter
+Keep screen on	Manter a tela ligada
+Key / Mouse	Tecla / Mouse
+Keyboard Right Stick down fallback (hotwiring/lockpicking).	Analógico direito para baixo no teclado (minijogos).
+Keyboard Right Stick left fallback (hotwiring/lockpicking).	Analógico direito para a esquerda no teclado (minijogos).
+Keyboard Right Stick right fallback (hotwiring/lockpicking).	Analógico direito para a direita no teclado (minijogos).
+Keyboard Right Stick up fallback. Hold the mouse right-stick modifier (default Alt) for full WASD in vehicles.	Analógico direito para cima no teclado (minijogos).
+Keyboard driving	Dirigir no teclado
+LIVE	AO VIVO
+LOW MEMORY	POUCA MEMÓRIA
+LOW VIRTUAL MEMORY ({0} GB RAM + page file left) - {1}	POUCA MEMÓRIA VIRTUAL (restam {0} GB) - {1}
+LOW VIRTUAL MEMORY ({0} GB left) - close apps / grow page file	POUCA MEMÓRIA VIRTUAL (restam {0} GB) - feche programas ou aumente a paginação
+Land-vehicle handbrake when KeyboardDriving=1 (boats keep Space=X to jump).	Freio de mão nos veículos de terra (nos barcos, Espaço salta).
+Launch default	Padrão do launcher
+Left	Esquerda
+Left out: neither the heap's defragmentation nor the shimmering air run. For tests.	Deixar de fora: nem a desfragmentação da memória nem o tremor do ar quente funcionam. Para testes.
+Left stick left.	Analógico esquerdo para a esquerda.
+Left stick right.	Analógico esquerdo para a direita.
+Left/Right	Esq./Dir.
+Lens flare	Reflexo de lente
+Lens flare resolution shift	Ajuste de resolução dos reflexos de lente
+Lets the title run work on its asynchronous compute queue.	Permite ao jogo usar a fila de computação assíncrona.
+Lets the title use its transfer queues.	Permite ao jogo usar as filas de transferência.
+Light estimate	Luz estimada
+Light through thin surfaces	Luz através de superfícies finas
+Lighting quality	Qualidade da iluminação
+Lights the room in mirrors, which is black otherwise. More is brighter. Needs the light estimate. Only with ray tracing off.	Ilumina o ambiente nos espelhos, que sem isso fica preto. Precisa da luz estimada. Só com o ray tracing desligado.
+Limiter bar hidden with {0}; press it again to show.	Barra escondida com {0}; aperte de novo para mostrar.
+Load up to one finer texture level when upscaling and keep loading detail at high speed. Uses more video memory. Off by default.	Carrega texturas até um nível melhores com upscaling e mantém o detalhe em alta velocidade. Usa mais VRAM. Desligado por padrão.
+Local shadow quality	Qualidade das sombras locais
+Long shadows	Sombras longas
+Long shadows.	Sombras longas.
+Longest blur, the limit of the motion blur's length (the title's default is 16).	Comprimento máximo do desfoque de movimento (o padrão do jogo é 16).
+Longest frame	Quadro mais longo
+Look Behind (RS)	Olhar para trás (RS)
+Low latency (Reflex)	Baixa latência (Reflex)
+Lower the nose. Bind both pitch directions to use forward/back for throttle.	Baixa o nariz. Defina as duas direções para usar frente e trás como acelerador.
+Makes the dark parts of the finished picture lighter; bright ones and the interface stay. In HDR black stays black as well.	Clareia as partes escuras; as claras e a interface ficam iguais. Em HDR o preto continua preto.
+Makes the finished picture brighter or darker, not the interface over it (-2.0 to +2.0 EV).	Clareia ou escurece a imagem, sem mexer na interface (de -2 a +2 EV).
+Map / View	Mapa / View
+Map multisampling	Multiamostragem do mapa
+Max Ray Tracing is active in this session.	O Max Ray Tracing está ativo nesta sessão.
+Max Ray Tracing is off.	O Max Ray Tracing está desligado.
+Max Ray Tracing is ready when the scene uses it.	O Max Ray Tracing está pronto para quando a cena usar.
+Max Ray Tracing resumes automatically when Ray Reconstruction has enough VRAM.	O Max Ray Tracing volta sozinho quando sobrar VRAM para o Ray Reconstruction.
+Memory budget of hair on the card.	Memória da placa reservada para os cabelos.
+Mirror light	Luz nos espelhos
+Mirror quality	Qualidade dos espelhos
+Motion blur	Desfoque de movimento
+Motion blur limit	Limite do desfoque de movimento
+Motion blur scale	Escala do desfoque de movimento
+Mouse & Keyboard inactive (check Enabled=1 or bindings.ini syntax).	Mouse e teclado desligados (veja Enabled=1 no bindings.ini).
+Mouse -> Right Stick	Mouse como analógico direito
+Mouse camera in photo mode	Mouse no modo foto
+Mouse-to-right-stick speed (used on weapon wheel and Alt RightStickMouse).	Velocidade do mouse quando ele faz o papel do analógico direito (na roda de armas e no modo alternativo).
+Move / Gas (LS Up)	Andar / Acelerar
+Move backward on foot, brake/reverse in vehicles when KeyboardDriving=1.	Anda para trás a pé; freia e dá ré nos veículos.
+Move forward on foot, accelerate in vehicles when KeyboardDriving=1.	Anda para a frente a pé e acelera nos veículos.
+Multisampling of the map.	Multiamostragem do mapa.
+Mute in the background	Silenciar em segundo plano
+NR Color Tone	Cores do NR
+NR Intensity	Intensidade do NR
+NR Local Structure	Detalhes do NR
+NR Local Tone	Luz do NR
+NR Passes	Passadas do NR
+NR Skin Structure	Pele no NR
+NVAPI CPU-Visible VRAM (CVV)	VRAM acessível pelo processador (CVV)
+Native	Versão nativa
+Native PC actions	Ações de PC
+Native PC camera shoulder swap while aiming on foot without jumping (requires NativeActions=1).	Troca o ombro da câmera na mira a pé, sem pular.
+Native PC car/boat drive-by aim without braking or opening Weapon Wheel (requires NativeActions=1).	Mira de dentro do carro ou do barco sem frear nem abrir a roda de armas.
+Native PC headlights toggle in cars without ducking (requires NativeActions=1).	Liga e desliga o farol do carro sem se abaixar.
+Native PC quick-throw while aiming and detonate explosives (requires NativeActions=1).	Arremessa rápido durante a mira e detona explosivos.
+Native PC underwater dive key while swimming (requires NativeActions=1).	Mergulha enquanto você nada.
+Navigate	Navegar
+Neural Rendering (DLSS 5)	Renderização neural (DLSS 5)
+Neural Rendering resolution	Resolução da renderização neural
+Neutral probe light	Luz neutra
+Next Launch	Próxima abertura
+No effect while HDR10 is inactive.	Sem efeito enquanto o HDR10 estiver desligado.
+No hooks for this build: the title's settings are not changed.	Esta versão do jogo não é compatível: nada foi mudado.
+No problem found (GPU {0}% busy)	Nenhum problema (placa {0}% em uso)
+OFF	DESATIVADO
+OK	TUDO CERTO
+ON	ATIVADO
+OUTPUT	SAÍDA
+Object detail distance	Distância de detalhe dos objetos
+Off	Desativado
+Off by default. Native Windows + upscaler. Force on: skips VRAM/guardrail/backoff pauses (can overfill VRAM). Get Runtimes in System.	Desligado por padrão. Precisa de um upscaler. Forçar ligado: ignora as pausas por falta de VRAM e pode encher a memória da placa. Os arquivos ficam em Runtimes, no launcher.
+Off skips the depth of field blur passes.	Desligado: sem o desfoque de profundidade.
+Off, Mini, Simple or Full. Its key changes this too, and the next start remembers it.	Desligado, Mini, Simples ou Completo. A tecla dele também muda, e a próxima abertura lembra.
+Off: far lights throw no shadows by rays, which is a little faster.	Desligado: luzes distantes não fazem sombras em ray tracing; fica um pouco mais rápido.
+Off: no blur, everything stays in focus.	Desligado: sem desfoque, tudo fica nítido.
+Off: no light in the depth of water, which is darker and bluer then, and a little faster.	Desligado: sem luz no fundo da água, que fica mais escura e azulada; um pouco mais rápido.
+Off: no texture is laid over the whole picture.	Desligado: nenhuma textura cobre a imagem.
+Off: nothing is built for rays and they find nothing, which is faster; rooms are darker. Software is the same as hardware here.	Desligado: mais rápido, com ambientes internos mais escuros. Software é igual a hardware aqui.
+Off: the air over hot ground does not shimmer.	Desligado: o ar sobre o chão quente não treme.
+Off: the corners of the picture are not darkened.	Desligado: os cantos da imagem não escurecem.
+Off: the sun and lamps make no flares in the lens.	Desligado: o sol e as luzes não criam reflexos na lente.
+Off: the top, the bottom and the sides of the picture are not darkened.	Desligado: o topo, a base e os lados da imagem não escurecem.
+On	Ativado
+On a picture wider than 16:9: black beside the pause menu and the map, in place of the world.	Em telas mais largas que 16:9: preto ao lado do menu de pausa e do mapa, no lugar da cidade.
+On foot: hold to walk slowly (WalkScale of the left stick, 0.4).	A pé: segure para andar devagar.
+On leaves out the videos before the menu; all leaves out the menu's moving pictures as well.	Ligado: pula os vídeos antes do menu. Tudo: tira também as imagens em movimento do menu.
+On the menus, the map, the phone and in photo mode. Off, Esc is only the pause key.	Nos menus, no mapa, no celular e no modo foto. Desligado: Esc só pausa.
+On-screen icon style: auto (PC key caps with bindings.ini), keys, xbox, or playstation.	Estilo dos ícones na tela: auto (teclas do PC), keys (teclado), xbox ou playstation.
+Open pause menu.	Abre o menu de pausa.
+Optional Auto-Sprint mode: tap (auto-tap A), holda (hold A), click/hold (LS for Standard FPS).	Corrida automática opcional: tap (toca A sozinho), holda (segura A), click/hold (analógico esquerdo, como nos FPS).
+Optional dedicated sprint key while moving (uses SprintMode: tap/holda/click/hold). Default none since A = Shift, Enter.	Tecla opcional só para correr em movimento. Por padrão fica vazia, porque correr já é o Shift.
+Options only the native way to run the game has.	Opções que só a versão nativa tem.
+Other	Outros
+Other controllers LED	Luz de outros controles
+Output device	Saída de áudio
+Output size the title renders at: its window, its back buffers and the targets sized from the output (the render size is a part of it).	Tamanho da imagem do jogo. A resolução interna do upscaler parte dele.
+Overall brightness of the picture in HDR. Highlights stay under the peak brightness. The game's default is 50.	Brilho geral da imagem em HDR. Os realces ficam abaixo do brilho máximo. O padrão do jogo é 50.
+PERFORMANCE ADVISOR	DESEMPENHO
+PHOTO SAVED	FOTO SALVA
+PIPELINE	IMAGEM
+Parallax occlusion quality	Qualidade da oclusão por paralaxe
+Particle quality	Qualidade das partículas
+Particle shadows	Sombras das partículas
+Pause / Menu (Start)	Pausa / Menu (Start)
+Paused	Pausado
+Paused and not touched for this long, the game goes at 5 frames a second until you touch something.	Pausado e sem uso por esse tempo, o jogo cai para 5 quadros por segundo até você mexer em algo.
+People props texture limit	Limite de texturas de acessórios dos personagens
+People texture limit	Limite de texturas de personagens
+Perf Alerts	Alertas de desempenho
+Performance overlay key	Tecla da sobreposição de desempenho
+Performance overlay mode	Modo do overlay de desempenho
+Performance overlay opacity	Opacidade do overlay de desempenho
+Performance overlay size	Tamanho da sobreposição de desempenho
+Picture	Imagem
+Pictures generated between the title's frames: one, two or three to each (2x to 4x; FSR is 2x; XeSS is 2x on NVIDIA/AMD and up to 4x on Intel Arc). Needs DLSS, FSR or XeSS upscaling.	Quadros extras criados entre os do jogo: um, dois ou três (2x a 4x; FSR faz 2x; XeSS faz 2x em NVIDIA/AMD e até 4x em Intel Arc). Precisa do upscaling DLSS, FSR ou XeSS.
+PlayStation light bar	Barra de luz do PlayStation
+Precompile workers	Núcleos para preparar shaders
+Press A or Enter again to exit. Press B or Esc to cancel.	Aperte A ou Enter de novo para sair. B ou Esc cancela.
+Press A or Enter to review the exit confirmation.	Aperte A ou Enter para confirmar a saída.
+Press any keyboard key or Mouse1..Mouse5 to bind. Esc cancels; Delete clears.	Aperte uma tecla ou um botão do mouse. Esc cancela; Delete limpa.
+Press key...	Aperte a tecla...
+Presses A for you every two seconds until the world is there.	Aperta A por você a cada dois segundos até a cidade aparecer.
+Preview	Prévia
+Preview live. Confirm to save to settings.ini.	Prévia ao vivo. Confirme para salvar.
+Programs always find the triangles that rays hit. There is no other way in this program.	Sempre feito pela placa. Não há outro modo nesta versão.
+Put the F9 performance overlay in the top left (the default) or the top right corner of the screen.	Põe o painel F9 no canto de cima, à esquerda (padrão) ou à direita.
+Puts an estimate where rays would find the light of walls and floors. More is brighter in the shade; off, rooms are dark. Only with ray tracing off.	Estima a luz de paredes e pisos no lugar do ray tracing. Mais: sombras mais claras. Desligado: ambientes escuros. Só com o ray tracing desligado.
+Puts the audio threads in Windows' Pro Audio scheduling. Can slow small or hybrid processors.	Dá prioridade de áudio profissional ao som. Pode deixar processadores pequenos ou híbridos mais lentos.
+Quality of decals.	Qualidade dos decalques.
+Quality of deep surfaces (snow, mud, sand that deforms).	Qualidade das superfícies que se deformam (neve, lama, areia).
+Quality of fur.	Qualidade dos pelos.
+Quality of grass shadows.	Qualidade das sombras da grama.
+Quality of imposters (flat stand-ins for distant objects).	Qualidade das versões simplificadas de objetos distantes.
+Quality of light through thin surfaces (leaves, cloth).	Qualidade da luz através de superfícies finas (folhas, tecidos).
+Quality of mirror reflections.	Qualidade dos reflexos em espelhos.
+Quality of parallax occlusion mapping.	Qualidade do relevo simulado nas superfícies.
+Quality of particles.	Qualidade das partículas.
+Quality of reflections.	Qualidade dos reflexos.
+Quality of shadows of see-through surfaces.	Qualidade das sombras de superfícies transparentes.
+Quality of subsurface scattering (skin and the like).	Qualidade da luz sob a pele e materiais parecidos.
+Quality of texture streaming.	Qualidade do carregamento de texturas.
+Quality of the global illumination.	Qualidade da iluminação global.
+Quality of the hair simulation.	Qualidade da simulação dos cabelos.
+Quality of the lighting of volumetric effects.	Qualidade da iluminação dos efeitos volumétricos.
+Quality of the lighting of water.	Qualidade da iluminação da água.
+Quality of the lighting.	Qualidade da iluminação.
+Quality of the ray-tracing structures.	Qualidade das estruturas de ray tracing.
+Quality of the shadows of local lights.	Qualidade das sombras das luzes locais.
+Quality of the sun's screen-space shadows.	Qualidade das sombras do sol em espaço de tela.
+Quality of the sun's shadows.	Qualidade das sombras do sol.
+Quality of the time-of-day effects.	Qualidade dos efeitos da hora do dia.
+Quality of the water simulation.	Qualidade da simulação da água.
+Quality of the water surface wave simulation.	Qualidade da simulação das ondas na água.
+Quality of the world height-map shadows.	Qualidade das sombras do relevo do mapa.
+Quality of trees.	Qualidade das árvores.
+Quality of volumetric effects (fog, light shafts).	Qualidade dos efeitos volumétricos (neblina, feixes de luz).
+Quality of water.	Qualidade da água.
+Quick Throw / Detonate	Arremesso rápido / Detonar
+RESTART REQUIRED	PRECISA REINICIAR
+RR Mode	Modo do RR
+RR Preset	Modelo do RR
+RR mode	Modo do RR
+RR preset	Modelo do RR
+RT build (hardware)	Montagem do RT (hardware)
+RT compaction (HW)	Compactação do RT (hardware)
+RT hit triangles (HW)	Triângulos do RT (hardware)
+Rain Fix override (F10)	Substituir ajuste de chuva (F10)
+Rain: wet weathers bring rain that falls. Varied: every weather in turn too, seasons and story not followed.	Chuva: climas úmidos trazem chuva de verdade. Variado: passa por todos os climas, sem seguir a história.
+Raise the nose. Clear either pitch direction to restore forward/back for pitch.	Sobe o nariz. Limpe uma das direções para voltar a usar frente e trás na inclinação.
+Ray Reconstruction	Reconstrução de raios
+Ray Reconstruction preset	Preset do Ray Reconstruction
+Ray marching of volumetric effects at an unclamped resolution.	Efeitos volumétricos em resolução sem limite.
+Ray-traced distant lights	Luzes distantes com ray tracing
+Ray-traced local shadows	Sombras locais com ray tracing
+Ray-traced moving shadows	Sombras em movimento com ray tracing
+Ray-traced shadows of distant lights.	Sombras das luzes distantes com ray tracing.
+Ray-traced shadows of local lights.	Sombras das luzes locais com ray tracing.
+Ray-traced shadows of moving objects.	Sombras dos objetos em movimento com ray tracing.
+Ray-traced shadows of the sun.	Sombras do sol com ray tracing.
+Ray-traced sun shadows	Sombras do sol com ray tracing
+Ray-tracing structure quality	Qualidade das estruturas de ray tracing
+Read by the title; their effect on this host is not known.	O jogo lê estas opções, mas o efeito delas no PC ainda não é conhecido.
+Real-time audio	Áudio em tempo real
+Rebind cancelled.	Troca cancelada.
+Reflection estimate	Reflexo estimado
+Reflection quality	Qualidade dos reflexos
+Reflections show an estimate of what is around. Its colours are rough. Only with ray tracing off.	Os reflexos mostram uma estimativa do que está em volta, com cores aproximadas. Só com o ray tracing desligado.
+Reload / Cancel (B)	Recarregar / Cancelar (B)
+Render scale (title's)	Escala de renderização do jogo
+Render thread priority boost	Prioridade do desenho
+Requires DLSS Ray Reconstruction and DXR 1.1. Lite adds contact shadows and reflection guides. Full adds sun shadows and diffuse bounce. Restart after first enabling tracing. Later changes apply on frame reset.	Precisa do DLSS Ray Reconstruction e DXR 1.1. Lite: sombras de contato e guias de reflexo. Completo: também sombras do sol e luz refletida. Reinicie depois de ligar pela primeira vez.
+Reset	Redefinir
+Reset controls to defaults	Restaurar controles
+Reset controls to defaults ({0}).	Controles restaurados ({0}).
+Resize the F9 performance overlay and its text. Large sizes shrink to fit the screen.	Redimensiona o overlay de desempenho F9 e seu texto. Tamanhos grandes são reduzidos para caber na tela.
+Resolution	Resolução
+Resolution of decoration textures, as a power-of-two shift down.	Resolução das texturas de decoração, em níveis de redução.
+Resolution of lens flares, as a power-of-two division of the screen.	Resolução dos reflexos de lente, em divisões da tela.
+Restore all default Mouse & Keyboard settings and bindings in bindings.ini.	Volta todas as opções e teclas de mouse e teclado ao padrão.
+Right	Direita
+Right Stick Down (Minigame)	Analógico direito: baixo
+Right Stick Left (Minigame)	Analógico direito: esquerda
+Right Stick Right (Minigame)	Analógico direito: direita
+Right Stick Up (Minigame)	Analógico direito: cima
+Roll left in aircraft, besides Strafe / Steer Left. With both roll keys set, a steering key that is also a yaw key only yaws.	Inclina a aeronave para a esquerda.
+Roll right in aircraft, besides Strafe / Steer Right.	Inclina a aeronave para a direita.
+Run DLSS 5 on its own result up to ten times. Each pass costs GPU time and memory. Changing the count reloads the model.	Roda o DLSS 5 sobre o próprio resultado até dez vezes. Cada passada pesa na placa e na memória. Mudar recarrega o modelo.
+Runs now: {0}.	Em uso agora: {0}.
+Runs now: {0}. Another one counts from the next reset, if this PC has it.	Em uso agora: {0}. O outro entra no próximo recarregamento, se este PC tiver.
+SELECTED SETTING	OPÇÃO SELECIONADA
+SESSION SNAPSHOT	NESTA SESSÃO
+SHARED FULL	MEMÓRIA CHEIA
+SHARED GPU MEMORY LOW ({0} GB left) - close background apps	POUCA MEMÓRIA COMPARTILHADA (restam {0} GB) - feche outros programas
+Safe decodes 43 ms more ahead, to prevent crackling when the processor is busy. Low decodes less ahead.	Seguro prepara 43 ms a mais de som para não estalar com o processador ocupado. Baixo prepara menos.
+Safe drill follows the mouse sides	Furadeira segue os lados do mouse
+Samples of the screen-space reflection and occlusion.	Amostras dos reflexos e da oclusão em espaço de tela.
+Save	Salvar
+Saved automatically to settings.ini.	Salvo automaticamente no settings.ini.
+Saved on	ativado (salvo)
+Scale HDR scene exposure from 0.25x to 4x. HUD brightness stays the same.	Ajusta a exposição do HDR de 0,25x a 4x. O brilho da interface não muda.
+Scale HDR scene exposure from 0.25x to 4x. The highlight limit and HUD brightness stay the same.	Ajusta a exposição do HDR de 0,25x a 4x. O limite dos brilhos e a interface não mudam.
+Scale dark edges and the screen overlay together. Reset to custom to follow their individual switches.	Ajusta juntas as bordas escuras e a camada sobre a tela. Volte para personalizado para usar cada opção separada.
+Scales ambient pedestrian and scenario spawn density live (0% to 150%) to cut CPU AI and draw load (1.0.2.1).	Ajusta ao vivo a densidade de pedestres e cenários (0% a 150%) para reduzir a carga de IA e desenho na CPU (1.0.2.1).
+Scales object, grass and nearby texture detail distances. Default 100%. Higher values increase CPU and VRAM use.	Ajusta a distância de detalhe de objetos, grama e texturas próximas. Padrão 100%. Valores maiores aumentam o uso de CPU e VRAM.
+Scales road and parked vehicle spawn density live (0% to 150%) to cut CPU simulation and draw load (1.0.2.1).	Ajusta ao vivo a densidade de veículos na rua e estacionados (0% a 150%) para reduzir a carga de simulação e desenho na CPU (1.0.2.1).
+Screen darkening strength	Força do escurecimento da tela
+Screen overlay	Camada sobre a tela
+Screen-space reflections on water.	Reflexos em espaço de tela na água.
+Screen-space samples	Amostras em espaço de tela
+Screenshot folder	Pasta das capturas
+Scroll wheel cycles weapons on foot and items inside Weapon Wheel (Map zoom and Menus unaffected).	A roda do mouse troca de arma a pé e os itens dentro da roda de armas (mapa e menus não mudam).
+See-through shadow quality	Qualidade das sombras translúcidas
+Sends the View button to open the map. For Quick Navigation, hold D-Pad Down and press Space to cycle cameras. Press F7 for first-person view.	Abre o mapa. Para a navegação rápida, segure D-Pad para baixo e aperte Espaço para trocar de câmera.
+Series S defaults to Quality (1280x720 at 1920x1080), Series X to Quality. Native DLAA on Series S is experimental up to 2560x1440.	Series S usa Qualidade por padrão (1280x720 em 1920x1080), Series X usa Qualidade. DLAA nativo no Series S é experimental até 2560x1440.
+Set the highlight limit for HDR tone mapping. Display follows the reported peak.	Define o limite dos brilhos no HDR. Tela: segue o pico informado pelo monitor.
+Sets the model resolution. Lower settings reduce GPU work and fine detail. The display resolution stays the same.	Define a resolução do modelo. Configurações mais baixas reduzem a carga da GPU e os detalhes finos. A resolução da tela continua a mesma.
+Settings	Configurações
+Shadows of particles.	Sombras das partículas.
+Shared GPU memory	Memória compartilhada
+Sharpening filter used with DLSS: AMD RCAS (anti-ringing + denoise, default) or AMD CAS (contrast-adaptive micro-contrast). Switches live.	Filtro de nitidez usado com DLSS: AMD RCAS (anti-ringing + redução de ruído, padrão) ou AMD CAS (microcontraste adaptativo). Muda ao vivo.
+Sharpening strength (adv.)	Intensidade da nitidez (avançado)
+Sharpening strength for the upscaled picture (off to 1.0): runs AMD RCAS or CAS under DLSS, FSR's own RCAS under FSR, none with the title's own upscaler.	Intensidade da nitidez da imagem ampliada (desligado a 1,0): AMD RCAS ou CAS com DLSS, RCAS próprio do FSR com FSR, nenhuma com o upscaler do jogo.
+Sharper textures	Texturas mais nítidas
+Shoot / Right Trigger	Atirar (gatilho direito)
+Show First person or Third person when switching views with F7 or the controller shortcut.	Mostra Primeira pessoa ou Terceira pessoa ao trocar a visão com o F7 ou com o atalho do controle.
+Silent while another window is in front.	Sem som enquanto outra janela estiver na frente.
+Size under which small objects are not drawn.	Tamanho mínimo para um objeto pequeno aparecer.
+Skip intro videos	Pular vídeos de abertura
+Skip start screen	Pular tela inicial
+Small object cull size	Tamanho mínimo dos objetos visíveis
+Soft shadows	Sombras suaves
+Soft shadows.	Sombras suaves.
+Sound the horn while driving. Ctrl and Shift are reserved for leaning by default.	Buzina ao dirigir. Ctrl e Shift já são usados para inclinar.
+Speakers	Alto-falantes
+Sprint	Corrida
+Sprint / Confirm (A)	Correr / Confirmar (A)
+Sprint mode	Modo de corrida
+Square/X + D-Pad Down	Quadrado/X + D-Pad para baixo
+Standalone RTAO	RTAO separado
+Standard Pipeline	Padrão
+Stick sensitivity	Sensibilidade do analógico
+Strafe / Steer Left	Esquerda
+Strafe / Steer Right	Direita
+Streamed	Carregadas
+Streamed textures one or two levels coarser than the title asks for, at every distance: each level down takes about three quarters off the nearest textures' memory on the card. For a card whose memory fills (the VRAM row of the panel, F9).	Texturas um ou dois níveis mais simples. Cada nível abaixo libera cerca de três quartos da memória das texturas próximas. Para placas com a VRAM cheia (veja no F9).
+Strength of the motion blur, a factor on its length (the title's default is 1).	Força do desfoque de movimento (o padrão do jogo é 1).
+Stretch	Esticar
+Structures are made smaller when the title asks for it. There is no other way in this program.	As estruturas são compactadas quando o jogo pede. Não há outro modo nesta versão.
+Subsurface scattering	Dispersão subsuperficial
+Sun screen-space shadows	Sombras do sol em espaço de tela
+Sun shadow quality	Qualidade das sombras do sol
+Super Resolution is in use until enough VRAM is available.	O Super Resolution assume até sobrar VRAM.
+Swim Dive (Native)	Mergulhar
+Switch Shoulder (Aiming)	Trocar de ombro na mira
+Switch camera for this session. A full trigger keeps both chords free for aiming. Steam Grip uses the upper right paddle.	Troca a câmera nesta sessão. Com o gatilho apertado, os atalhos ficam livres para mirar. Steam Grip usa a alavanca de cima, à direita.
+Switches to the character's view on foot and while driving. F7 also toggles it. Game build 1.0.2.1 only.	Muda para a visão do personagem, a pé e dirigindo. O F7 também alterna. Só na versão 1.0.2.1 do jogo.
+Sync interval	Intervalo de sincronização
+Tab	Aba
+Takes effect at once.	Vale na hora.
+Takes effect at once: the title makes its renderer's resources again.	Vale na hora; a imagem recarrega por um instante.
+Takes effect at the next start ({0}).	Vale na próxima vez que o jogo abrir.
+Temporal anti-aliasing	Suavização de serrilhado temporal
+Tessellation	Tesselação
+Tessellation level.	Nível de tesselação.
+Tessellation of trees. Off can reduce tree flicker and GPU load; needs a restart.	Tesselação das árvores. Desligar pode reduzir a cintilação e aliviar a placa; precisa reiniciar o jogo.
+Tessellation of water.	Tesselação da água.
+Texture LOD bias	Ajuste de MIP das texturas
+Texture detail	Detalhes das texturas
+Texture detail distance scale, all textures.	Distância do detalhe das texturas, todas.
+Texture detail distance scale, buildings.	Distância do detalhe das texturas, prédios.
+Texture detail distance scale, distant models.	Distância do detalhe das texturas, modelos distantes.
+Texture detail distance scale, far models, level {0}.	Distância do detalhe das texturas, modelos ao longe, nível {0}.
+Texture detail distance scale, high-detail materials.	Distância do detalhe das texturas, materiais de alto detalhe.
+Texture detail distance scale, high-detail models without a parent.	Distância do detalhe das texturas, modelos avulsos de alto detalhe.
+Texture detail distance scale, high-detail models.	Distância do detalhe das texturas, modelos de alto detalhe.
+Texture detail distance scale, low-detail materials.	Distância do detalhe das texturas, materiais de baixo detalhe.
+Texture detail distance scale, medium-detail materials.	Distância do detalhe das texturas, materiais de médio detalhe.
+Texture detail distance scale, objects.	Distância do detalhe das texturas, objetos.
+Texture detail upgrades the streamer makes a frame at most.	Máximo de melhorias de textura feitas por quadro.
+Texture distance, HD models	Distância das texturas, modelos HD
+Texture distance, all	Distância das texturas, todas
+Texture distance, buildings	Distância das texturas, prédios
+Texture distance, distant	Distância das texturas, distantes
+Texture distance, far 1	Distância das texturas, longe 1
+Texture distance, far 2	Distância das texturas, longe 2
+Texture distance, far 3	Distância das texturas, longe 3
+Texture distance, far 4	Distância das texturas, longe 4
+Texture distance, high mat.	Distância das texturas, mat. de alta qualidade
+Texture distance, lone HD	Distância das texturas, HD isolada
+Texture distance, low mat.	Distância das texturas, mat. de baixa qualidade
+Texture distance, medium mat.	Distância das texturas, mat. de média qualidade
+Texture distance, objects	Distância das texturas, objetos
+Texture level bias	Ajuste do nível das texturas
+Texture level bias added by hand (below 0 sharper, above 0 blurrier).	Ajuste manual das texturas (abaixo de 0, mais nítidas; acima de 0, mais borradas).
+Texture quality	Qualidade das texturas
+Texture quality; no reader of it was found.	Qualidade das texturas; não se sabe se o jogo usa este valor.
+Texture streaming quality	Qualidade do carregamento de texturas
+Texture upgrades a frame	Texturas aprimoradas por quadro
+Textures	Texturas
+The brightest the game makes its HDR picture for. Display follows the peak the screen reports.	O brilho máximo da imagem HDR. Tela: segue o que o monitor informa.
+The card's own builder, in memory of its own. There is no other way in this program.	Feita pela própria placa. Não há outro modo nesta versão.
+The controller keeps playing while another window is in front. Keyboard and mouse still need the game's window.	O controle continua funcionando com outra janela na frente. Teclado e mouse ainda precisam da janela do jogo.
+The game's black bars above and below its cutscenes.	As faixas pretas do jogo em cima e embaixo das cenas.
+The left button works the left meter and the right button the right one.	O botão esquerdo controla o medidor da esquerda e o direito, o da direita.
+The model DLSS works with. Default: M, and K at native size, where M costs more of the card's time.	O modelo que o DLSS usa. Padrão: M, e K no tamanho nativo, onde o M pesa mais.
+The model Ray Reconstruction works with. Auto: E, and F for Performance and Ultra Performance where the driver has it.	O modelo que o Ray Reconstruction usa. Automático: E, e F em Desempenho e Ultra desempenho quando o driver tem.
+The most fog and haze are lit, as a multiple of the light around. Less is less glow. Needs the light estimate. Only with ray tracing off.	O máximo que a neblina é iluminada. Menos: menos brilho. Precisa da luz estimada. Só com o ray tracing desligado.
+The mouse turns the camera, its buttons zoom and the wheel moves through the options.	O mouse gira a câmera, os botões dão zoom e a roda passa pelas opções.
+The picture's gamma, 2.4 at the title's default of 15 (gamma x 0.0533 + 1.6).	O gama da imagem; no padrão do jogo (15) ele é 2,4.
+The same as NR Local Structure, for skin alone. Auto leaves it to NVIDIA's model.	O mesmo que Detalhes do NR, só para a pele. Automático deixa com o modelo da NVIDIA.
+The same faint grey light everywhere in place of the light estimate. Only with ray tracing off.	A mesma luz cinza e fraca em todo lugar, no lugar da luz estimada. Só com o ray tracing desligado.
+The screen stays on while the game runs.	A tela não apaga enquanto o jogo está aberto.
+The shape of the picture at a Resolution of 2560x1440, with as many lines: 21:9 is 3440x1440.	O formato da imagem com a resolução em 2560x1440: 21:9 vira 3440x1440.
+The threads that draw go before the game's other workers. Off: as the game ranks them.	O que desenha a imagem passa na frente do resto do jogo. Desligado: como o jogo define.
+The title's graphics preset number; no reader of it was found.	Número da predefinição gráfica do jogo; não se sabe se ele usa este valor.
+The title's motion blur.	O desfoque de movimento do jogo.
+The title's own render size as a part of the output size; while DLSS or FSR upscales its size is used instead.	Tamanho de renderização do jogo em relação à saída; com DLSS ou FSR ativo, vale o tamanho deles.
+The window's title bar; auto is as Windows has its apps.	A barra de título da janela; automático segue o Windows.
+This run: {0}.	Nesta partida: {0}.
+Time-of-day quality	Qualidade do ciclo de dia e noite
+Tinted see-through shadows	Sombras translúcidas coloridas
+Tinted shadows of see-through surfaces.	Sombras coloridas de superfícies transparentes.
+Tip: Clears automatically; run Shader Preparation in the launcher to avoid this	Dica: some sozinho; use Preparar shaders no launcher para evitar isto
+To desktop	Para o Windows
+Toggle / Edit	Alterar
+Toggle landing gear while piloting. This key takes priority over Quick Throw.	Abre e fecha o trem de pouso enquanto você pilota.
+Touchpad map speed	Velocidade do touchpad no mapa
+Trace ambient occlusion while Path Tracing is off. Requires DXR 1.1 and DLSS, FSR or XeSS. Restart after first enabling tracing. Later changes apply on frame reset.	Sombras de ambiente em ray tracing com o Path Tracing desligado. Precisa de DXR 1.1 e DLSS, FSR ou XeSS. Reinicie depois de ligar pela primeira vez.
+Traces ray-traced reflections at full detail at every quality level, as the title's Ultra does. Costs GPU time.	Faz os reflexos em ray tracing com todos os detalhes em qualquer qualidade, como no Ultra. Pesa na placa de vídeo.
+Traffic density	Densidade do trânsito
+Transfer queues	Filas de transferência
+Tree quality	Qualidade das árvores
+Tree tessellation	Tesselação das árvores
+TrueKeys has the mouse and the keyboard: change its keys in truekeys.ini.	O TrueKeys cuida do mouse e do teclado: mude as teclas no truekeys.ini.
+Untested	Em teste
+Up	Para cima
+Upscaler	Upscaling
+Upscaler mode	Modo de upscaling
+Upscaler sharpening	Nitidez do upscaling
+VRAM FULL	VRAM CHEIA
+VRAM FULL ({0} GB) - {1}	VRAM CHEIA ({0} GB) - {1}
+VRAM NEARLY FULL ({0} / {1} GB Windows budget on {2} GB card) - stutter risk	VRAM QUASE CHEIA ({0} / {1} GB do Windows, placa de {2} GB) - pode engasgar
+VRAM NEARLY FULL ({0} / {1} GB) - {2}	VRAM QUASE CHEIA ({0} / {1} GB) - {2}
+Variable-rate shading	Sombreamento de taxa variável
+Variable-rate shading.	Sombreamento de taxa variável.
+Vehicle Drive-By Aim	Mirar de dentro do veículo
+Vehicle Headlights (Native)	Farol do veículo
+Vehicle auto-center	Centralizar câmera no veículo
+Vehicle detail bias	Ajuste do nível de detalhe dos veículos
+Vehicle follow camera: auto (1.5s mouse hold), off (never), or on (stock). F8 cycles live.	Câmera do veículo: auto (volta 1,5 s depois do mouse), off (nunca) ou on (original). F8 alterna.
+Vehicle texture limit	Limite de texturas de veículos
+Vehicles in high detail at once.	Veículos em alto detalhe ao mesmo tempo.
+View	Exibir
+Vignette	Vinheta
+Vignette (Dark Edges)	Vinheta (bordas escuras)
+Volumetric full resolution	Efeitos volumétricos em resolução total
+Volumetric lighting quality	Qualidade da iluminação volumétrica
+Volumetrics quality	Qualidade dos efeitos volumétricos
+W/S gas/brake or throttle, Shift/Ctrl lean or pitch, Space handbrake/boat jump, Q/E yaw, G gear. F5 toggles.	W/S acelera e freia, Shift/Ctrl inclina, Espaço é o freio de mão e o salto do barco, Q/E vira, G marcha. F5 alterna.
+Waiting for the next frame reset.	Esperando a imagem recarregar.
+Walk (hold)	Andar devagar (segurar)
+Water light	Luz na água
+Water lighting quality	Qualidade da iluminação da água
+Water quality	Qualidade da água
+Water reflection height	Altura dos reflexos na água
+Water reflection width	Largura dos reflexos na água
+Water screen-space reflection	Reflexos na água em espaço de tela
+Water simulation quality	Qualidade da simulação da água
+Water tessellation	Tesselação da água
+Water wave simulation	Simulação de ondas
+Weapon Wheel / Loadout (LB)	Roda de armas (LB)
+Weapon texture limit	Limite de texturas de armas
+Weather	Clima
+What generates the pictures between the title's frames: NVIDIA DLSS frame generation (nvngx_dlssg.dll; RTX 40/50 or MFG-Unlocker), AMD FSR (2x on any card), or Intel XeSS (2x on NVIDIA/AMD, 2x-4x on Intel Arc; libxess_fg.dll + libxell.dll in xess\ beside the program).	O que cria os quadros extras: DLSS da NVIDIA (RTX 40/50), FSR da AMD (2x em qualquer placa) ou XeSS da Intel (2x em NVIDIA/AMD, até 4x em Intel Arc).
+Wheel weapon switch	Trocar arma na roda do mouse
+Where pictures of the screen go: beside your saves, in Pictures, or in Videos/Captures.	Onde ficam as capturas de tela: junto dos saves, em Imagens ou em Vídeos/Capturas.
+Where the audio threads run: fast is beside the threads that draw, primary there on one thread per core, all is any core.	Onde o som roda no processador: rápido fica junto do desenho, principal usa um por núcleo, tudo usa qualquer núcleo.
+Where the sound plays. If it is unplugged, the Windows default takes over. Changing it cuts the sound for about a second.	Onde o som toca. Se for desconectado, o padrão do Windows assume. Mudar corta o som por cerca de um segundo.
+Which card draws the game, by its place in the PC's list of cards; another takes over if it cannot.	Qual placa de vídeo roda o jogo. Se ela não puder, outra assume.
+Width of the water reflection.	Largura do reflexo da água.
+Window mode	Modo de exibição
+Windows default	Padrão do Windows
+Windows' choice	a do Windows
+World speaker volume	Volume dos alto-falantes do mundo
+Xbox A button: sprint/run, swim faster, confirm in menus (Shift + Enter by default).	Botão A: correr, nadar mais rápido e confirmar nos menus (Shift e Enter por padrão).
+Xbox B button (reload, cancel/back).	Botão B: recarregar, cancelar e voltar.
+Xbox Left Bumper.	Botão LB.
+Xbox Right Bumper.	Botão RB.
+Xbox Right Stick click.	Clique do analógico direito.
+Xbox X button (jump, climb, boat jump, Auto Drive, Camera 1/2/3 on Hold Down, drive-by weapon switch).	Botão X: pular, escalar, salto do barco, direção automática e troca de arma dentro do carro.
+Xbox Y button.	Botão Y.
+Yaw left in aircraft when KeyboardDriving=1 (Space fires RB when Q is yaw).	Vira a aeronave para a esquerda.
+Yaw right in aircraft when KeyboardDriving=1 (default E; Delete disables).	Vira a aeronave para a direita.
+Yellow filter	Filtro amarelo
+Your preference is saved. Max Ray Tracing needs DLSS and Ray Reconstruction.	Sua escolha foi salva. O Max Ray Tracing precisa de DLSS e Ray Reconstruction.
+active	ativo
+adapter	adaptador
+all	tudo
+always	sempre
+amber	âmbar
+at once	na hora
+auto	automático
+auto-soft	automático suave
+balanced	balanceado
+blue	azul
+borderless	sem bordas
+bottom left	embaixo, à esquerda
+bottom right	embaixo, à direita
+captures	Capturas
+card	placa
+centered	centralizado
+click	clicar
+close background apps	feche outros programas
+close background apps (graphics won't help)	feche outros programas (baixar os gráficos não ajuda)
+custom	personalizado
+default	padrão
+default ({0})	padrão ({0})
+dynamic	dinâmico
+enable Frame Gen	ligue o Frame Generation
+enable Frame Gen (lower graphics won't help)	ligue o Frame Generation (baixar os gráficos não ajuda)
+enable Frame Gen or lower DLSS mode	ligue o Frame Generation ou baixe o modo do DLSS
+env	fixo
+fast	rápido
+force on	forçar ligado
+frame time	tempo por quadro
+full	completo
+game	do jogo
+high	alto
+hold	segurar
+holda	segurar A
+inactive	inativo
+keys	teclas
+launch default	padrão do launcher
+left	esquerda
+left out	deixar de fora
+listen	ouvindo
+live	na hora
+low	baixo
+low VRAM	pouca VRAM
+lower DLSS mode or resolution	baixe o modo do DLSS ou a resolução
+lower DLSS or resolution	baixe o DLSS ou a resolução
+lower Texture detail or DLSS	baixe as texturas ou o DLSS
+lower Texture detail or RR	baixe as texturas ou o RR
+lower Texture detail or off RR	baixe as texturas ou desligue o RR
+m, k on RTX 20 and 30	m, k nas RTX 20 e 30
+map	mapa
+map + swipes	mapa + gestos
+max	máximo
+measuring...	medindo...
+medium	médio
+native	nativo
+never	nunca
+no cap	sem limite
+no higher cap in F10	não há limite maior no F10
+none	nenhum
+off	desativado
+off NR or lower Texture detail	desligue o NR ou baixe as texturas
+on	ativado
+on + boost	ligado + boost
+paused	pausado
+performance	desempenho
+pictures	Imagens
+press Enter	aperte Enter
+primary	principal
+quality	qualidade
+rain	chuva
+raise cap in F10	aumente o limite no F10
+raise the cap in F10	aumente o limite no F10
+rcas	RCAS
+ready	pronto
+rebind	trocar
+red	vermelho
+reset	recarrega
+restart	reinício
+right	direita
+risk of heavy stutters or crash	risco de engasgos fortes ou de o jogo fechar
+run	ligado
+safe	seguro
+screen edges	bordas da tela
+simple	simples
+stable	estável
+stereo	estéreo
+strong	forte
+swipes	gestos
+tap	tocar
+the game's own	o do jogo
+title	do jogo
+title ({0})	do jogo ({0})
+top left	alto, à esquerda
+top right	alto, à direita
+turn off NR or Texture detail	desligue o NR ou baixe as texturas
+turn off Neural Rendering	desligue o Neural Rendering
+turn off Neural Rendering or lower DLSS mode	desligue o Neural Rendering ou baixe o modo do DLSS
+ultra performance	ultra desempenho
+ultra quality	ultra qualidade
+unlimited	sem limite
+varied	variado
+very high	muito alto
+weak	fraco
+white	branco
+windowed	janela
+{0} deg	{0} graus
+{0} of {1} pipelines ready	{0} de {1} pipelines prontos
+{0} ready	{0} prontos
+{0} to dismiss  |  F10 -> HDR & FX -> Perf Alerts to disable	{0} fecha | F10 -> HDR e efeitos -> Alertas de desempenho para desligar

@@ -1,0 +1,81 @@
+# English text (a trailing … stands for the rest of the text in the sources), a tab, the translation. {0} {1} stand for values.
+Picture	畫面
+HDR & FX	HDR 與特效
+Untested	未測試
+Controls	控制
+Native	原生版本
+Settings	設定
+Display, performance, upscaling, and world density.	顯示、效能、超解析度與世界密度。
+HDR, camera, screen effects, and overlay options.	HDR、鏡頭、螢幕特效與面板。
+Read by the title; their effect on this host is not known.	遊戲會讀取這些選項，但在 PC 上的效果未知。
+Options only the native way to run the game has.	只有原生版本才有的選項。
+Controller and mouse & keyboard.	手把、滑鼠與鍵盤。
+SELECTED SETTING	目前選項
+PERFORMANCE ADVISOR	效能
+GPU UTILIZATION	顯示卡使用率
+SESSION SNAPSHOT	本次工作階段
+ENGINE & STATUS	狀態
+RESTART REQUIRED	需要重新啟動
+OUTPUT	輸出
+PIPELINE	畫面
+ON	開
+OFF	關
+default	預設
+Reset	重設
+live	即時
+reset	重新載入
+restart	重新啟動
+Instant	立即生效
+Instant Reset	重新載入畫面
+Next Launch	下次啟動
+Navigate	瀏覽
+Tab	分頁
+Toggle / Edit	變更
+Close	關閉
+Hide	隱藏
+Cancel	取消
+Save	儲存
+Choose	選擇
+Apply	套用
+Clear	清除
+Takes effect at once.	立即生效。
+Takes effect at once: the title makes its renderer's resources again.	立即生效，畫面會短暫重新載入。
+Takes effect at the next start ({0}).	下次啟動遊戲時生效。
+Preview live. Confirm to save to settings.ini.	即時預覽。確認後儲存。
+Exit Game	離開遊戲
+Confirm exit?	確認離開？
+To desktop	回到桌面
+Press A or Enter again to exit. Press B or Esc to cancel.	再按一次 A 或 Enter 離開，按 B 或 Esc 取消。
+measuring...	測量中...
+GPU ({0}% busy) - {1}	顯示卡（使用率 {0}%）- {1}
+CPU (GPU {0}% busy) - {1}	處理器（顯示卡使用率 {0}%）- {1}
+FPS cap ({0} FPS) - {1}	幀率上限（{0} FPS）- {1}
+No problem found (GPU {0}% busy)	沒有問題（顯示卡使用率 {0}%）
+quality	品質
+balanced	平衡
+performance	效能
+ultra performance	超高效能
+low	低
+medium	中
+high	高
+Game default	遊戲預設
+native	原生
+close background apps	關閉其他程式
+enable Frame Gen or lower DLSS mode	開啟 Frame Generation 或降低 DLSS 模式
+lower DLSS mode or resolution	降低 DLSS 模式或解析度
+raise cap in F10	在 F10 提高上限
+Fixed by {0} in the environment; the file's value is not used.	啟動時由 {0} 固定，不使用已儲存的值。
+on	開
+off	關
+Enabled	開
+Disabled	關
+Default (ON)	預設 (開)
+Default (OFF)	預設 (關)
+default ({0})	預設 ({0})
+Keep	儲存
+Adjust	變更
+Bind	選擇
+GPU BOUND	GPU
+CPU BOUND	CPU
+title	遊戲預設
+title ({0})	遊戲預設 ({0})

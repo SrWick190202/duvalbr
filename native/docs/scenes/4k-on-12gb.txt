@@ -1,0 +1,80 @@
+# 4K output on a 12 GB card: which settings reach 30 FPS. Starts with DLSS Performance and neural rendering off, so that everything fits.
+clock 12:00
+weather am_sunny
+set frame_rate 240
+set frame_warp off
+set frame_generation off
+go s1 -440.0 -93.0 1.382 0
+ready 60
+wait 5
+clock 12:00
+set neural_rendering off
+set upscaler_mode performance
+set frame_generation off
+ready 20
+wait 4
+measure s1.perf 10
+clock 12:00
+set frame_generation 2x
+ready 20
+wait 4
+measure s1.perf_fg 10
+clock 12:00
+set neural_rendering_scale 50%
+set neural_rendering on
+ready 20
+wait 4
+measure s1.perf_nr50_fg 10
+clock 12:00
+set frame_generation off
+ready 20
+wait 4
+measure s1.perf_nr50 10
+clock 12:00
+set neural_rendering off
+set upscaler_mode balanced
+ready 20
+wait 4
+measure s1.balanced 10
+clock 12:00
+set upscaler_mode quality
+ready 20
+wait 4
+measure s1.quality 10
+go p2 -666.0 -93.0 1.805 180
+ready 60
+wait 5
+clock 12:00
+set neural_rendering off
+set upscaler_mode performance
+set frame_generation off
+ready 20
+wait 4
+measure p2.perf 10
+clock 12:00
+set frame_generation 2x
+ready 20
+wait 4
+measure p2.perf_fg 10
+clock 12:00
+set neural_rendering_scale 50%
+set neural_rendering on
+ready 20
+wait 4
+measure p2.perf_nr50_fg 10
+clock 12:00
+set frame_generation off
+ready 20
+wait 4
+measure p2.perf_nr50 10
+clock 12:00
+set neural_rendering off
+set upscaler_mode balanced
+ready 20
+wait 4
+measure p2.balanced 10
+clock 12:00
+set upscaler_mode quality
+ready 20
+wait 4
+measure p2.quality 10

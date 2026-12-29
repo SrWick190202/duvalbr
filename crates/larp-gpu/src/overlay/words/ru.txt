@@ -1,0 +1,375 @@
+1 level down	На 1 уровень ниже
+2 levels down	На 2 уровня ниже
+A frame rate the title keeps beside the cap; no reader of it was found.	Частота кадров, которую игра хранит отдельно от ограничения. Использование параметра не обнаружено.
+A second sharpening strength, of the advanced part; no reader of it was found.	Дополнительная интенсивность повышения резкости. Использование параметра не обнаружено.
+Adjust	Изменить
+Aim and speed vignette	Виньетка при прицеливании и высокой скорости
+Aim sensitivity	Чувствительность прицеливания 1:1
+Apply	Применить
+Aspect ratio	Соотношение сторон
+Asynchronous compute	Асинхронные вычисления
+Audio cores	Ядра для звука
+Audio latency	Задержка звука
+Auto warns only when VRAM, memory or shader compiling hurts FPS (F11 hides it). Always shows what limits FPS at the top. Off: none.	В режиме «Авто» предупреждение появляется, только если FPS падает из-за видеопамяти, оперативной памяти или компиляции шейдеров. Нажмите F11, чтобы скрыть его. В режиме «Всегда» вверху экрана показано, что ограничивает FPS. «Выкл» отключает предупреждения.
+Base horizontal field of view at 16:9. Zoom still works.	Базовый угол обзора по горизонтали для 16:9. Приближение по-прежнему работает.
+Bind	Выбрать
+Borderless: fills the whole monitor with Direct Flip and instant Alt+Tab (default). Windowed: standard movable window with a frame. Alt+Enter toggles while playing.	Без рамки — полноэкранный режим с Direct Flip и мгновенным Alt+Tab. В окне — обычное окно с рамкой. Alt+Enter переключает режим в игре.
+Brightest highlights in HDR, in nits. Set it to your display's peak brightness. The game's default is 1000.	Самые яркие блики в HDR, в нитах. Укажите пиковую яркость вашего дисплея. По умолчанию в игре 1000.
+Brightness of the HUD, the game's menus and the F9 and F10 overlays in HDR, in nits. The default is 150.	Яркость HUD, меню игры и оверлеев F9 и F10 в HDR, в нитах. По умолчанию 150.
+CPU	ЦП
+CPU (GPU {0}% busy) - {1}	Процессор (видеокарта {0}%) - {1}
+CPU BOUND	CPU
+Cancel	Отмена
+Choose	Выбрать
+Choose Off to free F7 for another action.	Выберите «Выкл.», чтобы освободить F7 для другого действия.
+Clear	Очистить
+Close	Закрыть
+Confirm exit?	Подтвердить выход?
+Controller and mouse & keyboard.	Геймпад, мышь и клавиатура.
+Controls	Управление
+Crowd density	Плотность пешеходов
+D-Pad Down	Крестовина вниз
+D-Pad Left	Крестовина влево
+DLSS sharpener	Резкость DLSS
+Damage models	Модели повреждений
+Damage models of vehicles and objects.	Модели повреждений транспорта и объектов.
+Dark screen edges	Тёмные края экрана
+Decal quality	Качество декалей
+Decoration texture shift	Смещение текстур декора
+Deep surface quality	Качество глубоких поверхностей
+Default (OFF)	по умолчанию (выкл.)
+Default (ON)	по умолчанию (вкл.)
+Default follows the launcher. On or Off overrides it immediately. Missions and cutscenes keep their own rain.	По умолчанию как в лаунчере. Вкл. или Выкл. переопределяет сразу. Миссии и катсцены сохраняют свой дождь.
+Delete	Удалить
+Depth of field	Глубина резкости
+Desired frame rate	Целевая частота кадров
+Detail bias of vehicles.	Смещение детализации транспорта.
+Disabled	ВЫКЛ.
+Display	Экран
+Display refreshes a frame; it sets the frame rate only while the frame-rate cap is 0.	Интервал обновления кадра на дисплее. Определяет частоту кадров, если ограничение равно 0.
+Display, performance, upscaling, and world density.	Экран, производительность, апскейлинг и плотность мира.
+Distance scale of grass detail.	Множитель расстояния для уровней детализации травы.
+Distance scale of object detail.	Множитель расстояния для уровней детализации объектов.
+Dive	Нырок
+Down	Вниз
+Draw distance scale	Дальность прорисовки
+ENGINE & STATUS	СОСТОЯНИЕ
+Enabled	ВКЛ.
+Esc goes back	Esc возвращает назад
+Exit Game	Выйти из игры
+Experimental, game build 1.0.2.1 only. Off: no dark vignette when aiming or moving fast; the exposure then stays as it is too.	Экспериментально, только для версии игры 1.0.2.1. При отключении исчезает тёмная виньетка при прицеливании и быстром движении, а экспозиция сохраняется.
+Exposure (EV)	Экспозиция (EV)
+FPS cap ({0} FPS) - {1}	Лимит {0} FPS - {1}
+First-person FOV	Угол обзора от первого лица
+First-person key	Клавиша вида от первого лица
+First-person view	Вид от первого лица
+Fixed by {0} in the environment; the file's value is not used.	Задано при запуске через {0}; сохранённое значение не используется.
+Focus	Фокус
+Frame Warp reach	Угол поворота Frame Warp
+Frame generation	Генерация кадров
+Frame generator	Генератор кадров
+Frame-rate cap	Предел частоты кадров
+Frames a second the title aims for: the frame interval it asks for and the least step of its game clock.	Целевая частота кадров игры. Определяет запрашиваемый интервал между кадрами и минимальный шаг игровых часов.
+Full	Полная
+Full-detail reflections	Отражения в полной детализации
+Fur display quality	Качество отображения меха
+GPU ({0}% busy) - {1}	Видеокарта (загрузка {0}%) - {1}
+GPU BOUND	GPU
+GPU UTILIZATION	ЗАГРУЗКА ВИДЕОКАРТЫ
+Game	Игра
+Game Default (TAAU)	Как в игре (TAAU)
+Game Default (TAAU) uses the game's upscaler. At 1920x1080 it renders at 1280x720. Select DLSS, FSR or XeSS to change the render scale.	Game Default (TAAU) использует апскейлер игры. При 1920x1080 рендерит в 1280x720. Выберите DLSS, FSR или XeSS, чтобы изменить масштаб рендеринга.
+Game default	Как в игре
+Gamma	Гамма
+Global illumination quality	Качество глобального освещения
+Graphics card	Видеокарта
+Graphics quality preset	Профиль качества графики
+Grass detail distance	Дальность детализации травы
+Grass shadows	Тени от травы
+HDR & FX	HDR и эффекты
+HDR HUD brightness	Яркость интерфейса в HDR
+HDR black level	Уровень чёрного HDR
+HDR brightness	Яркость HDR
+HDR peak brightness	Пиковая яркость HDR
+HDR, camera, screen effects, and overlay options.	HDR, камера, эффекты экрана и панели.
+Hair memory budget	Память для волос
+Hair simulation quality	Качество симуляции волос
+Handbrake	Ручной тормоз
+Headlights	Фары
+Heat haze	Марево
+Height of the water reflection.	Высота отражения воды.
+Height-map shadow quality	Качество теней по карте высот
+Hide	Скрыть
+High-detail vehicles	Транспорт с высокой детализацией
+Highest texture quality of people's props.	Максимальное качество текстур предметов персонажей.
+Highest texture quality of people.	Максимальное качество текстур персонажей.
+Highest texture quality of vehicles.	Максимальное качество текстур транспорта.
+Highest texture quality of weapons.	Максимальное качество текстур оружия.
+Hold for Quick Navigation. Press Space while holding to cycle cameras.	Удерживайте для быстрой навигации. Не отпуская кнопку, нажимайте Space для смены камеры.
+Horn	Сигнал
+How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.	Насколько тёмные тени в HDR. Меньше — глубже чёрный. По умолчанию в игре 50.
+How solid the F9 overlay's background is. Lower lets more of the game show through.	Насколько плотный фон оверлея F9. Меньше — игра сильнее просвечивает.
+Imposter quality	Качество спрайтов дальних объектов
+Instant	Сразу
+Instant Reset	Обновит картинку
+Keep	Сохранить
+LMB	ЛКМ
+Left	Влево
+Lens flare resolution shift	Смещение разрешения бликов объектива
+Lets the title run work on its asynchronous compute queue.	Разрешает игре использовать очередь асинхронных вычислений.
+Lets the title use its transfer queues.	Разрешает игре использовать очереди передачи данных.
+Light through thin surfaces	Свет сквозь тонкие поверхности
+Lighting quality	Качество освещения
+Local shadow quality	Качество локальных теней
+Long shadows	Длинные тени
+Long shadows.	Длинные тени.
+Longest blur, the limit of the motion blur's length (the title's default is 16).	Максимальная длина размытия в движении. Значение игры по умолчанию — 16.
+Lower the nose. Bind both pitch directions to use forward/back for throttle.	Опускает нос. Назначьте обе клавиши тангажа, чтобы управлять тягой клавишами движения вперёд и назад.
+MMB	СКМ
+Map / View	Карта / Вид
+Map multisampling	Мультисэмплинг карты
+Memory budget of hair on the card.	Лимит видеопамяти для волос.
+Menu	Меню
+Mirror quality	Качество зеркал
+Motion blur	Размытие в движении
+Motion blur limit	Предел размытия в движении
+Motion blur scale	Масштаб размытия в движении
+Mouse camera in photo mode	Камера фоторежима мышью
+Multisampling of the map.	Мультисэмплинг карты.
+Mute in the background	Без звука в фоне
+Native	Нативная версия
+Navigate	Навигация
+Neural Rendering (DLSS 5)	Нейронный рендеринг (DLSS 5)
+Neural Rendering resolution	Разрешение нейронного рендеринга
+Next Launch	Следующий запуск
+No problem found (GPU {0}% busy)	Проблем нет (видеокарта {0}%)
+OFF	ВЫКЛ.
+OK	ОК
+ON	ВКЛ.
+OUTPUT	ВЫВОД
+Object detail distance	Дальность детализации объектов
+Off	Выкл
+On	Вкл
+Options only the native way to run the game has.	Параметры, которые есть только в нативной версии.
+Output device	Устройство вывода
+Output size the title renders at: its window, its back buffers and the targets sized from the output (the render size is a part of it).	Выходное разрешение игры. Задаёт размер окна, буферов и целей рендеринга, связанных с выходом. Внутреннее разрешение зависит от него.
+Overall brightness of the picture in HDR. Highlights stay under the peak brightness. The game's default is 50.	Общая яркость изображения в HDR. Блики остаются ниже пиковой яркости. По умолчанию в игре 50.
+PERFORMANCE ADVISOR	ПРОИЗВОДИТЕЛЬНОСТЬ
+PIPELINE	КАРТИНКА
+Parallax occlusion quality	Качество параллакс-окклюзии
+Particle quality	Качество частиц
+Particle shadows	Тени от частиц
+People props texture limit	Лимит текстур аксессуаров персонажей
+People texture limit	Лимит текстур персонажей
+Perf Alerts	Предупреждения о производительности
+Performance overlay key	Клавиша панели производительности
+Performance overlay mode	Режим оверлея производительности
+Performance overlay opacity	Непрозрачность оверлея производительности
+Performance overlay size	Размер панели производительности
+Picture	Картинка
+Pictures generated between the title's frames: one, two or three to each (2x to 4x; FSR is 2x; XeSS is 2x on NVIDIA/AMD and up to 4x on Intel Arc). Needs DLSS, FSR or XeSS upscaling.	Добавляет от одного до трёх кадров между кадрами игры (2×–4×). FSR поддерживает 2×, XeSS — 2× на NVIDIA и AMD и до 4× на Intel Arc. Требуется масштабирование DLSS, FSR или XeSS.
+Pipelines	Конвейеры
+Press A or Enter again to exit. Press B or Esc to cancel.	Нажмите A или Enter ещё раз, чтобы выйти. B или Esc — отмена.
+Preview live. Confirm to save to settings.ini.	Предпросмотр вживую. Подтвердите, чтобы сохранить.
+Quality of decals.	Качество декалей.
+Quality of deep surfaces (snow, mud, sand that deforms).	Качество деформируемых поверхностей (снег, грязь, песок).
+Quality of fur.	Качество меха.
+Quality of grass shadows.	Качество теней травы.
+Quality of imposters (flat stand-ins for distant objects).	Качество плоских заменителей дальних объектов.
+Quality of light through thin surfaces (leaves, cloth).	Качество проходящего через тонкие поверхности света (листья, ткань).
+Quality of mirror reflections.	Качество зеркальных отражений.
+Quality of parallax occlusion mapping.	Качество параллаксного отображения с окклюзией.
+Quality of particles.	Качество частиц.
+Quality of reflections.	Качество отражений.
+Quality of shadows of see-through surfaces.	Качество теней прозрачных поверхностей.
+Quality of subsurface scattering (skin and the like).	Качество подповерхностного рассеяния (кожа и тому подобное).
+Quality of texture streaming.	Качество потоковой загрузки текстур.
+Quality of the global illumination.	Качество глобального освещения.
+Quality of the hair simulation.	Качество симуляции волос.
+Quality of the lighting of volumetric effects.	Качество освещения объемных эффектов.
+Quality of the lighting of water.	Качество освещения воды.
+Quality of the lighting.	Качество освещения.
+Quality of the ray-tracing structures.	Качество структур трассировки лучей.
+Quality of the shadows of local lights.	Качество теней от локальных источников света.
+Quality of the sun's screen-space shadows.	Качество теней от солнца в экранном пространстве.
+Quality of the sun's shadows.	Качество теней от солнца.
+Quality of the time-of-day effects.	Качество эффектов времени суток.
+Quality of the water simulation.	Качество моделирования воды.
+Quality of the water surface wave simulation.	Качество моделирования поверхностных волн воды.
+Quality of the world height-map shadows.	Качество теней по карте высот мира.
+Quality of trees.	Качество деревьев.
+Quality of volumetric effects (fog, light shafts).	Качество объёмных эффектов (туман, лучи света).
+Quality of water.	Качество воды.
+Quick Throw / Detonate	Быстрый бросок / подрыв
+RESTART REQUIRED	НУЖЕН ПЕРЕЗАПУСК
+RMB	ПКМ
+Rain Fix override (F10)	Настройка дождя в F10
+Raise the nose. Clear either pitch direction to restore forward/back for pitch.	Поднимает нос. Уберите одно из назначений, чтобы снова управлять тангажом клавишами движения вперёд и назад.
+Ray Reconstruction	DLSS Ray Reconstruction
+Ray Reconstruction preset	Пресет Ray Reconstruction
+Ray marching of volumetric effects at an unclamped resolution.	Маршировка лучей для объёмных эффектов без ограничения разрешения.
+Ray-traced distant lights	Дальние источники света с трассировкой лучей
+Ray-traced local shadows	Локальные тени с трассировкой лучей
+Ray-traced moving shadows	Динамические тени с трассировкой лучей
+Ray-traced shadows of distant lights.	Тени от дальних источников, рассчитанные трассировкой лучей.
+Ray-traced shadows of local lights.	Тени от локальных источников, рассчитанные трассировкой лучей.
+Ray-traced shadows of moving objects.	Тени от движущихся объектов, рассчитанные трассировкой лучей.
+Ray-traced shadows of the sun.	Тени от солнца, рассчитанные трассировкой лучей.
+Ray-traced sun shadows	Тени от солнца с трассировкой лучей
+Ray-tracing structure quality	Качество структур трассировки лучей
+Read by the title; their effect on this host is not known.	Игра их читает; их действие на ПК неизвестно.
+Real-time audio	Звук в реальном времени
+Reflection quality	Качество отражений
+Render scale (title's)	Масштаб рендеринга игры
+Reset	Сбросить
+Resize the F9 performance overlay and its text. Large sizes shrink to fit the screen.	Изменить размер оверлея производительности F9 и его текста. Большие размеры уменьшаются под экран.
+Resolution	Разрешение
+Resolution of decoration textures, as a power-of-two shift down.	Делит разрешение текстур декора на степень двойки.
+Resolution of lens flares, as a power-of-two division of the screen.	Делит экранное разрешение бликов объектива на степень двойки.
+Right	Вправо
+SELECTED SETTING	ВЫБРАННЫЙ ПАРАМЕТР
+SESSION SNAPSHOT	ЭТОТ СЕАНС
+Safe drill follows the mouse sides	Дрель для сейфа по сторонам мыши
+Samples of the screen-space reflection and occlusion.	Число выборок для отражений и окклюзии в экранном пространстве.
+Save	Сохранить
+Scales ambient pedestrian and scenario spawn density live (0% to 150%) to cut CPU AI and draw load (1.0.2.1).	Масштабирует плотность пешеходов и сценариев на лету (от 0% до 150%), снижая нагрузку ИИ на CPU и отрисовку (1.0.2.1).
+Scales object, grass and nearby texture detail distances. Default 100%. Higher values increase CPU and VRAM use.	Масштабирует дальность детализации объектов, травы и ближних текстур. По умолчанию 100%. Большие значения повышают нагрузку на CPU и VRAM.
+Scales road and parked vehicle spawn density live (0% to 150%) to cut CPU simulation and draw load (1.0.2.1).	Масштабирует плотность транспорта на дорогах и припаркованного на лету (от 0% до 150%), снижая нагрузку симуляции на CPU и отрисовку (1.0.2.1).
+Screen-space reflections on water.	Отражения на воде в экранном пространстве.
+Screen-space samples	Число выборок в экранном пространстве
+See-through shadow quality	Качество полупрозрачных теней
+Sends the View button to open the map. For Quick Navigation, hold D-Pad Down and press Space to cycle cameras. Press F7 for first-person view.	Имитирует нажатие кнопки «Вид», чтобы открыть карту. Для смены камеры в быстрой навигации удерживайте крестовину вниз и нажимайте Space. Нажмите F7 для вида от первого лица.
+Series S defaults to Quality (1280x720 at 1920x1080), Series X to Quality. Native DLAA on Series S is experimental up to 2560x1440.	Series S по умолчанию Quality (1280x720 при 1920x1080), Series X — Quality. Нативный DLAA на Series S экспериментален до 2560x1440.
+Sets the model resolution. Lower settings reduce GPU work and fine detail. The display resolution stays the same.	Задаёт разрешение модели. Низкие настройки снижают нагрузку на GPU и мелкую детализацию. Разрешение экрана не меняется.
+Settings	Настройки
+Shadows of particles.	Тени частиц.
+Sharpening filter used with DLSS: AMD RCAS (anti-ringing + denoise, default) or AMD CAS (contrast-adaptive micro-contrast). Switches live.	Фильтр резкости для DLSS: AMD RCAS (против ореолов + шумоподавление, по умолчанию) или AMD CAS (адаптивный микроконтраст). Переключается на лету.
+Sharpening strength (adv.)	Сила повышения резкости (доп.)
+Sharpening strength for the upscaled picture (off to 1.0): runs AMD RCAS or CAS under DLSS, FSR's own RCAS under FSR, none with the title's own upscaler.	Сила резкости апскейленного изображения (выкл. до 1.0): AMD RCAS или CAS под DLSS, собственный RCAS FSR под FSR, ничего с апскейлером игры.
+Silent while another window is in front.	Тишина, пока впереди другое окно.
+Size under which small objects are not drawn.	Минимальный размер отображаемых объектов.
+Skip intro videos	Пропускать вступительные ролики
+Small object cull size	Порог отсечения мелких объектов
+Soft shadows	Мягкие тени
+Soft shadows.	Мягкие тени.
+Speakers	Динамики
+Sprint	Спринт
+Streamed textures one or two levels coarser than the title asks for, at every distance: each level down takes about three quarters off the nearest textures' memory on the card. For a card whose memory fills (the VRAM row of the panel, F9).	Снижает детализацию загружаемых текстур на один или два уровня на любом расстоянии. Каждый уровень экономит около трёх четвертей видеопамяти на ближайших текстурах. Расход памяти виден в панели F9.
+Strength of the motion blur, a factor on its length (the title's default is 1).	Множитель длины размытия в движении. Значение игры по умолчанию — 1.
+Subsurface scattering	Подповерхностное рассеивание
+Sun screen-space shadows	Экранные тени от солнца
+Sun shadow quality	Качество теней от солнца
+Switches to the character's view on foot and while driving. F7 also toggles it. Game build 1.0.2.1 only.	Включает вид от первого лица пешком и в транспорте. Переключается также по F7. Только для версии игры 1.0.2.1.
+Sync interval	Интервал синхронизации
+Tab	Вкладка
+Takes effect at once.	Действует сразу.
+Takes effect at once: the title makes its renderer's resources again.	Действует сразу; картинка на миг обновится.
+Takes effect at the next start ({0}).	Подействует при следующем запуске игры.
+Temporal anti-aliasing	Временное сглаживание
+Tessellation	Тесселяция
+Tessellation level.	Уровень тесселяции.
+Tessellation of water.	Тесселяция воды.
+Texture LOD bias	Смещение MIP-уровня текстур
+Texture detail	Детализация текстур
+Texture detail distance scale, all textures.	Множитель расстояния смены детализации для всех текстур.
+Texture detail distance scale, buildings.	Множитель расстояния смены детализации текстур зданий.
+Texture detail distance scale, distant models.	Множитель расстояния смены детализации текстур удалённых моделей.
+Texture detail distance scale, far models, level 1.	Множитель расстояния смены детализации текстур дальних моделей, уровень 1.
+Texture detail distance scale, far models, level 2.	Множитель расстояния смены детализации текстур дальних моделей, уровень 2.
+Texture detail distance scale, far models, level 3.	Множитель расстояния смены детализации текстур дальних моделей, уровень 3.
+Texture detail distance scale, far models, level 4.	Множитель расстояния смены детализации текстур дальних моделей, уровень 4.
+Texture detail distance scale, high-detail materials.	Множитель расстояния смены детализации текстур высокодетализированных материалов.
+Texture detail distance scale, high-detail models without a parent.	Множитель расстояния смены детализации текстур высокодетализированных моделей без родительского объекта.
+Texture detail distance scale, high-detail models.	Множитель расстояния смены детализации текстур высокодетализированных моделей.
+Texture detail distance scale, low-detail materials.	Множитель расстояния смены детализации текстур материалов низкой детализации.
+Texture detail distance scale, medium-detail materials.	Множитель расстояния смены детализации текстур материалов средней детализации.
+Texture detail distance scale, objects.	Множитель расстояния смены детализации текстур объектов.
+Texture detail upgrades the streamer makes a frame at most.	Максимальное число повышений детализации текстур за кадр.
+Texture distance, HD models	Дальность текстур, HD-модели
+Texture distance, all	Дальность текстур, все
+Texture distance, buildings	Дальность текстур, здания
+Texture distance, distant	Дальность текстур, дальний план
+Texture distance, far 1	Дальность текстур, дальняя зона 1
+Texture distance, far 2	Дальность текстур, дальняя зона 2
+Texture distance, far 3	Дальность текстур, дальняя зона 3
+Texture distance, far 4	Дальность текстур, дальняя зона 4
+Texture distance, high mat.	Дальность текстур, материалы высокого качества
+Texture distance, lone HD	Дальность текстур, отдельные HD-модели
+Texture distance, low mat.	Дальность текстур, материалы низкого качества
+Texture distance, medium mat.	Дальность текстур, материалы среднего качества
+Texture distance, objects	Дальность текстур, объекты
+Texture level bias	Смещение уровня текстур
+Texture level bias added by hand (below 0 sharper, above 0 blurrier).	Ручное смещение уровня детализации текстур. Значения ниже 0 повышают резкость, выше 0 — размывают.
+Texture quality	Качество текстур
+Texture quality; no reader of it was found.	Качество текстур. Использование параметра не обнаружено.
+Texture streaming quality	Качество потоковой загрузки текстур
+Texture upgrades a frame	Улучшений текстур за кадр
+The mouse turns the camera, its buttons zoom and the wheel moves through the options.	Мышь поворачивает камеру, её кнопки меняют масштаб, а колесо листает параметры.
+The picture's gamma, 2.4 at the title's default of 15 (gamma x 0.0533 + 1.6).	Гамма изображения. При значении 15 по умолчанию она равна 2,4 (параметр × 0,0533 + 1,6).
+The title's graphics preset number; no reader of it was found.	Номер графического профиля игры. Использование параметра не обнаружено.
+The title's motion blur.	Размытие в движении, применяемое игрой.
+The title's own render size as a part of the output size; while DLSS or FSR upscales its size is used instead.	Внутреннее разрешение игры как доля выходного. При включении DLSS или FSR используется разрешение выбранного режима.
+Time-of-day quality	Качество эффектов времени суток
+Tinted see-through shadows	Цветные полупрозрачные тени
+Tinted shadows of see-through surfaces.	Окрашенные тени от прозрачных поверхностей.
+To desktop	На рабочий стол
+Toggle / Edit	Изменить
+Toggle landing gear while piloting. This key takes priority over Quick Throw.	Выпускает или убирает шасси во время полёта. Эта клавиша имеет приоритет над быстрым броском.
+Traffic density	Плотность транспорта
+Transfer queues	Очереди передачи данных
+Tree quality	Качество деревьев
+Tree tessellation	Тесселяция деревьев
+Untested	Не проверено
+Up	Вверх
+Upscaler	Апскейлер
+Upscaler mode	Режим масштабирования
+Upscaler sharpening	Повышение резкости при масштабировании
+Variable-rate shading	Шейдинг с переменной частотой
+Variable-rate shading.	Затенение с переменной частотой (VRS).
+Vehicle detail bias	Смещение уровня детализации транспорта
+Vehicle texture limit	Лимит текстур транспорта
+Vehicles in high detail at once.	Число одновременно отображаемых высокодетализированных машин.
+View	Вид
+Vignette	Виньетка
+Volume	Громкость
+Volumetric full resolution	Объёмные эффекты в полном разрешении
+Volumetric lighting quality	Качество объёмного освещения
+Volumetrics quality	Качество объёмных эффектов
+Water lighting quality	Качество освещения воды
+Water quality	Качество воды
+Water reflection height	Высота отражений на воде
+Water reflection width	Ширина отражений на воде
+Water screen-space reflection	Экранные отражения на воде
+Water simulation quality	Качество симуляции воды
+Water tessellation	Тесселяция воды
+Water wave simulation	Симуляция волн
+Weapon texture limit	Лимит текстур оружия
+Width of the water reflection.	Ширина отражения воды.
+Window mode	Режим окна
+Windows default	По умолчанию (Windows)
+adapter	адаптер
+balanced	баланс
+borderless	без рамки
+close background apps	закройте другие программы
+default	по умолчанию
+default ({0})	по умолчанию ({0})
+enable Frame Gen or lower DLSS mode	включите Frame Generation или понизьте режим DLSS
+full	полная
+high	высокое
+live	сразу
+low	низкое
+lower DLSS mode or resolution	понизьте режим DLSS или разрешение
+measuring...	измерение...
+medium	среднее
+native	нативно
+off	выкл.
+on	вкл.
+performance	производительность
+quality	качество
+raise cap in F10	поднимите лимит в F10
+rcas	RCAS
+reset	обновит
+restart	перезапуск
+title	как в игре
+title ({0})	как в игре ({0})
+ultra performance	ультрапроизводительность

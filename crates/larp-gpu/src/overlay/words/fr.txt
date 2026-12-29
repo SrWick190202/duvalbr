@@ -1,0 +1,360 @@
+1 level down	1 niveau en dessous
+2 levels down	2 niveaux en dessous
+A frame rate the title keeps beside the cap; no reader of it was found.	Une fréquence d’images que le jeu conserve à côté du plafond ; aucun lecteur n’a été trouvé.
+A second sharpening strength, of the advanced part; no reader of it was found.	Une seconde intensité de netteté, de la partie avancée ; aucun lecteur n’a été trouvé.
+Adjust	Modifier
+Aim and speed vignette	Assombrissement de l’écran en visée et à grande vitesse
+Aim sensitivity	Sensibilité de visée 1:1
+Apply	Appliquer
+Aspect ratio	Format d'image
+Asynchronous compute	Calcul asynchrone
+Audio cores	Cœurs audio
+Audio latency	Latence audio
+Auto warns only when VRAM, memory or shader compiling hurts FPS (F11 hides it). Always shows what limits FPS at the top. Off: none.	« Automatique » vous avertit uniquement si la mémoire vidéo, la mémoire vive ou la compilation des shaders fait baisser les FPS. Appuyez sur F11 pour masquer l’alerte. « Toujours » indique en haut de l’écran ce qui limite les FPS. « Désactivé » coupe les alertes.
+Base horizontal field of view at 16:9. Zoom still works.	Champ de vision horizontal de base en 16:9. Le zoom reste disponible.
+Bind	Choisir
+Borderless: fills the whole monitor with Direct Flip and instant Alt+Tab (default). Windowed: standard movable window with a frame. Alt+Enter toggles while playing.	Sans bordure : remplit tout l’écran avec Direct Flip et un Alt+Tab instantané (défaut). Fenêtré : fenêtre standard déplaçable avec cadre. Alt+Entrée bascule en jouant.
+Brightest highlights in HDR, in nits. Set it to your display's peak brightness. The game's default is 1000.	Hautes lumières les plus fortes en HDR, en nits. Réglez-le sur la luminosité maximale de votre écran. Valeur du jeu par défaut : 1000.
+Brightness of the HUD, the game's menus and the F9 and F10 overlays in HDR, in nits. The default is 150.	Luminosité du HUD, des menus du jeu et des overlays F9 et F10 en HDR, en nits. Par défaut : 150.
+CPU	Processeur
+CPU (GPU {0}% busy) - {1}	CPU (GPU occupé à {0} %) - {1}
+CPU BOUND	CPU
+Cancel	Annuler
+Choose	Choisir
+Choose Off to free F7 for another action.	Choisissez Désactivé pour libérer F7 pour une autre action.
+Clear	Effacer
+Close	Fermer
+Confirm exit?	Confirmer ?
+Controller and mouse & keyboard.	Manette, souris et clavier.
+Controls	Commandes
+Crowd density	Densité de la foule
+D-Pad Down	Croix directionnelle bas
+D-Pad Left	Croix directionnelle gauche
+DLSS sharpener	Netteté DLSS
+Damage models	Modèles de dégâts
+Damage models of vehicles and objects.	Modèles de dégâts des véhicules et des objets.
+Dark screen edges	Assombrissement des bords de l’écran
+Decal quality	Qualité des décalcomanies
+Decoration texture shift	Décalage des textures du décor
+Deep surface quality	Qualité des surfaces profondes
+Default (OFF)	par défaut (désactivé)
+Default (ON)	par défaut (activé)
+Default follows the launcher. On or Off overrides it immediately. Missions and cutscenes keep their own rain.	Par défaut suit le launcher. Activé ou Désactivé le remplace immédiatement. Les missions et cinématiques gardent leur propre pluie.
+Delete	Supprimer
+Depth of field	Profondeur de champ
+Desired frame rate	Fréquence d’images cible
+Detail bias of vehicles.	Biais de détail des véhicules.
+Disabled	DÉSACTIVÉ
+Display	Affichage
+Display refreshes a frame; it sets the frame rate only while the frame-rate cap is 0.	L’affichage rafraîchit une image ; ne règle la fréquence d’images que si le plafond de fréquence est à 0.
+Display, performance, upscaling, and world density.	Affichage, performances, upscaling et densité du monde.
+Distance scale of grass detail.	Échelle de distance du détail de l’herbe.
+Distance scale of object detail.	Échelle de distance du détail des objets.
+Dive	Plongée
+Down	Bas
+Draw distance scale	Distance d’affichage
+ENGINE & STATUS	ÉTAT
+Enabled	ACTIVÉ
+Esc goes back	Échap revient en arrière
+Exit Game	Quitter le jeu
+Experimental, game build 1.0.2.1 only. Off: no dark vignette when aiming or moving fast; the exposure then stays as it is too.	Expérimental, uniquement pour la version 1.0.2.1 du jeu. Désactivé : l’image ne s’assombrit plus lorsque vous visez ou roulez vite ; son exposition reste inchangée.
+Exposure (EV)	Exposition (EV)
+FPS cap ({0} FPS) - {1}	Limite de {0} FPS - {1}
+First-person FOV	Champ de vision à la première personne
+First-person key	Touche de vue subjective
+First-person view	Vue à la première personne
+Fixed by {0} in the environment; the file's value is not used.	Fixé au lancement par {0} ; la valeur enregistrée n'est pas utilisée.
+Frame Warp reach	Amplitude de Frame Warp
+Frame generation	Génération d’images
+Frame generator	Générateur d’images
+Frame-rate cap	Plafond de fréquence d’images
+Frames a second the title aims for: the frame interval it asks for and the least step of its game clock.	Images par seconde visées par le jeu : l’intervalle d’image qu’il demande et le plus petit pas de son horloge de jeu.
+Full	Complet
+Full-detail reflections	Reflets en détail maximal
+Fur display quality	Qualité du rendu de la fourrure
+GPU ({0}% busy) - {1}	GPU (occupé à {0} %) - {1}
+GPU BOUND	GPU
+GPU UTILIZATION	UTILISATION DU GPU
+Game	Jeu
+Game Default (TAAU)	Par défaut du jeu (TAAU)
+Game Default (TAAU) uses the game's upscaler. At 1920x1080 it renders at 1280x720. Select DLSS, FSR or XeSS to change the render scale.	Par défaut du jeu (TAAU) utilise l'upscaler du jeu. En 1920x1080, il rend en 1280x720. Choisissez DLSS, FSR ou XeSS pour changer l'échelle de rendu.
+Game default	Valeur du jeu
+Global illumination quality	Qualité de l’illumination globale
+Graphics card	Carte graphique
+Graphics quality preset	Préréglage graphique
+Grass detail distance	Distance de détail de l’herbe
+Grass shadows	Ombres de l’herbe
+HDR & FX	HDR et effets
+HDR HUD brightness	Luminosité du HUD en HDR
+HDR black level	Niveau de noir HDR
+HDR brightness	Luminosité HDR
+HDR peak brightness	Luminosité maximale HDR
+HDR, camera, screen effects, and overlay options.	HDR, caméra, effets d'écran et panneaux.
+Hair memory budget	Mémoire allouée aux cheveux
+Hair simulation quality	Qualité de simulation des cheveux
+Handbrake	Frein à main
+Headlights	Phares
+Heat haze	Déformation de l’image due à la chaleur
+Height of the water reflection.	Hauteur du reflet de l’eau.
+Height-map shadow quality	Qualité des ombres de la carte de hauteur
+Hide	Masquer
+High-detail vehicles	Véhicules très détaillés
+Highest texture quality of people's props.	Qualité maximale des textures des accessoires des personnages.
+Highest texture quality of people.	Qualité maximale des textures des personnages.
+Highest texture quality of vehicles.	Qualité maximale des textures des véhicules.
+Highest texture quality of weapons.	Qualité maximale des textures des armes.
+Hold for Quick Navigation. Press Space while holding to cycle cameras.	Maintenez pour ouvrir la navigation rapide. Appuyez sur Space sans relâcher pour changer de caméra.
+Horn	Klaxon
+How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.	Profondeur des ombres en HDR. Plus bas donne des noirs plus profonds. Valeur du jeu par défaut : 50.
+How solid the F9 overlay's background is. Lower lets more of the game show through.	Opacité du fond de l'overlay F9. Plus bas laisse mieux voir le jeu.
+Imposter quality	Qualité des imposteurs
+Instant	Immédiat
+Instant Reset	Recharge l'image
+Keep	Enregistrer
+Left	Gauche
+Lens flare resolution shift	Décalage de résolution des halos
+Lets the title run work on its asynchronous compute queue.	Permet au jeu d’utiliser sa file de calcul asynchrone.
+Lets the title use its transfer queues.	Permet au jeu d’utiliser ses files de transfert.
+Light through thin surfaces	Lumière à travers les surfaces fines
+Lighting quality	Qualité de l’éclairage
+Local shadow quality	Qualité des ombres locales
+Long shadows	Ombres longues
+Long shadows.	Ombres longues.
+Longest blur, the limit of the motion blur's length (the title's default is 16).	Flou le plus long, la limite de longueur du flou de mouvement (défaut du jeu : 16).
+Lower the nose. Bind both pitch directions to use forward/back for throttle.	Baisse le nez de l’appareil. Assignez les deux sens du tangage pour régler la poussée avec les touches avancer et reculer.
+Map / View	Carte / Vue
+Map multisampling	Multiéchantillonnage de la carte
+Memory budget of hair on the card.	Budget mémoire des cheveux sur la carte graphique.
+Mirror quality	Qualité des miroirs
+Motion blur	Flou de mouvement
+Motion blur limit	Limite du flou de mouvement
+Motion blur scale	Échelle du flou de mouvement
+Mouse camera in photo mode	Caméra du mode photo à la souris
+Multisampling of the map.	Multi-échantillonnage de la carte.
+Mute in the background	Couper le son en arrière-plan
+Native	Version native
+Navigate	Naviguer
+Neural Rendering (DLSS 5)	Rendu neuronal (DLSS 5)
+Neural Rendering resolution	Résolution du rendu neuronal
+Next Launch	Prochain lancement
+No problem found (GPU {0}% busy)	Aucun problème (GPU occupé à {0} %)
+OFF	DÉSACTIVÉ
+ON	ACTIVÉ
+OUTPUT	SORTIE
+Object detail distance	Distance de détail des objets
+Off	Désactivé
+On	Activé
+Options only the native way to run the game has.	Options propres à la version native.
+Output device	Sortie audio
+Output size the title renders at: its window, its back buffers and the targets sized from the output (the render size is a part of it).	Taille de sortie à laquelle le jeu calcule : sa fenêtre, ses tampons arrière et les cibles dimensionnées d’après la sortie (la taille de rendu en fait partie).
+Overall brightness of the picture in HDR. Highlights stay under the peak brightness. The game's default is 50.	Luminosité générale de l'image en HDR. Les hautes lumières restent sous la luminosité maximale. Valeur du jeu par défaut : 50.
+PERFORMANCE ADVISOR	PERFORMANCES
+PIPELINE	IMAGE
+Parallax occlusion quality	Qualité de l’occlusion par parallaxe
+Particle quality	Qualité des particules
+Particle shadows	Ombres des particules
+People props texture limit	Limite de textures des accessoires des personnages
+People texture limit	Limite de textures des personnages
+Perf Alerts	Alertes de performances
+Performance overlay key	Touche du panneau de performances
+Performance overlay mode	Mode de l’overlay de performance
+Performance overlay opacity	Opacité de l'overlay de performance
+Performance overlay size	Taille de l’affichage des performances
+Picture	Image
+Press A or Enter again to exit. Press B or Esc to cancel.	Appuyez encore sur A ou Entrée pour quitter. B ou Échap annule.
+Preview live. Confirm to save to settings.ini.	Aperçu en direct. Confirmez pour enregistrer.
+Quality of decals.	Qualité des textures superposées aux surfaces (marquages, traces, etc.).
+Quality of deep surfaces (snow, mud, sand that deforms).	Qualité des surfaces qui se déforment, comme la neige, la boue et le sable.
+Quality of fur.	Qualité de la fourrure.
+Quality of grass shadows.	Qualité des ombres de l’herbe.
+Quality of imposters (flat stand-ins for distant objects).	Qualité des représentations simplifiées utilisées pour les objets éloignés.
+Quality of light through thin surfaces (leaves, cloth).	Qualité de la lumière à travers les surfaces fines (feuilles, tissu).
+Quality of mirror reflections.	Qualité des reflets de miroir.
+Quality of parallax occlusion mapping.	Précision du relief simulé sur les textures.
+Quality of particles.	Qualité des particules.
+Quality of reflections.	Qualité des reflets.
+Quality of shadows of see-through surfaces.	Qualité des ombres des surfaces translucides.
+Quality of subsurface scattering (skin and the like).	Qualité du rendu de la lumière qui traverse légèrement la peau et les autres matières.
+Quality of texture streaming.	Qualité du chargement des textures.
+Quality of the global illumination.	Qualité de l’illumination globale.
+Quality of the hair simulation.	Qualité de la simulation des cheveux.
+Quality of the lighting of volumetric effects.	Qualité de l’éclairage des effets volumétriques.
+Quality of the lighting of water.	Qualité de l’éclairage de l’eau.
+Quality of the lighting.	Qualité de l’éclairage.
+Quality of the ray-tracing structures.	Qualité des structures utilisées pour calculer les effets de lumière par lancer de rayons.
+Quality of the shadows of local lights.	Qualité des ombres des lumières locales.
+Quality of the sun's screen-space shadows.	Qualité des ombres du soleil en espace écran.
+Quality of the sun's shadows.	Qualité des ombres du soleil.
+Quality of the time-of-day effects.	Qualité des effets selon l’heure de la journée.
+Quality of the water simulation.	Qualité de la simulation de l’eau.
+Quality of the water surface wave simulation.	Qualité de la simulation des vagues à la surface de l’eau.
+Quality of the world height-map shadows.	Qualité des ombres de la carte de hauteur du monde.
+Quality of trees.	Qualité des arbres.
+Quality of volumetric effects (fog, light shafts).	Qualité des effets volumétriques (brouillard, rayons de lumière).
+Quality of water.	Qualité de l’eau.
+Quick Throw / Detonate	Lancer rapide / Détoner
+RESTART REQUIRED	REDÉMARRAGE REQUIS
+Rain Fix override (F10)	Priorité du réglage de pluie (F10)
+Raise the nose. Clear either pitch direction to restore forward/back for pitch.	Relève le nez de l’appareil. Effacez l’une des deux affectations pour rétablir le tangage avec les touches avancer et reculer.
+Ray Reconstruction preset	Preset Ray Reconstruction
+Ray marching of volumetric effects at an unclamped resolution.	Calcul par lancer de rayons des effets volumétriques à une résolution non limitée.
+Ray-traced distant lights	Lumières lointaines par ray tracing
+Ray-traced local shadows	Ombres locales par ray tracing
+Ray-traced moving shadows	Ombres mobiles par ray tracing
+Ray-traced shadows of distant lights.	Ombres des lumières lointaines en ray tracing.
+Ray-traced shadows of local lights.	Ombres des lumières locales en ray tracing.
+Ray-traced shadows of moving objects.	Ombres des objets en mouvement en ray tracing.
+Ray-traced shadows of the sun.	Ombres du soleil en ray tracing.
+Ray-traced sun shadows	Ombres du soleil par ray tracing
+Ray-tracing structure quality	Qualité des structures de ray tracing
+Read by the title; their effect on this host is not known.	Lues par le jeu ; leur effet sur PC n'est pas connu.
+Real-time audio	Audio en temps réel
+Reflection quality	Qualité des reflets
+Render scale (title's)	Échelle de rendu (du jeu)
+Reset	Réinitialiser
+Resize the F9 performance overlay and its text. Large sizes shrink to fit the screen.	Redimensionne l'overlay de performance F9 et son texte. Les grandes tailles sont réduites pour tenir à l'écran.
+Resolution	Résolution
+Resolution of decoration textures, as a power-of-two shift down.	Résolution des textures de décor, en décalage de puissance de deux vers le bas.
+Resolution of lens flares, as a power-of-two division of the screen.	Résolution des reflets d’objectif, en division par une puissance de deux de l’écran.
+Right	Droite
+SELECTED SETTING	OPTION SÉLECTIONNÉE
+SESSION SNAPSHOT	CETTE SESSION
+Safe drill follows the mouse sides	La perceuse du coffre suit les côtés de la souris
+Samples of the screen-space reflection and occlusion.	Précision des calculs de reflets et de profondeur à partir de l’image affichée.
+Save	Enregistrer
+Scales ambient pedestrian and scenario spawn density live (0% to 150%) to cut CPU AI and draw load (1.0.2.1).	Ajuste en direct la densité des piétons et scénarios ambiants (0 % à 150 %) pour réduire la charge CPU de l'IA et du rendu (1.0.2.1).
+Scales object, grass and nearby texture detail distances. Default 100%. Higher values increase CPU and VRAM use.	Ajuste les distances de détail des objets, de l'herbe et des textures proches. Par défaut 100 %. Plus haut augmente l'usage CPU et VRAM.
+Scales road and parked vehicle spawn density live (0% to 150%) to cut CPU simulation and draw load (1.0.2.1).	Ajuste en direct la densité des véhicules sur la route et garés (0 % à 150 %) pour réduire la charge CPU de simulation et de rendu (1.0.2.1).
+Screen-space reflections on water.	Reflets de l’eau calculés à partir de l’image affichée.
+Screen-space samples	Échantillons en espace écran
+See-through shadow quality	Qualité des ombres translucides
+Sends the View button to open the map. For Quick Navigation, hold D-Pad Down and press Space to cycle cameras. Press F7 for first-person view.	Simule le bouton Vue pour ouvrir la carte. Pour changer de caméra dans la navigation rapide, maintenez le bas de la croix directionnelle et appuyez sur Space. Appuyez sur F7 pour passer en vue à la première personne.
+Series S defaults to Quality (1280x720 at 1920x1080), Series X to Quality. Native DLAA on Series S is experimental up to 2560x1440.	Series S est par défaut en Qualité (1280x720 en 1920x1080), Series X en Qualité. Le DLAA natif sur Series S est expérimental jusqu'à 2560x1440.
+Sets the model resolution. Lower settings reduce GPU work and fine detail. The display resolution stays the same.	Définit la résolution du modèle. Des réglages plus bas réduisent la charge GPU et les détails fins. La résolution d'affichage ne change pas.
+Settings	Paramètres
+Shadows of particles.	Ombres des particules.
+Sharpening filter used with DLSS: AMD RCAS (anti-ringing + denoise, default) or AMD CAS (contrast-adaptive micro-contrast). Switches live.	Filtre de netteté utilisé avec DLSS : AMD RCAS (anti-ringing + débruitage, par défaut) ou AMD CAS (micro-contraste adaptatif). Change en direct.
+Sharpening strength (adv.)	Intensité de la netteté (avancé)
+Sharpening strength for the upscaled picture (off to 1.0): runs AMD RCAS or CAS under DLSS, FSR's own RCAS under FSR, none with the title's own upscaler.	Force de netteté de l'image upscalée (désactivé à 1,0) : AMD RCAS ou CAS sous DLSS, RCAS propre à FSR sous FSR, aucune avec l'upscaler du jeu.
+Silent while another window is in front.	Silencieux tant qu'une autre fenêtre est au premier plan.
+Size under which small objects are not drawn.	Taille en dessous de laquelle les petits objets ne sont pas dessinés.
+Skip intro videos	Passer les vidéos d’introduction
+Small object cull size	Taille minimale des objets visibles
+Soft shadows	Ombres douces
+Soft shadows.	Ombres douces.
+Speakers	Haut-parleurs
+Streamed textures one or two levels coarser than the title asks for, at every distance: each level down takes about three quarters off the nearest textures' memory on the card. For a card whose memory fills (the VRAM row of the panel, F9).	Charge les textures avec un ou deux niveaux de détail en moins que demandé par le jeu, quelle que soit la distance. Chaque niveau réduit d’environ trois quarts la mémoire utilisée par les textures proches. Utile lorsque la mémoire vidéo est saturée (ligne VRAM du panneau, F9).
+Strength of the motion blur, a factor on its length (the title's default is 1).	Intensité du flou de mouvement, un facteur sur sa longueur (défaut du jeu : 1).
+Subsurface scattering	Diffusion sous la surface
+Sun screen-space shadows	Ombres du soleil en espace écran
+Sun shadow quality	Qualité des ombres du soleil
+Switches to the character's view on foot and while driving. F7 also toggles it. Game build 1.0.2.1 only.	Passe à la vue du personnage à pied et en conduisant. F7 la bascule aussi. Build du jeu 1.0.2.1 uniquement.
+Sync interval	Intervalle de synchronisation
+Tab	Onglet
+Takes effect at once.	Prend effet immédiatement.
+Takes effect at once: the title makes its renderer's resources again.	Prend effet immédiatement ; l'image se recharge un instant.
+Takes effect at the next start ({0}).	Prend effet au prochain lancement du jeu.
+Temporal anti-aliasing	Anticrénelage temporel
+Tessellation level.	Niveau de détail géométrique des surfaces.
+Tessellation of water.	Niveau de détail géométrique de l’eau.
+Texture LOD bias	Niveau de netteté des textures
+Texture detail	Détail des textures
+Texture detail distance scale, all textures.	Échelle de distance du détail des textures, toutes les textures.
+Texture detail distance scale, buildings.	Échelle de distance du détail des textures, bâtiments.
+Texture detail distance scale, distant models.	Échelle de distance du détail des textures, modèles distants.
+Texture detail distance scale, far models, level 1.	Échelle de distance du détail des textures, modèles éloignés, niveau 1.
+Texture detail distance scale, far models, level 2.	Échelle de distance du détail des textures, modèles éloignés, niveau 2.
+Texture detail distance scale, far models, level 3.	Échelle de distance du détail des textures, modèles éloignés, niveau 3.
+Texture detail distance scale, far models, level 4.	Échelle de distance du détail des textures, modèles éloignés, niveau 4.
+Texture detail distance scale, high-detail materials.	Échelle de distance du détail des textures, matériaux haute définition.
+Texture detail distance scale, high-detail models without a parent.	Échelle de distance du détail des textures, modèles haute définition sans parent.
+Texture detail distance scale, high-detail models.	Échelle de distance du détail des textures, modèles haute définition.
+Texture detail distance scale, low-detail materials.	Échelle de distance du détail des textures, matériaux basse définition.
+Texture detail distance scale, medium-detail materials.	Échelle de distance du détail des textures, matériaux de définition moyenne.
+Texture detail distance scale, objects.	Échelle de distance du détail des textures, objets.
+Texture detail upgrades the streamer makes a frame at most.	Nombre maximal d’améliorations de détail de texture par image effectuées par le streamer.
+Texture distance, HD models	Distance des textures, modèles HD
+Texture distance, all	Distance des textures, toutes
+Texture distance, buildings	Distance des textures, bâtiments
+Texture distance, distant	Distance des textures, lointain
+Texture distance, far 1	Distance des textures, loin 1
+Texture distance, far 2	Distance des textures, loin 2
+Texture distance, far 3	Distance des textures, loin 3
+Texture distance, far 4	Distance des textures, loin 4
+Texture distance, high mat.	Distance des textures, mat. de haute qualité
+Texture distance, lone HD	Distance des textures, HD isolée
+Texture distance, low mat.	Distance des textures, mat. de basse qualité
+Texture distance, medium mat.	Distance des textures, mat. de qualité moyenne
+Texture distance, objects	Distance des textures, objets
+Texture level bias	Décalage du niveau des textures
+Texture level bias added by hand (below 0 sharper, above 0 blurrier).	Réglage manuel de la netteté des textures : une valeur négative les rend plus nettes, une valeur positive plus floues.
+Texture quality	Qualité des textures
+Texture quality; no reader of it was found.	Qualité des textures ; aucun lecteur n’a été trouvé.
+Texture streaming quality	Qualité du chargement des textures
+Texture upgrades a frame	Textures améliorées par image
+The mouse turns the camera, its buttons zoom and the wheel moves through the options.	La souris tourne la caméra, ses boutons zooment et la molette parcourt les options.
+The picture's gamma, 2.4 at the title's default of 15 (gamma x 0.0533 + 1.6).	Le gamma de l’image, 2,4 au défaut du jeu de 15 (gamma × 0,0533 + 1,6).
+The title's graphics preset number; no reader of it was found.	Le numéro de préréglage graphique du jeu ; aucun lecteur n’a été trouvé.
+The title's motion blur.	Le flou de mouvement du jeu.
+The title's own render size as a part of the output size; while DLSS or FSR upscales its size is used instead.	La taille de rendu propre au jeu en proportion de la taille de sortie ; quand DLSS ou FSR met à l’échelle, sa taille est utilisée à la place.
+Time-of-day quality	Qualité du cycle jour/nuit
+Tinted see-through shadows	Ombres translucides teintées
+Tinted shadows of see-through surfaces.	Ombres teintées des surfaces translucides.
+To desktop	Vers le bureau
+Toggle / Edit	Modifier
+Toggle landing gear while piloting. This key takes priority over Quick Throw.	Sort ou rentre le train d’atterrissage en vol. Cette touche a priorité sur le lancer rapide.
+Traffic density	Densité du trafic
+Transfer queues	Files d’attente de transfert
+Tree quality	Qualité des arbres
+Tree tessellation	Tessellation des arbres
+Untested	Non testé
+Up	Haut
+Upscaler	Mise à l’échelle
+Upscaler mode	Mode de mise à l’échelle
+Upscaler sharpening	Netteté de la mise à l’échelle
+Variable-rate shading	Ombrage à taux variable
+Variable-rate shading.	Ombrage à taux variable.
+Vehicle detail bias	Ajustement du niveau de détail des véhicules
+Vehicle texture limit	Limite de textures des véhicules
+Vehicles in high detail at once.	Véhicules en haute définition simultanément.
+View	Vue
+Vignette	Assombrissement des coins de l’image
+Volumetric full resolution	Effets volumétriques en pleine résolution
+Volumetric lighting quality	Qualité de l’éclairage volumétrique
+Volumetrics quality	Qualité des effets volumétriques
+Water lighting quality	Qualité de l’éclairage de l’eau
+Water quality	Qualité de l’eau
+Water reflection height	Hauteur des reflets sur l’eau
+Water reflection width	Largeur des reflets sur l’eau
+Water screen-space reflection	Reflets sur l’eau en espace écran
+Water simulation quality	Qualité de simulation de l’eau
+Water tessellation	Tessellation de l’eau
+Water wave simulation	Simulation des vagues
+Weapon texture limit	Limite de textures des armes
+Width of the water reflection.	Largeur du reflet de l’eau.
+Window mode	Mode d’affichage
+Windows default	Par défaut (Windows)
+adapter	adaptateur
+balanced	équilibré
+borderless	sans bordure
+close background apps	fermez les autres programmes
+default	par défaut
+default ({0})	par défaut ({0})
+enable Frame Gen or lower DLSS mode	activez Frame Generation ou baissez le mode DLSS
+full	complet
+high	élevé
+live	immédiat
+low	bas
+lower DLSS mode or resolution	baissez le mode DLSS ou la résolution
+measuring...	mesure...
+medium	moyen
+native	natif
+off	désactivé
+on	activé
+quality	qualité
+raise cap in F10	relevez la limite dans F10
+rcas	RCAS
+reset	recharge
+restart	redémarrage
+title	valeur du jeu
+title ({0})	valeur du jeu ({0})

@@ -1,0 +1,374 @@
+1 level down	降低 1 級
+2 levels down	降低 2 級
+A frame rate the title keeps beside the cap; no reader of it was found.	遊戲與影格率上限一同儲存的另一個影格率值，尚未發現讀取此值的程式碼。
+A second sharpening strength, of the advanced part; no reader of it was found.	進階設定中的另一項銳化強度，尚未發現讀取此值的程式碼。
+Adjust	變更
+Aim and speed vignette	瞄準與高速移動暗角
+Aim sensitivity	1:1 瞄準靈敏度
+Apply	套用
+Aspect ratio	長寬比
+Asynchronous compute	非同步運算
+Audio cores	音訊核心
+Audio latency	音訊延遲
+Auto warns only when VRAM, memory or shader compiling hurts FPS (F11 hides it). Always shows what limits FPS at the top. Off: none.	「自動」只會在顯示記憶體、系統記憶體或著色器編譯導致影格率下降時發出警示，按 F11 可隱藏警示。「一律顯示」會在畫面頂端顯示限制影格率的因素。「關閉」則不顯示警示。
+Base horizontal field of view at 16:9. Zoom still works.	16:9 下的基礎水平視野角度。仍可正常縮放。
+Bind	選擇
+Borderless: fills the whole monitor with Direct Flip and instant Alt+Tab (default). Windowed: standard movable window with a frame. Alt+Enter toggles while playing.	無邊框模式（預設）鋪滿顯示器，支援 Direct Flip 和快速 Alt+Tab；視窗化模式使用可移動的標準視窗。遊戲內按 Alt+Enter 切換。
+Brightest highlights in HDR, in nits. Set it to your display's peak brightness. The game's default is 1000.	HDR 下最亮的高光，單位 nit。設為顯示器的峰值亮度。遊戲預設值為 1000。
+Brightness of the HUD, the game's menus and the F9 and F10 overlays in HDR, in nits. The default is 150.	HDR 下 HUD、遊戲選單以及 F9 和 F10 疊加層的亮度，單位 nit。預設值為 150。
+CPU (GPU {0}% busy) - {1}	處理器（顯示卡使用率 {0}%）- {1}
+CPU BOUND	CPU
+Cancel	取消
+Choose	選擇
+Choose Off to free F7 for another action.	選擇關閉，即可將 F7 用於其他操作。
+Clear	清除
+Close	關閉
+Confirm exit?	確認離開？
+Controller and mouse & keyboard.	手把、滑鼠與鍵盤。
+Controls	控制
+Crowd density	行人密度
+D-Pad Down	方向鍵下
+D-Pad Left	方向鍵左
+DLSS sharpener	DLSS 銳化器
+Damage models	損傷模型
+Damage models of vehicles and objects.	車輛和物體的損壞模型。
+Dark screen edges	螢幕邊緣暗化
+Decal quality	貼花品質
+Decoration texture shift	裝飾物貼圖偏移
+Deep surface quality	深層表面品質
+Default (OFF)	預設 (關)
+Default (ON)	預設 (開)
+Default follows the launcher. On or Off overrides it immediately. Missions and cutscenes keep their own rain.	預設跟隨啟動器。開或關會立即覆寫。任務和過場動畫保留自己的雨。
+Delete	刪除
+Depth of field	景深
+Desired frame rate	目標影格率
+Detail bias of vehicles.	調整載具的細節級別偏差。
+Disabled	關
+Display	顯示
+Display refreshes a frame; it sets the frame rate only while the frame-rate cap is 0.	畫面重新整理間隔。僅當影格率上限為 0 時決定影格率。
+Display, performance, upscaling, and world density.	顯示、效能、超解析度與世界密度。
+Distance scale of grass detail.	調整草地細節距離的縮放比例。
+Distance scale of object detail.	調整物體細節距離的縮放比例。
+Dive	潛水
+Down	向下
+Draw distance scale	繪製距離比例
+ENGINE & STATUS	狀態
+Enabled	開
+Esc goes back	Esc 返回
+Exit Game	離開遊戲
+Experimental, game build 1.0.2.1 only. Off: no dark vignette when aiming or moving fast; the exposure then stays as it is too.	實驗功能，僅支援遊戲版本 1.0.2.1。關閉後瞄準或快速移動時沒有額外暗角，曝光也不會隨之變化。
+Exposure (EV)	曝光 (EV)
+FPS cap ({0} FPS) - {1}	幀率上限（{0} FPS）- {1}
+First-person FOV	第一人稱視野
+First-person key	第一人稱按鍵
+First-person view	第一人稱視角
+Fixed by {0} in the environment; the file's value is not used.	啟動時由 {0} 固定，不使用已儲存的值。
+Focus	專注
+Frame Warp reach	影格變形最大旋轉角度
+Frame generation	影格生成
+Frame generator	影格生成技術
+Frame-rate cap	影格率上限
+Frames a second the title aims for: the frame interval it asks for and the least step of its game clock.	遊戲目標影格率，決定每影格間隔和遊戲時鐘的最小步長。
+Full	完整
+Full-detail reflections	全細節反射
+Fur display quality	毛皮算繪品質
+GPU ({0}% busy) - {1}	顯示卡（使用率 {0}%）- {1}
+GPU BOUND	GPU
+GPU UTILIZATION	顯示卡使用率
+Game	遊戲
+Game Default (TAAU)	遊戲預設 (TAAU)
+Game Default (TAAU) uses the game's upscaler. At 1920x1080 it renders at 1280x720. Select DLSS, FSR or XeSS to change the render scale.	Game Default (TAAU) 使用遊戲內建的超解析度。在 1920x1080 下以 1280x720 算繪。選擇 DLSS、FSR 或 XeSS 以變更算繪比例。
+Game default	遊戲預設
+Gamma	伽馬
+Global illumination quality	全域光照品質
+Graphics card	顯示卡
+Graphics quality preset	畫質預設
+Grass detail distance	草地細節顯示距離
+Grass shadows	草地陰影
+HDR & FX	HDR 與特效
+HDR HUD brightness	HDR 介面亮度
+HDR black level	HDR 黑色層級
+HDR brightness	HDR 亮度
+HDR peak brightness	HDR 峰值亮度
+HDR, camera, screen effects, and overlay options.	HDR、鏡頭、螢幕特效與面板。
+Hair memory budget	毛髮記憶體預算
+Hair simulation quality	毛髮模擬品質
+Handbrake	手剎
+Headlights	車燈
+Heat haze	熱浪
+Height of the water reflection.	水面反射的渲染高度。
+Height-map shadow quality	高度圖陰影品質
+Hide	隱藏
+High-detail vehicles	高細節載具
+Highest texture quality of people's props.	人物配飾的最高紋理畫質。
+Highest texture quality of people.	人物的最高紋理畫質。
+Highest texture quality of vehicles.	載具的最高紋理畫質。
+Highest texture quality of weapons.	武器的最高紋理畫質。
+Hold for Quick Navigation. Press Space while holding to cycle cameras.	按住可開啟快速導覽。按住的同時按 Space 可切換鏡頭。
+Horn	喇叭
+How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.	HDR 下陰影的暗度。越低黑色越深。遊戲預設值為 50。
+How solid the F9 overlay's background is. Lower lets more of the game show through.	F9 疊加層背景的不透明度。越低越能透出遊戲畫面。
+Imposter quality	遠景替身貼圖品質
+Instant	立即生效
+Instant Reset	重新載入畫面
+Keep	儲存
+LMB	滑鼠左鍵
+Left	向左
+Lens flare resolution shift	鏡頭光暈解析度偏移
+Lets the title run work on its asynchronous compute queue.	允許遊戲在非同步計算佇列上執行任務。
+Lets the title use its transfer queues.	允許遊戲使用傳輸佇列。
+Light through thin surfaces	薄面透光
+Lighting quality	光照品質
+Local shadow quality	局部陰影品質
+Long shadows	長陰影
+Long shadows.	啟用拉長的陰影。
+Longest blur, the limit of the motion blur's length (the title's default is 16).	限制模糊軌跡的最大長度，遊戲預設值為 16。
+Lower the nose. Bind both pitch directions to use forward/back for throttle.	壓低機頭。為兩個俯仰方向都綁定按鍵後，即可用前進和後退鍵控制油門。
+MMB	滑鼠中鍵
+Map / View	地圖 / 檢視
+Map multisampling	地圖多重取樣
+Memory budget of hair on the card.	顯示卡上分配給頭髮的視訊記憶體預算。
+Menu	選單鍵
+Mirror quality	鏡子畫質
+Motion blur	動態模糊
+Motion blur limit	動態模糊上限
+Motion blur scale	動態模糊強度
+Mouse camera in photo mode	拍照模式滑鼠鏡頭
+Multisampling of the map.	對地圖進行多重取樣。
+Mute in the background	背景靜音
+Native	原生版本
+Navigate	瀏覽
+Neural Rendering (DLSS 5)	神經渲染（DLSS 5）
+Neural Rendering resolution	神經渲染解析度
+Next Launch	下次啟動
+No problem found (GPU {0}% busy)	沒有問題（顯示卡使用率 {0}%）
+OFF	關
+OK	正常
+ON	開
+OUTPUT	輸出
+Object detail distance	物件細節顯示距離
+Off	關閉
+On	開啟
+Options only the native way to run the game has.	只有原生版本才有的選項。
+Output device	輸出裝置
+Output size the title renders at: its window, its back buffers and the targets sized from the output (the render size is a part of it).	設定遊戲視窗和渲染輸出的尺寸。
+Overall brightness of the picture in HDR. Highlights stay under the peak brightness. The game's default is 50.	HDR 下畫面的整體亮度。高光保持在峰值亮度以下。遊戲預設值為 50。
+PERFORMANCE ADVISOR	效能
+PIPELINE	畫面
+Parallax occlusion quality	視差遮蔽品質
+Particle quality	粒子品質
+Particle shadows	粒子陰影
+People props texture limit	角色道具貼圖上限
+People texture limit	角色貼圖上限
+Perf Alerts	效能警示
+Performance overlay key	效能面板快速鍵
+Performance overlay mode	效能疊加層模式
+Performance overlay opacity	效能疊加層不透明度
+Performance overlay size	效能覆蓋層大小
+Picture	畫面
+Pipelines	管線
+Press A or Enter again to exit. Press B or Esc to cancel.	再按一次 A 或 Enter 離開，按 B 或 Esc 取消。
+Preview live. Confirm to save to settings.ini.	即時預覽。確認後儲存。
+Quality of decals.	調整貼花畫質。
+Quality of deep surfaces (snow, mud, sand that deforms).	調整雪、泥和沙等可變形表面的畫質。
+Quality of fur.	調整毛髮的顯示畫質。
+Quality of grass shadows.	調整草地陰影畫質。
+Quality of imposters (flat stand-ins for distant objects).	調整用於代替遠景物體的平面模型的畫質。
+Quality of light through thin surfaces (leaves, cloth).	調整樹葉、布料等薄表面的透光畫質。
+Quality of mirror reflections.	調整鏡面反射畫質。
+Quality of parallax occlusion mapping.	調整視差遮蔽貼圖的畫質。
+Quality of particles.	調整粒子效果畫質。
+Quality of reflections.	調整反射畫質。
+Quality of shadows of see-through surfaces.	調整半透明表面投射的陰影畫質。
+Quality of subsurface scattering (skin and the like).	調整皮膚等材質的次表面散射畫質。
+Quality of texture streaming.	調整串流紋理的畫質。
+Quality of the global illumination.	調整全域光照畫質。
+Quality of the hair simulation.	調整頭髮模擬畫質。
+Quality of the lighting of volumetric effects.	調整體積效果的光照畫質。
+Quality of the lighting of water.	調整水面的光照畫質。
+Quality of the lighting.	調整光照畫質。
+Quality of the ray-tracing structures.	調整光線追蹤加速結構的畫質。
+Quality of the shadows of local lights.	調整區域光源的陰影畫質。
+Quality of the sun's screen-space shadows.	調整太陽光的螢幕空間陰影畫質。
+Quality of the sun's shadows.	調整太陽光產生的陰影畫質。
+Quality of the time-of-day effects.	調整隨時段變化的畫面效果的畫質。
+Quality of the water simulation.	調整水面模擬畫質。
+Quality of the water surface wave simulation.	調整水面波浪的模擬畫質。
+Quality of the world height-map shadows.	調整場景高度圖陰影的畫質。
+Quality of trees.	調整樹木畫質。
+Quality of volumetric effects (fog, light shafts).	調整霧和光束等體積效果的畫質。
+Quality of water.	調整水面畫質。
+Quick Throw / Detonate	快速投擲 / 引爆
+RESTART REQUIRED	需要重新啟動
+RMB	滑鼠右鍵
+Rain Fix override (F10)	覆寫降雨修正設定（F10）
+Raise the nose. Clear either pitch direction to restore forward/back for pitch.	抬高機頭。清除任一俯仰方向的綁定，即可恢復用前進和後退鍵控制俯仰。
+Ray Reconstruction	光線重建
+Ray Reconstruction preset	Ray Reconstruction 預設
+Ray marching of volumetric effects at an unclamped resolution.	體積效果的光線步進不限制解析度。
+Ray-traced distant lights	光追遠處燈光
+Ray-traced local shadows	光追局部陰影
+Ray-traced moving shadows	光追動態陰影
+Ray-traced shadows of distant lights.	光線追蹤生成的遠距離光源陰影。
+Ray-traced shadows of local lights.	光線追蹤生成的區域光源陰影。
+Ray-traced shadows of moving objects.	光線追蹤生成的移動物體陰影。
+Ray-traced shadows of the sun.	光線追蹤生成的太陽陰影。
+Ray-traced sun shadows	光追日照陰影
+Ray-tracing structure quality	光追結構品質
+Read by the title; their effect on this host is not known.	遊戲會讀取這些選項，但在 PC 上的效果未知。
+Real-time audio	即時音訊
+Reflection quality	反射品質
+Reflex 2 Frame Warp	Reflex 2 影格變形
+Render scale (title's)	遊戲算繪比例
+Reset	重設
+Resize the F9 performance overlay and its text. Large sizes shrink to fit the screen.	調整 F9 效能疊加層及其文字的大小。過大的尺寸會縮小以符合螢幕。
+Resolution	解析度
+Resolution of decoration textures, as a power-of-two shift down.	裝飾紋理的解析度按 2 的冪降低。
+Resolution of lens flares, as a power-of-two division of the screen.	鏡頭光暈的解析度按螢幕解析度的 2 的冪次降低。
+Right	向右
+SELECTED SETTING	目前選項
+SESSION SNAPSHOT	本次工作階段
+Safe drill follows the mouse sides	保險箱鑽頭對應滑鼠左右鍵
+Samples of the screen-space reflection and occlusion.	螢幕空間反射和遮蔽的取樣數。
+Save	儲存
+Scales ambient pedestrian and scenario spawn density live (0% to 150%) to cut CPU AI and draw load (1.0.2.1).	即時調整行人和場景產生密度（0% 到 150%），降低 CPU AI 和繪製負載（1.0.2.1）。
+Scales object, grass and nearby texture detail distances. Default 100%. Higher values increase CPU and VRAM use.	調整物件、草和近處材質的細節距離。預設 100%。更高的值會增加 CPU 和 VRAM 使用量。
+Scales road and parked vehicle spawn density live (0% to 150%) to cut CPU simulation and draw load (1.0.2.1).	即時調整道路和停放車輛的產生密度（0% 到 150%），降低 CPU 模擬和繪製負載（1.0.2.1）。
+Screen-space reflections on water.	在水面上使用螢幕空間反射。
+Screen-space samples	螢幕空間取樣數
+See-through shadow quality	透明物件陰影品質
+Sends the View button to open the map. For Quick Navigation, hold D-Pad Down and press Space to cycle cameras. Press F7 for first-person view.	模擬按下檢視鍵開啟地圖。按住方向鍵下，再按 Space，即可在快速導覽中切換鏡頭。按 F7 切換至第一人稱視角。
+Series S defaults to Quality (1280x720 at 1920x1080), Series X to Quality. Native DLAA on Series S is experimental up to 2560x1440.	Series S 預設為 Quality（1920x1080 下 1280x720），Series X 為 Quality。Series S 上的原生 DLAA 在最高 2560x1440 時為實驗性。
+Sets the model resolution. Lower settings reduce GPU work and fine detail. The display resolution stays the same.	設定模型解析度。較低的設定會減少 GPU 負載和細節。顯示解析度保持不變。
+Settings	設定
+Shadows of particles.	粒子投射的陰影。
+Sharpening filter used with DLSS: AMD RCAS (anti-ringing + denoise, default) or AMD CAS (contrast-adaptive micro-contrast). Switches live.	DLSS 使用的銳化濾鏡：AMD RCAS（抗振鈴 + 降噪，預設）或 AMD CAS（對比度自適應微對比）。即時切換。
+Sharpening strength (adv.)	銳利化強度（進階）
+Sharpening strength for the upscaled picture (off to 1.0): runs AMD RCAS or CAS under DLSS, FSR's own RCAS under FSR, none with the title's own upscaler.	超解析度畫面的銳化強度（關閉到 1.0）：DLSS 下執行 AMD RCAS 或 CAS，FSR 下使用 FSR 自帶的 RCAS，遊戲內建超解析度時不使用。
+Silent while another window is in front.	其他視窗位於前景時靜音。
+Size under which small objects are not drawn.	不繪製小於此尺寸的物體。
+Skip intro videos	略過開場動畫
+Small object cull size	小物件剔除尺寸門檻
+Soft shadows	柔和陰影
+Soft shadows.	調整軟陰影效果。
+Speakers	喇叭
+Sprint	衝刺
+Streamed textures one or two levels coarser than the title asks for, at every distance: each level down takes about three quarters off the nearest textures' memory on the card. For a card whose memory fills (the VRAM row of the panel, F9).	將遊戲請求的串流紋理降低一或兩級，可節省視訊記憶體。可在 F9 效能面板檢視視訊記憶體佔用。
+Strength of the motion blur, a factor on its length (the title's default is 1).	乘在模糊軌跡長度上的係數，遊戲預設值為 1。
+Subsurface scattering	次表面散射
+Sun screen-space shadows	螢幕空間日照陰影
+Sun shadow quality	日照陰影品質
+Switches to the character's view on foot and while driving. F7 also toggles it. Game build 1.0.2.1 only.	步行和駕駛時使用角色視角，也可按 F7 切換。僅支援遊戲版本 1.0.2.1。
+Sync interval	垂直同步間隔
+Tab	分頁
+Takes effect at once.	立即生效。
+Takes effect at once: the title makes its renderer's resources again.	立即生效，畫面會短暫重新載入。
+Takes effect at the next start ({0}).	下次啟動遊戲時生效。
+Temporal anti-aliasing	時域抗鋸齒
+Tessellation	曲面細分
+Tessellation level.	調整曲面細分級別。
+Tessellation of water.	調整水面的曲面細分畫質。
+Texture LOD bias	材質 Mip 偏移
+Texture detail	材質細節
+Texture detail distance scale, all textures.	所有紋理的細節距離比例。
+Texture detail distance scale, buildings.	建築的紋理細節距離比例。
+Texture detail distance scale, distant models.	遠景模型的紋理細節距離比例。
+Texture detail distance scale, far models, level 1.	1 級遠景模型的紋理細節距離比例。
+Texture detail distance scale, far models, level 2.	2 級遠景模型的紋理細節距離比例。
+Texture detail distance scale, far models, level 3.	3 級遠景模型的紋理細節距離比例。
+Texture detail distance scale, far models, level 4.	4 級遠景模型的紋理細節距離比例。
+Texture detail distance scale, high-detail materials.	高細節材質的紋理細節距離比例。
+Texture detail distance scale, high-detail models without a parent.	沒有父級的高細節模型的紋理細節距離比例。
+Texture detail distance scale, high-detail models.	高細節模型的紋理細節距離比例。
+Texture detail distance scale, low-detail materials.	低細節材質的紋理細節距離比例。
+Texture detail distance scale, medium-detail materials.	中等細節材質的紋理細節距離比例。
+Texture detail distance scale, objects.	物體的紋理細節距離比例。
+Texture detail upgrades the streamer makes a frame at most.	每影格允許提升紋理細節的次數上限。
+Texture distance, HD models	貼圖顯示距離（HD 模型）
+Texture distance, all	貼圖顯示距離（全部）
+Texture distance, buildings	貼圖顯示距離（建築）
+Texture distance, distant	貼圖顯示距離（遠景）
+Texture distance, far 1	貼圖顯示距離（遠距 1）
+Texture distance, far 2	貼圖顯示距離（遠距 2）
+Texture distance, far 3	貼圖顯示距離（遠距 3）
+Texture distance, far 4	貼圖顯示距離（遠距 4）
+Texture distance, high mat.	貼圖顯示距離（高品質材質）
+Texture distance, lone HD	貼圖顯示距離（獨立 HD）
+Texture distance, low mat.	貼圖顯示距離（低品質材質）
+Texture distance, medium mat.	貼圖顯示距離（中等品質材質）
+Texture distance, objects	貼圖顯示距離（物件）
+Texture level bias	貼圖層級偏移
+Texture level bias added by hand (below 0 sharper, above 0 blurrier).	手動設定紋理級別偏差。負值更清晰，正值更模糊。
+Texture quality	貼圖品質
+Texture quality; no reader of it was found.	紋理畫質，尚未發現讀取此值的程式碼。
+Texture streaming quality	貼圖串流品質
+Texture upgrades a frame	每影格提升畫質的貼圖數
+The mouse turns the camera, its buttons zoom and the wheel moves through the options.	移動滑鼠轉動鏡頭，按鍵縮放，滾輪切換選項。
+The picture's gamma, 2.4 at the title's default of 15 (gamma x 0.0533 + 1.6).	調整畫面的伽馬。遊戲預設設定為 15，對應伽馬 2.4（設定值 × 0.0533 + 1.6）。
+The title's graphics preset number; no reader of it was found.	遊戲的圖形預設編號，尚未發現讀取此值的程式碼。
+The title's motion blur.	設定遊戲自帶的動態模糊。
+The title's own render size as a part of the output size; while DLSS or FSR upscales its size is used instead.	遊戲自身渲染尺寸與輸出尺寸的比例。啟用 DLSS 或 FSR 後，改用所選超解析度模式的渲染比例。
+Time-of-day quality	時段變化效果品質
+Tinted see-through shadows	透明物件彩色陰影
+Tinted shadows of see-through surfaces.	半透明表面投射的帶色陰影。
+To desktop	回到桌面
+Toggle / Edit	變更
+Toggle landing gear while piloting. This key takes priority over Quick Throw.	駕駛飛行器時收放起落架。此鍵優先於快速投擲。
+Traffic density	車流密度
+Transfer queues	傳輸佇列
+Tree quality	樹木品質
+Tree tessellation	樹木曲面細分
+Untested	未測試
+Up	向上
+Upscaler	超解析度
+Upscaler mode	超解析度模式
+Upscaler sharpening	超解析度銳化
+Variable-rate shading	可變速率著色
+Variable-rate shading.	啟用可變速率著色。
+Vehicle detail bias	載具細節層級偏移
+Vehicle texture limit	載具貼圖上限
+Vehicles in high detail at once.	可同時以高細節渲染的載具數量。
+View	檢視鍵
+Vignette	暗角
+Volume	音量
+Volumetric full resolution	全解析度體積效果
+Volumetric lighting quality	體積光品質
+Volumetrics quality	體積效果品質
+Water lighting quality	水面光照品質
+Water quality	水體品質
+Water reflection height	水面反射高度
+Water reflection width	水面反射寬度
+Water screen-space reflection	水面螢幕空間反射
+Water simulation quality	水體模擬品質
+Water tessellation	水面曲面細分
+Water wave simulation	水波模擬
+Weapon texture limit	武器貼圖上限
+Width of the water reflection.	水面反射的渲染寬度。
+Window mode	視窗模式
+Windows default	Windows 預設
+adapter	介面卡
+balanced	平衡
+borderless	無邊框
+close background apps	關閉其他程式
+default	預設
+default ({0})	預設 ({0})
+enable Frame Gen or lower DLSS mode	開啟 Frame Generation 或降低 DLSS 模式
+full	完整
+high	高
+live	即時
+low	低
+lower DLSS mode or resolution	降低 DLSS 模式或解析度
+measuring...	測量中...
+medium	中
+native	原生
+off	關
+on	開
+performance	效能
+quality	品質
+raise cap in F10	在 F10 提高上限
+rcas	RCAS
+reset	重新載入
+restart	重新啟動
+title	遊戲預設
+title ({0})	遊戲預設 ({0})
+ultra performance	超高效能

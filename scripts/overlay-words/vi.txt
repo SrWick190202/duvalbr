@@ -1,0 +1,81 @@
+# English text (a trailing … stands for the rest of the text in the sources), a tab, the translation. {0} {1} stand for values.
+Picture	Hình ảnh
+HDR & FX	HDR và hiệu ứng
+Untested	Chưa thử
+Controls	Điều khiển
+Native	Bản native
+Settings	Cài đặt
+Display, performance, upscaling, and world density.	Màn hình, hiệu năng, upscaling và mật độ thế giới.
+HDR, camera, screen effects, and overlay options.	HDR, camera, hiệu ứng màn hình và bảng thông tin.
+Read by the title; their effect on this host is not known.	Trò chơi có đọc; tác dụng trên PC chưa rõ.
+Options only the native way to run the game has.	Các tùy chọn chỉ có ở bản native.
+Controller and mouse & keyboard.	Tay cầm, chuột và bàn phím.
+SELECTED SETTING	TÙY CHỌN ĐANG CHỌN
+PERFORMANCE ADVISOR	HIỆU NĂNG
+GPU UTILIZATION	MỨC DÙNG GPU
+SESSION SNAPSHOT	PHIÊN NÀY
+ENGINE & STATUS	TRẠNG THÁI
+RESTART REQUIRED	CẦN KHỞI ĐỘNG LẠI
+OUTPUT	ĐẦU RA
+PIPELINE	HÌNH ẢNH
+ON	BẬT
+OFF	TẮT
+default	mặc định
+Reset	Đặt lại
+live	ngay
+reset	tải lại
+restart	khởi động lại
+Instant	Có hiệu lực ngay
+Instant Reset	Tải lại hình ảnh
+Next Launch	Lần mở sau
+Navigate	Di chuyển
+Tab	Thẻ
+Toggle / Edit	Thay đổi
+Close	Đóng
+Hide	Ẩn
+Cancel	Hủy
+Save	Lưu
+Choose	Chọn
+Apply	Áp dụng
+Clear	Xóa
+Takes effect at once.	Có hiệu lực ngay.
+Takes effect at once: the title makes its renderer's resources again.	Có hiệu lực ngay; hình ảnh tải lại trong giây lát.
+Takes effect at the next start ({0}).	Có hiệu lực ở lần mở trò chơi sau.
+Preview live. Confirm to save to settings.ini.	Xem trước trực tiếp. Xác nhận để lưu.
+Exit Game	Thoát trò chơi
+Confirm exit?	Xác nhận thoát?
+To desktop	Về màn hình chính
+Press A or Enter again to exit. Press B or Esc to cancel.	Nhấn A hoặc Enter lần nữa để thoát. B hoặc Esc để hủy.
+measuring...	đang đo...
+GPU ({0}% busy) - {1}	GPU (đang dùng {0}%) - {1}
+CPU (GPU {0}% busy) - {1}	CPU (GPU đang dùng {0}%) - {1}
+FPS cap ({0} FPS) - {1}	Giới hạn {0} FPS - {1}
+No problem found (GPU {0}% busy)	Không có vấn đề (GPU đang dùng {0}%)
+quality	chất lượng
+balanced	cân bằng
+performance	hiệu năng
+ultra performance	siêu hiệu năng
+low	thấp
+medium	trung bình
+high	cao
+Game default	Theo trò chơi
+native	gốc
+close background apps	đóng các chương trình khác
+enable Frame Gen or lower DLSS mode	bật Frame Generation hoặc hạ chế độ DLSS
+lower DLSS mode or resolution	hạ chế độ DLSS hoặc độ phân giải
+raise cap in F10	tăng giới hạn trong F10
+Fixed by {0} in the environment; the file's value is not used.	Bị {0} cố định khi mở; giá trị đã lưu không được dùng.
+on	bật
+off	tắt
+Enabled	BẬT
+Disabled	TẮT
+Default (ON)	mặc định (bật)
+Default (OFF)	mặc định (tắt)
+default ({0})	mặc định ({0})
+Keep	Lưu
+Adjust	Thay đổi
+Bind	Chọn
+GPU BOUND	GPU
+CPU BOUND	CPU
+title	theo trò chơi
+title ({0})	theo trò chơi ({0})

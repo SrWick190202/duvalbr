@@ -1,0 +1,374 @@
+1 level down	1단계 낮춤
+2 levels down	2단계 낮춤
+A frame rate the title keeps beside the cap; no reader of it was found.	프레임 상한 외에 게임이 유지하려는 목표 FPS 값입니다 (현재 읽는 코드는 미확인).
+A second sharpening strength, of the advanced part; no reader of it was found.	고급 그래픽 파트의 보조 선명도 값입니다 (현재 읽는 코드는 미확인).
+Adjust	변경
+Aim and speed vignette	조준·고속 이동 비네팅
+Aim sensitivity	1:1 조준 감도
+Apply	적용
+Aspect ratio	화면 비율
+Asynchronous compute	비동기 연산
+Audio cores	오디오 코어
+Audio latency	오디오 지연
+Auto warns only when VRAM, memory or shader compiling hurts FPS (F11 hides it). Always shows what limits FPS at the top. Off: none.	‘자동’은 VRAM, 시스템 메모리 또는 셰이더 컴파일로 인해 FPS가 떨어질 때만 알림을 표시합니다. F11을 누르면 알림이 숨겨집니다. ‘항상’은 FPS를 제한하는 요인을 화면 상단에 표시합니다. ‘끄기’는 알림을 표시하지 않습니다.
+Base horizontal field of view at 16:9. Zoom still works.	16:9 기준 기본 수평 시야각입니다. 확대 기능은 그대로 사용할 수 있습니다.
+Bind	선택
+Borderless: fills the whole monitor with Direct Flip and instant Alt+Tab (default). Windowed: standard movable window with a frame. Alt+Enter toggles while playing.	테두리 없음: Direct Flip과 즉각적인 Alt+Tab으로 전체 화면을 채웁니다(기본값). 창 모드: 이동 가능한 일반 창이며 플레이 중 Alt+Enter로 전환합니다.
+Brightest highlights in HDR, in nits. Set it to your display's peak brightness. The game's default is 1000.	HDR에서 가장 밝은 하이라이트(nit). 디스플레이의 최대 밝기에 맞추세요. 게임 기본값은 1000입니다.
+Brightness of the HUD, the game's menus and the F9 and F10 overlays in HDR, in nits. The default is 150.	HDR에서 HUD, 게임 메뉴, F9 및 F10 오버레이의 밝기(nit). 기본값은 150입니다.
+CPU (GPU {0}% busy) - {1}	CPU(GPU 사용률 {0}%) - {1}
+CPU BOUND	CPU
+Cancel	취소
+Choose	선택
+Choose Off to free F7 for another action.	끄기를 선택하면 F7을 다른 동작에 사용할 수 있습니다.
+Clear	지우기
+Close	닫기
+Confirm exit?	종료할까요?
+Controller and mouse & keyboard.	컨트롤러, 마우스, 키보드.
+Controls	조작
+Crowd density	군중 밀도
+D-Pad Down	십자키 아래
+D-Pad Left	십자키 왼쪽
+DLSS sharpener	DLSS 샤프너
+Damage models	손상 모델
+Damage models of vehicles and objects.	차량과 오브젝트의 파손 변형 모델을 켜거나 끕니다.
+Dark screen edges	화면 가장자리 암부
+Decal quality	데칼 품질
+Decoration texture shift	장식 텍스처 오프셋
+Deep surface quality	심층 표면 품질
+Default (OFF)	기본값 (꺼짐)
+Default (ON)	기본값 (켜짐)
+Default follows the launcher. On or Off overrides it immediately. Missions and cutscenes keep their own rain.	기본값은 런처를 따릅니다. 켜기 또는 끄기는 즉시 덮어씁니다. 미션과 컷신은 자체 비를 유지합니다.
+Delete	삭제
+Depth of field	피사계 심도
+Desired frame rate	목표 프레임 속도
+Detail bias of vehicles.	차량 LOD 전환 거리 바이어스입니다.
+Disabled	꺼짐
+Display	디스플레이
+Display refreshes a frame; it sets the frame rate only while the frame-rate cap is 0.	모니터 주사율 동기화 간격입니다. 프레임 상한이 0(무제한)일 때만 프레임을 제한합니다.
+Display, performance, upscaling, and world density.	디스플레이, 성능, 업스케일링, 도시 밀도.
+Distance scale of grass detail.	잔디·풀 디테일이 표시되는 거리 배율입니다.
+Distance scale of object detail.	사물·건물 디테일이 전환되는 거리 배율입니다.
+Dive	다이브
+Down	아래쪽
+Draw distance scale	표시 거리 배율
+ENGINE & STATUS	상태
+Enabled	켜짐
+Esc goes back	Esc로 뒤로 가기
+Exit Game	게임 종료
+Experimental, game build 1.0.2.1 only. Off: no dark vignette when aiming or moving fast; the exposure then stays as it is too.	실험적 기능(빌드 1.0.2.1 전용). 끄기: 조준하거나 빠르게 이동할 때 어두운 비네팅과 노출 변화를 적용하지 않습니다.
+Exposure (EV)	노출 (EV)
+FPS cap ({0} FPS) - {1}	FPS 제한({0} FPS) - {1}
+First-person FOV	1인칭 시야각
+First-person key	1인칭 시점 키
+First-person view	1인칭 시점
+Fixed by {0} in the environment; the file's value is not used.	실행 시 {0}(으)로 고정되어 저장된 값은 쓰이지 않습니다.
+Focus	포커스
+Frame Warp reach	프레임 워프 최대 회전각
+Frame generation	프레임 생성
+Frame generator	프레임 생성기
+Frame-rate cap	프레임 상한
+Frames a second the title aims for: the frame interval it asks for and the least step of its game clock.	게임이 목표로 하는 초당 프레임 수(프레임 간격 및 게임 클럭 최소 단위)입니다.
+Full	최고
+Full-detail reflections	전체 디테일 반사
+Fur display quality	동물 털 렌더링 품질
+GPU ({0}% busy) - {1}	GPU(사용률 {0}%) - {1}
+GPU BOUND	GPU
+GPU UTILIZATION	GPU 사용률
+Game	게임
+Game Default (TAAU)	게임 기본값 (TAAU)
+Game Default (TAAU) uses the game's upscaler. At 1920x1080 it renders at 1280x720. Select DLSS, FSR or XeSS to change the render scale.	Game Default (TAAU)는 게임의 업스케일러를 사용합니다. 1920x1080에서 1280x720으로 렌더링합니다. 렌더 배율을 바꾸려면 DLSS, FSR 또는 XeSS를 선택하세요.
+Game default	게임 기본값
+Gamma	감마
+Global illumination quality	전역 조명 품질
+Graphics card	그래픽 카드
+Graphics quality preset	그래픽 품질 프리셋
+Grass detail distance	잔디 세부 묘사 거리
+Grass shadows	잔디 그림자
+HDR & FX	HDR 및 효과
+HDR HUD brightness	HDR HUD 밝기
+HDR black level	HDR 검은색 레벨
+HDR brightness	HDR 밝기
+HDR peak brightness	HDR 최대 밝기
+HDR, camera, screen effects, and overlay options.	HDR, 카메라, 화면 효과, 오버레이.
+Hair memory budget	머리카락 메모리 할당량
+Hair simulation quality	머리카락 시뮬레이션 품질
+Handbrake	사이드 브레이크
+Headlights	전조등
+Heat haze	아지랑이 (Heat Haze)
+Height of the water reflection.	수면 반사 텍스처의 세로 픽셀 크기입니다.
+Height-map shadow quality	높이 맵 그림자 품질
+Hide	숨기기
+High-detail vehicles	고정밀 차량 모델
+Highest texture quality of people's props.	NPC 모자·안경·소품 텍스처의 최대 품질 제한입니다.
+Highest texture quality of people.	보행자/NPC 캐릭터 텍스처의 최대 품질 제한입니다.
+Highest texture quality of vehicles.	차량 텍스처의 최대 품질 제한입니다.
+Highest texture quality of weapons.	무기 텍스처의 최대 품질 제한입니다.
+Hold for Quick Navigation. Press Space while holding to cycle cameras.	길게 누르면 빠른 탐색을 엽니다. 누른 채로 Space 키를 누르면 카메라를 전환합니다.
+Horn	경적
+How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.	HDR에서 그림자가 얼마나 어두운지. 낮을수록 검은색이 깊어집니다. 게임 기본값은 50입니다.
+How solid the F9 overlay's background is. Lower lets more of the game show through.	F9 오버레이 배경의 불투명도. 낮을수록 게임이 더 비쳐 보입니다.
+Imposter quality	원거리 대체 이미지 품질
+Instant	즉시 적용
+Instant Reset	화면 새로 고침
+Keep	저장
+LMB	좌클릭
+Left	왼쪽
+Lens flare resolution shift	렌즈 플레어 해상도 오프셋
+Lets the title run work on its asynchronous compute queue.	게임이 GPU 비동기 컴퓨트 큐를 사용하도록 허용합니다.
+Lets the title use its transfer queues.	엔진의 D3D12 전송 큐 사용 여부를 설정합니다.
+Light through thin surfaces	얇은 표면을 통과하는 빛
+Lighting quality	조명 품질
+Local shadow quality	로컬 그림자 품질
+Long shadows	긴 그림자
+Long shadows.	해 질 녘·일출 시 길게 드리우는 그림자 사용 여부입니다.
+Longest blur, the limit of the motion blur's length (the title's default is 16).	모션 블러의 최대 번짐 길이 제한입니다 (게임 기본값 16).
+Lower the nose. Bind both pitch directions to use forward/back for throttle.	기수를 내립니다. 두 피치 방향에 모두 키를 지정하면 전진과 후진 키로 추력을 조절합니다.
+MMB	휠클릭
+Map / View	지도 / 보기
+Map multisampling	맵 멀티샘플링
+Memory budget of hair on the card.	머리카락 시뮬레이션·렌더링에 할당되는 VRAM 예산입니다.
+Menu	메뉴
+Mirror quality	거울 품질
+Motion blur	모션 블러
+Motion blur limit	모션 블러 최대 길이
+Motion blur scale	모션 블러 강도
+Mouse camera in photo mode	사진 모드 마우스 카메라
+Multisampling of the map.	지도 렌더링의 멀티샘플링 품질입니다.
+Mute in the background	백그라운드에서 음소거
+Native	네이티브 버전
+Navigate	이동
+Neural Rendering (DLSS 5)	뉴럴 렌더링 (DLSS 5)
+Neural Rendering resolution	뉴럴 렌더링 해상도
+Next Launch	다음 실행
+No problem found (GPU {0}% busy)	문제 없음(GPU 사용률 {0}%)
+OFF	꺼짐
+OK	정상
+ON	켜짐
+OUTPUT	출력
+Object detail distance	오브젝트 세부 묘사 거리
+Off	끄기
+On	켜기
+Options only the native way to run the game has.	네이티브 버전에만 있는 옵션입니다.
+Output device	출력 장치
+Output size the title renders at: its window, its back buffers and the targets sized from the output (the render size is a part of it).	게임이 렌더링하는 출력 해상도(창 크기, 백버퍼 및 렌더 타깃 기준)입니다.
+Overall brightness of the picture in HDR. Highlights stay under the peak brightness. The game's default is 50.	HDR에서 화면 전체 밝기. 하이라이트는 최대 밝기 아래로 유지됩니다. 게임 기본값은 50입니다.
+PERFORMANCE ADVISOR	성능
+PIPELINE	화면
+Parallax occlusion quality	패럴랙스 오클루전 품질
+Particle quality	파티클 품질
+Particle shadows	파티클 그림자
+People props texture limit	캐릭터 소품 텍스처 제한
+People texture limit	캐릭터 텍스처 제한
+Perf Alerts	성능 알림
+Performance overlay key	성능 오버레이 단축키
+Performance overlay mode	성능 오버레이 모드
+Performance overlay opacity	성능 오버레이 불투명도
+Performance overlay size	성능 오버레이 크기
+Picture	화면
+Pipelines	파이프라인
+Press A or Enter again to exit. Press B or Esc to cancel.	A 또는 Enter를 다시 누르면 종료, B 또는 Esc는 취소.
+Preview live. Confirm to save to settings.ini.	실시간 미리 보기입니다. 확인하면 저장됩니다.
+Quality of decals.	총탄 자국·타이어 자국·오염 등 데칼 품질입니다.
+Quality of deep surfaces (snow, mud, sand that deforms).	진흙·모래·눈 등 발자국/바퀴 자국이 남는 지면 변형 품질입니다.
+Quality of fur.	동물 털 등의 렌더링 품질입니다.
+Quality of grass shadows.	잔디와 풀의 그림자 품질입니다.
+Quality of imposters (flat stand-ins for distant objects).	멀리 있는 나무·건물 대체 빌보드(임포스터) 품질입니다.
+Quality of light through thin surfaces (leaves, cloth).	나뭇잎·천 등 얇은 표면의 빛 투과 품질입니다.
+Quality of mirror reflections.	거울·유리 등 거울 반사 렌더링 품질입니다.
+Quality of parallax occlusion mapping.	표면 입체감(Parallax Occlusion Mapping) 품질입니다.
+Quality of particles.	연기·불꽃·물보라 등 입자 효과 품질입니다.
+Quality of reflections.	표면 및 환경 반사 품질입니다.
+Quality of shadows of see-through surfaces.	나뭇잎·유리 등 투과 표면의 그림자 품질입니다.
+Quality of subsurface scattering (skin and the like).	피부·나뭇잎 등의 표면하 산란 품질입니다.
+Quality of texture streaming.	텍스처 스트리밍 처리 품질입니다.
+Quality of the global illumination.	전역 조명(간접광) 렌더링 품질입니다.
+Quality of the hair simulation.	머리카락 흔들림 물리 시뮬레이션 품질입니다.
+Quality of the lighting of volumetric effects.	안개·대기 볼류메트릭 산란 조명 품질입니다.
+Quality of the lighting of water.	수면 빛 반사 및 굴절 조명 품질입니다.
+Quality of the lighting.	장면 전반의 조명 처리 품질입니다.
+Quality of the ray-tracing structures.	레이 트레이싱용 BVH 가속 구조 구축 품질입니다.
+Quality of the shadows of local lights.	가로등·실내 등 로컬 광원 그림자 품질입니다.
+Quality of the sun's screen-space shadows.	태양광의 화면 공간 접촉 그림자 품질입니다.
+Quality of the sun's shadows.	태양광 그림자의 해상도 및 품질입니다.
+Quality of the time-of-day effects.	시간대별 분위기 및 조명 효과 품질입니다.
+Quality of the water simulation.	물결 물리 및 유체 시뮬레이션 품질입니다.
+Quality of the water surface wave simulation.	수면 잔물결·파도 시뮬레이션 품질입니다.
+Quality of the world height-map shadows.	지형 하이트맵 기반 원거리 그림자 품질입니다.
+Quality of trees.	나무 모델 및 잎사귀 렌더링 품질입니다.
+Quality of volumetric effects (fog, light shafts).	안개·빛줄기 등 볼류메트릭 효과 품질입니다.
+Quality of water.	수면 전반의 렌더링 품질입니다.
+Quick Throw / Detonate	빠른 투척 / 기폭
+RESTART REQUIRED	재시작 필요
+RMB	우클릭
+Rain Fix override (F10)	비 효과 수정 설정 재정의 (F10)
+Raise the nose. Clear either pitch direction to restore forward/back for pitch.	기수를 올립니다. 한쪽 피치 키를 해제하면 전진과 후진 키로 다시 피치를 조절합니다.
+Ray Reconstruction	레이 리컨스트럭션
+Ray Reconstruction preset	Ray Reconstruction 프리셋
+Ray marching of volumetric effects at an unclamped resolution.	볼류메트릭 레이마칭 해상도 상한을 풉니다 (부하 큼).
+Ray-traced distant lights	레이 트레이싱 원거리 조명
+Ray-traced local shadows	레이 트레이싱 로컬 그림자
+Ray-traced moving shadows	레이 트레이싱 동적 그림자
+Ray-traced shadows of distant lights.	멀리 있는 광원의 레이 트레이싱 그림자 사용 여부입니다.
+Ray-traced shadows of local lights.	레이 트레이싱 기반 로컬 광원 그림자 품질입니다.
+Ray-traced shadows of moving objects.	움직이는 차량·사물의 레이 트레이싱 그림자 사용 여부입니다.
+Ray-traced shadows of the sun.	레이 트레이싱 기반 태양 그림자 품질입니다.
+Ray-traced sun shadows	레이 트레이싱 태양광 그림자
+Ray-tracing structure quality	레이 트레이싱 구조 품질
+Read by the title; their effect on this host is not known.	게임이 읽지만 PC에서의 효과는 알 수 없습니다.
+Real-time audio	실시간 오디오
+Reflection quality	반사 품질
+Reflex 2 Frame Warp	Reflex 2 프레임 워프
+Render scale (title's)	렌더 스케일 (게임 자체)
+Reset	초기화
+Resize the F9 performance overlay and its text. Large sizes shrink to fit the screen.	F9 성능 오버레이와 텍스트 크기를 조절합니다. 큰 크기는 화면에 맞게 줄어듭니다.
+Resolution	해상도
+Resolution of decoration textures, as a power-of-two shift down.	장식용 텍스처 해상도를 2의 거듭제곱 단계만큼 낮춥니다.
+Resolution of lens flares, as a power-of-two division of the screen.	렌즈 플레어 버퍼의 해상도 축소 지수(2의 거듭제곱 분할)입니다.
+Right	오른쪽
+SELECTED SETTING	선택한 설정
+SESSION SNAPSHOT	이번 세션
+Safe drill follows the mouse sides	금고 드릴을 마우스 좌우에 맞추기
+Samples of the screen-space reflection and occlusion.	화면 공간 반사 및 차폐(SSRO)의 샘플 수입니다.
+Save	저장
+Scales ambient pedestrian and scenario spawn density live (0% to 150%) to cut CPU AI and draw load (1.0.2.1).	보행자 및 시나리오 생성 밀도를 실시간으로 조절하여 (0%~150%) CPU AI와 그리기 부하를 줄입니다 (1.0.2.1).
+Scales object, grass and nearby texture detail distances. Default 100%. Higher values increase CPU and VRAM use.	오브젝트, 풀, 근처 텍스처의 디테일 거리를 조절합니다. 기본값 100%. 높은 값은 CPU와 VRAM 사용량을 늘립니다.
+Scales road and parked vehicle spawn density live (0% to 150%) to cut CPU simulation and draw load (1.0.2.1).	도로 및 주차 차량 생성 밀도를 실시간으로 조절하여 (0%~150%) CPU 시뮬레이션과 그리기 부하를 줄입니다 (1.0.2.1).
+Screen-space reflections on water.	수면에 화면 공간 반사(SSR) 효과를 적용할지 설정합니다.
+Screen-space samples	화면 공간 샘플 수
+See-through shadow quality	반투명 그림자 품질
+Sends the View button to open the map. For Quick Navigation, hold D-Pad Down and press Space to cycle cameras. Press F7 for first-person view.	보기 버튼 입력을 보내 지도를 엽니다. 방향 패드 아래쪽을 누른 채 Space 키를 누르면 빠른 탐색에서 카메라를 전환할 수 있습니다. F7 키를 누르면 1인칭 시점으로 전환합니다.
+Series S defaults to Quality (1280x720 at 1920x1080), Series X to Quality. Native DLAA on Series S is experimental up to 2560x1440.	Series S 기본값은 Quality (1920x1080에서 1280x720), Series X는 Quality. Series S의 네이티브 DLAA는 2560x1440까지 실험적입니다.
+Sets the model resolution. Lower settings reduce GPU work and fine detail. The display resolution stays the same.	모델 해상도를 설정합니다. 낮은 설정은 GPU 부하와 세부 묘사를 줄입니다. 화면 해상도는 그대로입니다.
+Settings	설정
+Shadows of particles.	연기·먼지·파티클이 만드는 그림자 사용 여부입니다.
+Sharpening filter used with DLSS: AMD RCAS (anti-ringing + denoise, default) or AMD CAS (contrast-adaptive micro-contrast). Switches live.	DLSS에 쓰이는 샤프닝 필터: AMD RCAS (링잉 억제 + 노이즈 제거, 기본값) 또는 AMD CAS (대비 적응형 미세 대비). 실시간으로 전환됩니다.
+Sharpening strength (adv.)	선명화 강도(고급)
+Sharpening strength for the upscaled picture (off to 1.0): runs AMD RCAS or CAS under DLSS, FSR's own RCAS under FSR, none with the title's own upscaler.	업스케일된 화면의 샤프닝 강도 (끔~1.0): DLSS에서는 AMD RCAS 또는 CAS, FSR에서는 FSR 자체 RCAS, 타이틀 자체 업스케일러에서는 없음.
+Silent while another window is in front.	다른 창이 앞에 있는 동안 소리가 나지 않습니다.
+Size under which small objects are not drawn.	이 크기 미만의 작은 소품은 화면에 그리지 않습니다 (클수록 드로우콜 절약).
+Skip intro videos	인트로 영상 건너뛰기
+Small object cull size	작은 오브젝트 표시 최소 크기
+Soft shadows	부드러운 그림자
+Soft shadows.	부드러운 그림자 필터링 품질입니다.
+Speakers	스피커
+Sprint	달리기
+Streamed textures one or two levels coarser than the title asks for, at every distance: each level down takes about three quarters off the nearest textures' memory on the card. For a card whose memory fills (the VRAM row of the panel, F9).	스트리밍 텍스처를 1–2단계 낮춰 불러옵니다. 한 단계 낮출 때마다 근거리 텍스처 VRAM 사용량이 약 3/4 줄어들어 VRAM이 부족한 카드(F9 패널 참고)에 유리합니다.
+Strength of the motion blur, a factor on its length (the title's default is 1).	모션 블러 길이에 곱해지는 강도 배율입니다 (게임 기본값 1).
+Subsurface scattering	표면하 산란
+Sun screen-space shadows	화면 공간 태양광 그림자
+Sun shadow quality	태양광 그림자 품질
+Switches to the character's view on foot and while driving. F7 also toggles it. Game build 1.0.2.1 only.	도보 이동 및 운전 시 캐릭터 1인칭 시점으로 전환합니다. F7 키로도 전환할 수 있습니다 (빌드 1.0.2.1 전용).
+Sync interval	수직 동기화 간격
+Tab	탭
+Takes effect at once.	바로 적용됩니다.
+Takes effect at once: the title makes its renderer's resources again.	바로 적용되며 화면이 잠시 새로 고쳐집니다.
+Takes effect at the next start ({0}).	다음에 게임을 실행할 때 적용됩니다.
+Temporal anti-aliasing	TAA (시간적 안티앨리어싱)
+Tessellation	테셀레이션
+Tessellation level.	지형·표면의 테셀레이션 세분화 단계입니다.
+Tessellation of water.	수면 메시의 테셀레이션 세분화 품질입니다.
+Texture LOD bias	텍스처 밉 바이어스
+Texture detail	텍스처 세부 묘사
+Texture detail distance scale, all textures.	모든 텍스처의 선명도 유지 거리 배율입니다.
+Texture detail distance scale, buildings.	건물 텍스처의 선명도 유지 거리 배율입니다.
+Texture detail distance scale, distant models.	원거리 LOD 모델 텍스처의 유지 거리 배율입니다.
+Texture detail distance scale, far models, level 1.	초원거리 SLOD 1단계 모델 텍스처 거리 배율입니다.
+Texture detail distance scale, far models, level 2.	초원거리 SLOD 2단계 모델 텍스처 거리 배율입니다.
+Texture detail distance scale, far models, level 3.	초원거리 SLOD 3단계 모델 텍스처 거리 배율입니다.
+Texture detail distance scale, far models, level 4.	초원거리 SLOD 4단계 모델 텍스처 거리 배율입니다.
+Texture detail distance scale, high-detail materials.	고세부 재질 텍스처의 유지 거리 배율입니다.
+Texture detail distance scale, high-detail models without a parent.	독립 배치된 HD 모델 텍스처의 유지 거리 배율입니다.
+Texture detail distance scale, high-detail models.	고해상도(HD) 모델 텍스처의 유지 거리 배율입니다.
+Texture detail distance scale, low-detail materials.	저세부 재질 텍스처의 유지 거리 배율입니다.
+Texture detail distance scale, medium-detail materials.	중간 세부 재질 텍스처의 유지 거리 배율입니다.
+Texture detail distance scale, objects.	소품·오브젝트 텍스처의 유지 거리 배율입니다.
+Texture detail upgrades the streamer makes a frame at most.	스트리밍 시스템이 한 프레임에 고화질로 올리는 최대 텍스처 수입니다.
+Texture distance, HD models	텍스처 거리, HD 모델
+Texture distance, all	텍스처 거리, 전체
+Texture distance, buildings	텍스처 거리, 건물
+Texture distance, distant	텍스처 거리, 원경
+Texture distance, far 1	텍스처 거리, 원거리 1
+Texture distance, far 2	텍스처 거리, 원거리 2
+Texture distance, far 3	텍스처 거리, 원거리 3
+Texture distance, far 4	텍스처 거리, 원거리 4
+Texture distance, high mat.	텍스처 거리, 고품질 재질
+Texture distance, lone HD	텍스처 거리, 단독 HD 모델
+Texture distance, low mat.	텍스처 거리, 저품질 재질
+Texture distance, medium mat.	텍스처 거리, 중간 품질 재질
+Texture distance, objects	텍스처 거리, 오브젝트
+Texture level bias	텍스처 레벨 보정
+Texture level bias added by hand (below 0 sharper, above 0 blurrier).	수동 텍스처 레벨 바이어스입니다 (0 미만 선명, 0 초과 흐림).
+Texture quality	텍스처 품질
+Texture quality; no reader of it was found.	내부 텍스처 품질 설정입니다 (현재 읽는 코드는 미확인).
+Texture streaming quality	텍스처 스트리밍 품질
+Texture upgrades a frame	프레임당 텍스처 품질 향상 횟수
+The mouse turns the camera, its buttons zoom and the wheel moves through the options.	마우스로 카메라를 돌리고, 버튼으로 확대/축소하며, 휠로 옵션을 이동합니다.
+The picture's gamma, 2.4 at the title's default of 15 (gamma x 0.0533 + 1.6).	화면 감마 밝기입니다 (게임 기본값 15 = 감마 2.4, 공식: 값 × 0.0533 + 1.6).
+The title's graphics preset number; no reader of it was found.	게임 내부 그래픽 프리셋 번호입니다 (현재 읽는 코드는 미확인).
+The title's motion blur.	게임의 모션 블러 효과를 켜거나 끕니다.
+The title's own render size as a part of the output size; while DLSS or FSR upscales its size is used instead.	게임 자체 업스케일러의 내부 렌더링 비율입니다. DLSS나 FSR이 켜져 있으면 무시됩니다.
+Time-of-day quality	시간대별 효과 품질
+Tinted see-through shadows	색이 있는 반투명 그림자
+Tinted shadows of see-through surfaces.	색이 비치는 투과 표면의 틴트 그림자 사용 여부입니다.
+To desktop	바탕 화면으로
+Toggle / Edit	변경
+Toggle landing gear while piloting. This key takes priority over Quick Throw.	조종 중 랜딩 기어를 펴거나 접습니다. 이 키는 빠른 투척보다 우선합니다.
+Traffic density	교통 밀도
+Transfer queues	전송 대기열
+Tree quality	나무 품질
+Tree tessellation	나무 테셀레이션
+Untested	미검증
+Up	위쪽
+Upscaler	업스케일러
+Upscaler mode	업스케일러 모드
+Upscaler sharpening	업스케일러 선명화
+Variable-rate shading	가변 레이트 셰이딩
+Variable-rate shading.	가변 비율 셰이딩(VRS) 사용 여부입니다.
+Vehicle detail bias	차량 세부 묘사 수준 보정
+Vehicle texture limit	차량 텍스처 제한
+Vehicles in high detail at once.	한 번에 고해상도 디테일로 유지할 최대 차량 수입니다.
+View	뷰 버튼
+Vignette	비네팅
+Volume	음량
+Volumetric full resolution	볼류메트릭 효과 최대 해상도
+Volumetric lighting quality	볼류메트릭 조명 품질
+Volumetrics quality	볼류메트릭 효과 품질
+Water lighting quality	수면 조명 품질
+Water quality	물 품질
+Water reflection height	수면 반사 높이
+Water reflection width	수면 반사 너비
+Water screen-space reflection	수면 화면 공간 반사
+Water simulation quality	물 시뮬레이션 품질
+Water tessellation	수면 테셀레이션
+Water wave simulation	파도 시뮬레이션
+Weapon texture limit	무기 텍스처 제한
+Width of the water reflection.	수면 반사 텍스처의 가로 픽셀 크기입니다.
+Window mode	창 모드
+Windows default	Windows 기본값
+adapter	어댑터
+balanced	균형
+borderless	테두리 없음
+close background apps	다른 프로그램을 닫으세요
+default	기본값
+default ({0})	기본값 ({0})
+enable Frame Gen or lower DLSS mode	Frame Generation을 켜거나 DLSS 모드를 낮추세요
+full	최고
+high	높음
+live	즉시
+low	낮음
+lower DLSS mode or resolution	DLSS 모드나 해상도를 낮추세요
+measuring...	측정 중...
+medium	중간
+native	네이티브
+off	꺼짐
+on	켜짐
+performance	성능
+quality	품질
+raise cap in F10	F10에서 제한을 올리세요
+rcas	RCAS
+reset	새로 고침
+restart	재시작
+title	게임 기본값
+title ({0})	게임 기본값 ({0})
+ultra performance	울트라 성능

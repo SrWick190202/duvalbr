@@ -1,0 +1,81 @@
+# English text (a trailing … stands for the rest of the text in the sources), a tab, the translation. {0} {1} stand for values.
+Picture	الصورة
+HDR & FX	HDR والمؤثرات
+Untested	غير مختبرة
+Controls	التحكم
+Native	النسخة الأصلية
+Settings	الإعدادات
+Display, performance, upscaling, and world density.	الشاشة والأداء والترقية وكثافة العالم.
+HDR, camera, screen effects, and overlay options.	HDR والكاميرا ومؤثرات الشاشة واللوحات.
+Read by the title; their effect on this host is not known.	تقرؤها اللعبة؛ تأثيرها على الحاسوب غير معروف.
+Options only the native way to run the game has.	خيارات موجودة في النسخة الأصلية فقط.
+Controller and mouse & keyboard.	يد التحكم والفأرة ولوحة المفاتيح.
+SELECTED SETTING	الخيار المحدد
+PERFORMANCE ADVISOR	الأداء
+GPU UTILIZATION	استخدام بطاقة الرسوم
+SESSION SNAPSHOT	هذه الجلسة
+ENGINE & STATUS	الحالة
+RESTART REQUIRED	يلزم إعادة التشغيل
+OUTPUT	الإخراج
+PIPELINE	الصورة
+ON	مفعّل
+OFF	معطّل
+default	افتراضي
+Reset	إعادة تعيين
+live	فوري
+reset	إعادة تحميل
+restart	إعادة تشغيل
+Instant	فوري
+Instant Reset	يعيد تحميل الصورة
+Next Launch	التشغيل القادم
+Navigate	تنقّل
+Tab	تبويب
+Toggle / Edit	تغيير
+Close	إغلاق
+Hide	إخفاء
+Cancel	إلغاء
+Save	حفظ
+Choose	اختيار
+Apply	تطبيق
+Clear	مسح
+Takes effect at once.	يسري فورًا.
+Takes effect at once: the title makes its renderer's resources again.	يسري فورًا؛ تُعاد تحميل الصورة للحظة.
+Takes effect at the next start ({0}).	يسري عند تشغيل اللعبة في المرة القادمة.
+Preview live. Confirm to save to settings.ini.	معاينة مباشرة. أكّد للحفظ.
+Exit Game	الخروج من اللعبة
+Confirm exit?	تأكيد الخروج؟
+To desktop	إلى سطح المكتب
+Press A or Enter again to exit. Press B or Esc to cancel.	اضغط A أو Enter مرة أخرى للخروج. B أو Esc للإلغاء.
+measuring...	جارٍ القياس...
+GPU ({0}% busy) - {1}	بطاقة الرسوم (مشغولة {0}%) - {1}
+CPU (GPU {0}% busy) - {1}	المعالج (بطاقة الرسوم {0}%) - {1}
+FPS cap ({0} FPS) - {1}	حد {0} إطارًا - {1}
+No problem found (GPU {0}% busy)	لا توجد مشكلة (بطاقة الرسوم {0}%)
+quality	جودة
+balanced	متوازن
+performance	أداء
+ultra performance	أداء فائق
+low	منخفض
+medium	متوسط
+high	عالٍ
+Game default	إعداد اللعبة
+native	أصلي
+close background apps	أغلق البرامج الأخرى
+enable Frame Gen or lower DLSS mode	فعّل Frame Generation أو اخفض وضع DLSS
+lower DLSS mode or resolution	اخفض وضع DLSS أو الدقة
+raise cap in F10	ارفع الحد في F10
+Fixed by {0} in the environment; the file's value is not used.	ثبّته {0} عند التشغيل؛ القيمة المحفوظة غير مستخدمة.
+on	مفعّل
+off	معطّل
+Enabled	مفعّل
+Disabled	معطّل
+Default (ON)	افتراضي (مفعّل)
+Default (OFF)	افتراضي (معطّل)
+default ({0})	افتراضي ({0})
+Keep	حفظ
+Adjust	تغيير
+Bind	اختيار
+GPU BOUND	GPU
+CPU BOUND	CPU
+title	إعداد اللعبة
+title ({0})	إعداد اللعبة ({0})

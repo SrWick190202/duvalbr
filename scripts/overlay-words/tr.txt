@@ -1,0 +1,81 @@
+# English text (a trailing … stands for the rest of the text in the sources), a tab, the translation. {0} {1} stand for values.
+Picture	Görüntü
+HDR & FX	HDR ve efektler
+Untested	Denenmemiş
+Controls	Kontroller
+Native	Yerel sürüm
+Settings	Ayarlar
+Display, performance, upscaling, and world density.	Ekran, performans, ölçekleme ve dünya yoğunluğu.
+HDR, camera, screen effects, and overlay options.	HDR, kamera, ekran efektleri ve paneller.
+Read by the title; their effect on this host is not known.	Oyun bunları okur; PC'deki etkileri bilinmiyor.
+Options only the native way to run the game has.	Yalnızca yerel sürümde bulunan seçenekler.
+Controller and mouse & keyboard.	Oyun kolu, fare ve klavye.
+SELECTED SETTING	SEÇİLİ AYAR
+PERFORMANCE ADVISOR	PERFORMANS
+GPU UTILIZATION	GPU KULLANIMI
+SESSION SNAPSHOT	BU OTURUM
+ENGINE & STATUS	DURUM
+RESTART REQUIRED	YENİDEN BAŞLATIN
+OUTPUT	ÇIKIŞ
+PIPELINE	GÖRÜNTÜ
+ON	AÇIK
+OFF	KAPALI
+default	varsayılan
+Reset	Sıfırla
+live	hemen
+reset	yenilenir
+restart	yeniden başlat
+Instant	Hemen
+Instant Reset	Görüntüyü yeniler
+Next Launch	Sonraki açılış
+Navigate	Gezin
+Tab	Sekme
+Toggle / Edit	Değiştir
+Close	Kapat
+Hide	Gizle
+Cancel	İptal
+Save	Kaydet
+Choose	Seç
+Apply	Uygula
+Clear	Temizle
+Takes effect at once.	Hemen geçerli olur.
+Takes effect at once: the title makes its renderer's resources again.	Hemen geçerli olur; görüntü kısa süre yenilenir.
+Takes effect at the next start ({0}).	Oyunun sonraki açılışında geçerli olur.
+Preview live. Confirm to save to settings.ini.	Canlı önizleme. Kaydetmek için onaylayın.
+Exit Game	Oyundan çık
+Confirm exit?	Çıkış onaylansın mı?
+To desktop	Masaüstüne
+Press A or Enter again to exit. Press B or Esc to cancel.	Çıkmak için A veya Enter'a tekrar basın. B veya Esc iptal eder.
+measuring...	ölçülüyor...
+GPU ({0}% busy) - {1}	GPU (%{0} dolu) - {1}
+CPU (GPU {0}% busy) - {1}	CPU (GPU %{0} dolu) - {1}
+FPS cap ({0} FPS) - {1}	{0} FPS sınırı - {1}
+No problem found (GPU {0}% busy)	Sorun yok (GPU %{0} dolu)
+quality	kalite
+balanced	dengeli
+performance	performans
+ultra performance	ultra performans
+low	düşük
+medium	orta
+high	yüksek
+Game default	Oyunun ayarı
+native	yerel
+close background apps	diğer programları kapatın
+enable Frame Gen or lower DLSS mode	Frame Generation'ı açın veya DLSS modunu düşürün
+lower DLSS mode or resolution	DLSS modunu veya çözünürlüğü düşürün
+raise cap in F10	sınırı F10'da yükseltin
+Fixed by {0} in the environment; the file's value is not used.	Açılışta {0} ile sabitlendi; kayıtlı değer kullanılmıyor.
+on	açik
+off	kapali
+Enabled	AÇIK
+Disabled	KAPALI
+Default (ON)	varsayılan (açik)
+Default (OFF)	varsayılan (kapali)
+default ({0})	varsayılan ({0})
+Keep	Kaydet
+Adjust	Değiştir
+Bind	Seç
+GPU BOUND	GPU
+CPU BOUND	CPU
+title	oyunun ayarı
+title ({0})	oyunun ayarı ({0})

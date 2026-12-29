@@ -1,0 +1,81 @@
+# English text (a trailing … stands for the rest of the text in the sources), a tab, the translation. {0} {1} stand for values.
+Picture	Immagine
+HDR & FX	HDR ed effetti
+Untested	Non testate
+Controls	Comandi
+Native	Versione nativa
+Settings	Impostazioni
+Display, performance, upscaling, and world density.	Schermo, prestazioni, upscaling e densità del mondo.
+HDR, camera, screen effects, and overlay options.	HDR, telecamera, effetti dello schermo e pannelli.
+Read by the title; their effect on this host is not known.	Lette dal gioco; il loro effetto su PC non è noto.
+Options only the native way to run the game has.	Opzioni presenti solo nella versione nativa.
+Controller and mouse & keyboard.	Controller, mouse e tastiera.
+SELECTED SETTING	OPZIONE SELEZIONATA
+PERFORMANCE ADVISOR	PRESTAZIONI
+GPU UTILIZATION	USO DELLA GPU
+SESSION SNAPSHOT	QUESTA SESSIONE
+ENGINE & STATUS	STATO
+RESTART REQUIRED	RIAVVIO NECESSARIO
+OUTPUT	USCITA
+PIPELINE	IMMAGINE
+ON	ATTIVO
+OFF	DISATTIVO
+default	predefinito
+Reset	Ripristina
+live	subito
+reset	ricarica
+restart	riavvio
+Instant	Subito
+Instant Reset	Ricarica l'immagine
+Next Launch	Prossimo avvio
+Navigate	Naviga
+Tab	Scheda
+Toggle / Edit	Modifica
+Close	Chiudi
+Hide	Nascondi
+Cancel	Annulla
+Save	Salva
+Choose	Scegli
+Apply	Applica
+Clear	Cancella
+Takes effect at once.	Ha effetto subito.
+Takes effect at once: the title makes its renderer's resources again.	Ha effetto subito; l'immagine si ricarica per un attimo.
+Takes effect at the next start ({0}).	Ha effetto al prossimo avvio del gioco.
+Preview live. Confirm to save to settings.ini.	Anteprima dal vivo. Conferma per salvare.
+Exit Game	Esci dal gioco
+Confirm exit?	Confermi l'uscita?
+To desktop	Al desktop
+Press A or Enter again to exit. Press B or Esc to cancel.	Premi ancora A o Invio per uscire. B o Esc annulla.
+measuring...	misuro...
+GPU ({0}% busy) - {1}	GPU (in uso al {0}%) - {1}
+CPU (GPU {0}% busy) - {1}	CPU (GPU in uso al {0}%) - {1}
+FPS cap ({0} FPS) - {1}	Limite di {0} FPS - {1}
+No problem found (GPU {0}% busy)	Nessun problema (GPU in uso al {0}%)
+quality	qualità
+balanced	bilanciato
+performance	prestazioni
+ultra performance	ultra prestazioni
+low	basso
+medium	medio
+high	alto
+Game default	Valore del gioco
+native	nativo
+close background apps	chiudi gli altri programmi
+enable Frame Gen or lower DLSS mode	attiva Frame Generation o abbassa la modalità DLSS
+lower DLSS mode or resolution	abbassa la modalità DLSS o la risoluzione
+raise cap in F10	alza il limite in F10
+Fixed by {0} in the environment; the file's value is not used.	Fissato all'avvio da {0}; il valore salvato non viene usato.
+on	attivo
+off	disattivo
+Enabled	ATTIVO
+Disabled	DISATTIVO
+Default (ON)	predefinito (attivo)
+Default (OFF)	predefinito (disattivo)
+default ({0})	predefinito ({0})
+Keep	Salva
+Adjust	Modifica
+Bind	Scegli
+GPU BOUND	GPU
+CPU BOUND	CPU
+title	valore del gioco
+title ({0})	valore del gioco ({0})

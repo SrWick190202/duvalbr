@@ -1,0 +1,290 @@
+# Comparison scene: six places in the city, the same settings in the same order in each.
+# p1 to p3: the places of the built-in benchmark. s1 to s3: the slowest places on land that a scouting run found.
+# Run with LARP_SCENE=<this file> LARP_SCENE_END=quit on a COPY of the data folder.
+clock 12:00
+weather am_sunny
+set frame_rate 240
+set frame_warp off
+set frame_generation off
+go p1 -668.0 125.0 2.173 180
+ready 60
+wait 6
+clock 12:00
+set upscaler dlss
+set upscaler_mode native
+set ray_reconstruction on
+set neural_rendering on
+set frame_generator dlss
+set frame_generation off
+ready 30
+wait 4
+ready 30
+measure p1.max 15
+shot p1
+clock 12:00
+set frame_generation 2x
+ready 30
+wait 4
+ready 30
+measure p1.max_fg 15
+clock 12:00
+set frame_generation off
+set neural_rendering off
+ready 30
+wait 4
+ready 30
+measure p1.no_nr 15
+clock 12:00
+set frame_generation off
+set neural_rendering off
+set upscaler_mode quality
+ready 30
+wait 4
+ready 30
+measure p1.quality 15
+clock 12:00
+set frame_generation 2x
+ready 30
+wait 4
+ready 30
+measure p1.quality_fg 15
+clock 12:00
+set frame_generation off
+set ray_reconstruction off
+set upscaler fsr
+ready 30
+wait 4
+ready 30
+measure p1.fsr 15
+clock 12:00
+set frame_generator fsr
+set frame_generation 2x
+ready 30
+wait 4
+ready 30
+measure p1.fsr_fg 15
+go p2 -666.0 -93.0 1.805 180
+ready 60
+wait 6
+clock 12:00
+set upscaler dlss
+set upscaler_mode native
+set ray_reconstruction on
+set neural_rendering on
+set frame_generator dlss
+set frame_generation off
+ready 30
+wait 4
+ready 30
+measure p2.max 15
+shot p2
+clock 12:00
+set frame_generation 2x
+ready 30
+wait 4
+ready 30
+measure p2.max_fg 15
+clock 12:00
+set frame_generation off
+set neural_rendering off
+ready 30
+wait 4
+ready 30
+measure p2.no_nr 15
+clock 12:00
+set frame_generation off
+set neural_rendering off
+set upscaler_mode quality
+ready 30
+wait 4
+ready 30
+measure p2.quality 15
+clock 12:00
+set frame_generation 2x
+ready 30
+wait 4
+ready 30
+measure p2.quality_fg 15
+clock 12:00
+set frame_generation off
+set ray_reconstruction off
+set upscaler fsr
+ready 30
+wait 4
+ready 30
+measure p2.fsr 15
+clock 12:00
+set frame_generator fsr
+set frame_generation 2x
+ready 30
+wait 4
+ready 30
+measure p2.fsr_fg 15
+go p3 -440.3 -431.1 1.497 0
+ready 60
+wait 6
+clock 12:00
+set upscaler dlss
+set upscaler_mode native
+set ray_reconstruction on
+set neural_rendering on
+set frame_generator dlss
+set frame_generation off
+ready 30
+wait 4
+ready 30
+measure p3.max 15
+shot p3
+clock 12:00
+set frame_generation 2x
+ready 30
+wait 4
+ready 30
+measure p3.max_fg 15
+clock 12:00
+set frame_generation off
+set neural_rendering off
+ready 30
+wait 4
+ready 30
+measure p3.no_nr 15
+clock 12:00
+set frame_generation off
+set neural_rendering off
+set upscaler_mode quality
+ready 30
+wait 4
+ready 30
+measure p3.quality 15
+clock 12:00
+set frame_generation 2x
+ready 30
+wait 4
+ready 30
+measure p3.quality_fg 15
+clock 12:00
+set frame_generation off
+set ray_reconstruction off
+set upscaler fsr
+ready 30
+wait 4
+ready 30
+measure p3.fsr 15
+clock 12:00
+set frame_generator fsr
+set frame_generation 2x
+ready 30
+wait 4
+ready 30
+measure p3.fsr_fg 15
+go s1 -440.0 -93.0 1.382 0
+ready 60
+wait 6
+clock 12:00
+set upscaler dlss
+set upscaler_mode native
+set ray_reconstruction on
+set neural_rendering on
+set frame_generator dlss
+set frame_generation off
+ready 30
+wait 4
+ready 30
+measure s1.max 15
+shot s1
+clock 12:00
+set frame_generation 2x
+ready 30
+wait 4
+ready 30
+measure s1.max_fg 15
+clock 12:00
+set frame_generation off
+set neural_rendering off
+set upscaler_mode quality
+ready 30
+wait 4
+ready 30
+measure s1.quality 15
+clock 12:00
+set frame_generation off
+set ray_reconstruction off
+set upscaler fsr
+ready 30
+wait 4
+ready 30
+measure s1.fsr 15
+go s2 -668.0 -700.0 1.579 0
+ready 60
+wait 6
+clock 12:00
+set upscaler dlss
+set upscaler_mode native
+set ray_reconstruction on
+set neural_rendering on
+set frame_generator dlss
+set frame_generation off
+ready 30
+wait 4
+ready 30
+measure s2.max 15
+shot s2
+clock 12:00
+set frame_generation 2x
+ready 30
+wait 4
+ready 30
+measure s2.max_fg 15
+clock 12:00
+set frame_generation off
+set neural_rendering off
+set upscaler_mode quality
+ready 30
+wait 4
+ready 30
+measure s2.quality 15
+clock 12:00
+set frame_generation off
+set ray_reconstruction off
+set upscaler fsr
+ready 30
+wait 4
+ready 30
+measure s2.fsr 15
+go s3 -668.0 400.0 1.803 0
+ready 60
+wait 6
+clock 12:00
+set upscaler dlss
+set upscaler_mode native
+set ray_reconstruction on
+set neural_rendering on
+set frame_generator dlss
+set frame_generation off
+ready 30
+wait 4
+ready 30
+measure s3.max 15
+shot s3
+clock 12:00
+set frame_generation 2x
+ready 30
+wait 4
+ready 30
+measure s3.max_fg 15
+clock 12:00
+set frame_generation off
+set neural_rendering off
+set upscaler_mode quality
+ready 30
+wait 4
+ready 30
+measure s3.quality 15
+clock 12:00
+set frame_generation off
+set ray_reconstruction off
+set upscaler fsr
+ready 30
+wait 4
+ready 30
+measure s3.fsr 15

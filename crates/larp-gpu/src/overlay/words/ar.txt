@@ -1,0 +1,279 @@
+1 level down	مستوى واحد أقل
+2 levels down	مستويان أقل
+Adjust	تغيير
+Aim and speed vignette	تعتيم الأطراف عند التصويب أو القيادة بسرعة
+Aim sensitivity	حساسية التصويب 1:1
+Apply	تطبيق
+Aspect ratio	نسبة العرض إلى الارتفاع
+Asynchronous compute	الحوسبة غير المتزامنة
+Audio cores	أنوية الصوت
+Audio latency	زمن استجابة الصوت
+Auto warns only when VRAM, memory or shader compiling hurts FPS (F11 hides it). Always shows what limits FPS at the top. Off: none.	ينبّهك وضع «تلقائي» فقط عند انخفاض معدل الإطارات بسبب ذاكرة الفيديو أو ذاكرة النظام أو تجميع المظللات. اضغط F11 لإخفاء التنبيه. يعرض وضع «دائمًا» أعلى الشاشة ما يحدّ من معدل الإطارات. يوقف وضع «معطّل» التنبيهات.
+Base horizontal field of view at 16:9. Zoom still works.	مجال الرؤية الأفقي الأساسي بنسبة 16:9. يظل التقريب متاحًا.
+Bind	اختيار
+Brightest highlights in HDR, in nits. Set it to your display's peak brightness. The game's default is 1000.	أسطع الإضاءات في HDR، بوحدة nit. اضبطها على أقصى سطوع لشاشتك. الافتراضي في اللعبة 1000.
+Brightness of the HUD, the game's menus and the F9 and F10 overlays in HDR, in nits. The default is 150.	سطوع واجهة HUD وقوائم اللعبة وطبقتي F9 و F10 في HDR، بوحدة nit. الافتراضي 150.
+CPU	المعالج
+CPU (GPU {0}% busy) - {1}	المعالج (بطاقة الرسوم {0}%) - {1}
+CPU BOUND	CPU
+Cancel	إلغاء
+Choose	اختيار
+Choose Off to free F7 for another action.	اختر إيقاف لاستخدام F7 لإجراء آخر.
+Clear	مسح
+Close	إغلاق
+Confirm exit?	تأكيد الخروج؟
+Controller and mouse & keyboard.	يد التحكم والفأرة ولوحة المفاتيح.
+Controls	التحكم
+Crowd density	كثافة الحشود
+D-Pad Down	أسفل لوحة الاتجاهات
+D-Pad Left	يسار لوحة الاتجاهات
+DLSS sharpener	مُحسِّن الحدة DLSS
+Damage models	نماذج الضرر
+Dark screen edges	تعتيم حواف الشاشة
+Decal quality	جودة الملصقات
+Decoration texture shift	إزاحة خامات الزينة
+Deep surface quality	جودة الأسطح العميقة
+Default (OFF)	افتراضي (معطّل)
+Default (ON)	افتراضي (مفعّل)
+Default follows the launcher. On or Off overrides it immediately. Missions and cutscenes keep their own rain.	الافتراضي يتبع المشغّل. التشغيل أو الإيقاف يتجاوز فورًا. تحتفظ المهام والمشاهد السينمائية بمطرها الخاص.
+Delete	حذف
+Depth of field	عمق المجال
+Desired frame rate	معدل الإطارات المستهدف
+Disabled	معطّل
+Display	العرض
+Display, performance, upscaling, and world density.	الشاشة والأداء والترقية وكثافة العالم.
+Dive	غطس
+Down	أسفل
+Draw distance scale	مقياس مسافة الرسم
+ENGINE & STATUS	الحالة
+Enabled	مفعّل
+Esc goes back	زر Esc للرجوع
+Exit Game	الخروج من اللعبة
+Exposure (EV)	التعريض (EV)
+FPS cap ({0} FPS) - {1}	حد {0} إطارًا - {1}
+First-person FOV	مجال الرؤية بمنظور الشخص الأول
+First-person key	مفتاح منظور الشخص الأول
+First-person view	منظور الشخص الأول
+Fixed by {0} in the environment; the file's value is not used.	ثبّته {0} عند التشغيل؛ القيمة المحفوظة غير مستخدمة.
+Focus	التركيز
+Frame Warp reach	نطاق دوران Frame Warp
+Frame generation	توليد الإطارات
+Frame generator	مولّد الإطارات
+Frame-rate cap	الحد الأقصى لمعدل الإطارات
+Full	كامل
+Full-detail reflections	انعكاسات بكامل التفاصيل
+Fur display quality	جودة عرض الفراء
+GPU ({0}% busy) - {1}	بطاقة الرسوم (مشغولة {0}%) - {1}
+GPU BOUND	GPU
+GPU UTILIZATION	استخدام بطاقة الرسوم
+Game	اللعبة
+Game Default (TAAU)	إعداد اللعبة الافتراضي (TAAU)
+Game Default (TAAU) uses the game's upscaler. At 1920x1080 it renders at 1280x720. Select DLSS, FSR or XeSS to change the render scale.	يستخدم Game Default (TAAU) مُحسِّن الدقة الخاص باللعبة. عند 1920x1080 يعرض بدقة 1280x720. اختر DLSS أو FSR أو XeSS لتغيير مقياس العرض.
+Game default	إعداد اللعبة
+Gamma	غاما
+Global illumination quality	جودة الإضاءة الشاملة
+Graphics card	بطاقة الرسومات
+Graphics quality preset	إعداد جودة الرسومات المسبق
+Grass detail distance	مدى عرض تفاصيل العشب
+Grass shadows	ظلال العشب
+HDR & FX	HDR والمؤثرات
+HDR HUD brightness	سطوع واجهة اللعب في HDR
+HDR black level	مستوى الأسود في HDR
+HDR brightness	سطوع HDR
+HDR peak brightness	أقصى سطوع في HDR
+HDR, camera, screen effects, and overlay options.	HDR والكاميرا ومؤثرات الشاشة واللوحات.
+Hair memory budget	الذاكرة المخصصة للشعر
+Hair simulation quality	جودة محاكاة الشعر
+Handbrake	فرامل اليد
+Headlights	المصابيح الأمامية
+Heat haze	تموّج الهواء الساخن
+Height-map shadow quality	جودة ظلال خريطة الارتفاع
+Hide	إخفاء
+High-detail vehicles	مركبات عالية التفاصيل
+Hold for Quick Navigation. Press Space while holding to cycle cameras.	اضغط مطولاً للتنقل السريع. أثناء ذلك، اضغط على Space للتبديل بين الكاميرات.
+Horn	البوق
+How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.	مدى قتامة الظلال في HDR. القيم الأقل تعطي سوادًا أعمق. الافتراضي في اللعبة 50.
+How solid the F9 overlay's background is. Lower lets more of the game show through.	عتامة خلفية طبقة F9. القيم الأقل تُظهر اللعبة أكثر.
+Imposter quality	جودة الصور البديلة للمجسمات
+Instant	فوري
+Instant Reset	يعيد تحميل الصورة
+Keep	حفظ
+Left	يسار
+Lens flare resolution shift	إزاحة دقة وهج العدسة
+Light through thin surfaces	نفاذ الضوء عبر الأسطح الرقيقة
+Lighting quality	جودة الإضاءة
+Local shadow quality	جودة الظلال المحلية
+Long shadows	الظلال الطويلة
+Lower the nose. Bind both pitch directions to use forward/back for throttle.	اخفض مقدمة الطائرة. عيّن مفتاحين للتحكم في الميل لاستخدام مفتاحي التقدم والتراجع للتحكم في الدفع.
+Map / View	الخريطة / عرض
+Map multisampling	تعدد العينات للخريطة
+Menu	القائمة
+Mirror quality	جودة المرايا
+Motion blur	ضبابية الحركة
+Motion blur limit	حد ضبابية الحركة
+Motion blur scale	مقياس ضبابية الحركة
+Mouse camera in photo mode	كاميرا وضع التصوير بالماوس
+Mute in the background	كتم الصوت في الخلفية
+Native	النسخة الأصلية
+Navigate	تنقّل
+Neural Rendering (DLSS 5)	العرض العصبي (DLSS 5)
+Neural Rendering resolution	دقة العرض العصبي
+Next Launch	التشغيل القادم
+No problem found (GPU {0}% busy)	لا توجد مشكلة (بطاقة الرسوم {0}%)
+OFF	معطّل
+OK	موافق
+ON	مفعّل
+OUTPUT	الإخراج
+Object detail distance	مدى عرض تفاصيل الأجسام
+Off	معطّل
+On	مفعّل
+Options only the native way to run the game has.	خيارات موجودة في النسخة الأصلية فقط.
+Output device	جهاز الإخراج
+Overall brightness of the picture in HDR. Highlights stay under the peak brightness. The game's default is 50.	السطوع العام للصورة في HDR. تبقى الإضاءات تحت أقصى سطوع. الافتراضي في اللعبة 50.
+PERFORMANCE ADVISOR	الأداء
+PIPELINE	الصورة
+Parallax occlusion quality	جودة حجب اختلاف المنظر
+Particle quality	جودة الجسيمات
+Particle shadows	ظلال الجسيمات
+People props texture limit	حد خامات ملحقات الشخصيات
+People texture limit	حد خامات الشخصيات
+Perf Alerts	تنبيهات الأداء
+Performance overlay key	مفتاح تراكب الأداء
+Performance overlay mode	وضع طبقة الأداء
+Performance overlay opacity	عتامة طبقة الأداء
+Performance overlay size	حجم عرض مؤشرات الأداء
+Picture	الصورة
+Pipelines	مسارات الرسم
+Press A or Enter again to exit. Press B or Esc to cancel.	اضغط A أو Enter مرة أخرى للخروج. B أو Esc للإلغاء.
+Preview live. Confirm to save to settings.ini.	معاينة مباشرة. أكّد للحفظ.
+Quick Throw / Detonate	رمي سريع / تفجير
+RESTART REQUIRED	يلزم إعادة التشغيل
+Rain Fix override (F10)	تجاوز إعداد إصلاح المطر (F10)
+Raise the nose. Clear either pitch direction to restore forward/back for pitch.	ارفع مقدمة الطائرة. ألغِ تعيين أحد اتجاهي الميل لإعادة التحكم في الميل إلى مفتاحي التقدم والتراجع.
+Ray Reconstruction	إعادة بناء الأشعة
+Ray Reconstruction preset	إعداد Ray Reconstruction
+Ray-traced distant lights	الأضواء البعيدة بتتبع الأشعة
+Ray-traced local shadows	الظلال المحلية بتتبع الأشعة
+Ray-traced moving shadows	الظلال المتحركة بتتبع الأشعة
+Ray-traced sun shadows	ظلال الشمس بتتبع الأشعة
+Ray-tracing structure quality	جودة بنية تتبع الأشعة
+Read by the title; their effect on this host is not known.	تقرؤها اللعبة؛ تأثيرها على الحاسوب غير معروف.
+Real-time audio	صوت بالزمن الحقيقي
+Reflection quality	جودة الانعكاسات
+Render scale (title's)	مقياس دقة الرسم في اللعبة
+Reset	إعادة تعيين
+Resize the F9 performance overlay and its text. Large sizes shrink to fit the screen.	يغيّر حجم طبقة الأداء F9 ونصها. تُصغَّر الأحجام الكبيرة لتناسب الشاشة.
+Resolution	الدقة
+Right	يمين
+SELECTED SETTING	الخيار المحدد
+SESSION SNAPSHOT	هذه الجلسة
+Safe drill follows the mouse sides	مثقاب الخزنة يتبع جهتي الماوس
+Save	حفظ
+Scales ambient pedestrian and scenario spawn density live (0% to 150%) to cut CPU AI and draw load (1.0.2.1).	يضبط كثافة ظهور المشاة والمشاهد مباشرة (من 0% إلى 150%) لتخفيف حمل الذكاء الاصطناعي والرسم على المعالج (1.0.2.1).
+Scales object, grass and nearby texture detail distances. Default 100%. Higher values increase CPU and VRAM use.	يضبط مسافة تفاصيل الأجسام والعشب والخامات القريبة. الافتراضي 100%. القيم الأعلى تزيد استخدام المعالج و VRAM.
+Scales road and parked vehicle spawn density live (0% to 150%) to cut CPU simulation and draw load (1.0.2.1).	يضبط كثافة ظهور المركبات على الطرق والمتوقفة مباشرة (من 0% إلى 150%) لتخفيف حمل المحاكاة والرسم على المعالج (1.0.2.1).
+Screen-space samples	عدد العينات في مساحة الشاشة
+See-through shadow quality	جودة ظلال الأجسام الشفافة
+Sends the View button to open the map. For Quick Navigation, hold D-Pad Down and press Space to cycle cameras. Press F7 for first-person view.	يرسل ضغطة على زر العرض لفتح الخريطة. للتنقل السريع، استمر في الضغط على سهم الاتجاهات لأسفل واضغط على Space للتبديل بين الكاميرات. اضغط على F7 لمنظور الشخص الأول.
+Series S defaults to Quality (1280x720 at 1920x1080), Series X to Quality. Native DLAA on Series S is experimental up to 2560x1440.	الافتراضي في Series S هو Quality (1280x720 عند 1920x1080)، وفي Series X هو Quality. DLAA الأصلي على Series S تجريبي حتى 2560x1440.
+Sets the model resolution. Lower settings reduce GPU work and fine detail. The display resolution stays the same.	يحدد دقة النموذج. الإعدادات الأقل تقلل حمل GPU والتفاصيل. تبقى دقة العرض كما هي.
+Settings	الإعدادات
+Sharpening filter used with DLSS: AMD RCAS (anti-ringing + denoise, default) or AMD CAS (contrast-adaptive micro-contrast). Switches live.	مرشح التحسين المستخدم مع DLSS: AMD RCAS (مضاد للتموج + تقليل الضوضاء، افتراضي) أو AMD CAS (تباين دقيق متكيف). يتبدل مباشرة.
+Sharpening strength (adv.)	قوة زيادة الحدة (متقدم)
+Sharpening strength for the upscaled picture (off to 1.0): runs AMD RCAS or CAS under DLSS, FSR's own RCAS under FSR, none with the title's own upscaler.	قوة تحسين الصورة بعد رفع الدقة (من متوقف إلى 1.0): AMD RCAS أو CAS مع DLSS، و RCAS الخاص بـ FSR مع FSR، ولا شيء مع مُحسِّن الدقة الخاص باللعبة.
+Silent while another window is in front.	صامتة ما دامت نافذة أخرى في المقدمة.
+Skip intro videos	تخطّي مقاطع المقدمة
+Small object cull size	حد حجم الأجسام الصغيرة لإخفائها
+Soft shadows	الظلال الناعمة
+Speakers	السماعات
+Sprint	الركض السريع
+Subsurface scattering	تشتت الضوء تحت السطح
+Sun screen-space shadows	ظلال الشمس في مساحة الشاشة
+Sun shadow quality	جودة ظلال الشمس
+Sync interval	فاصل المزامنة
+Tab	تبويب
+Takes effect at once.	يسري فورًا.
+Takes effect at once: the title makes its renderer's resources again.	يسري فورًا؛ تُعاد تحميل الصورة للحظة.
+Takes effect at the next start ({0}).	يسري عند تشغيل اللعبة في المرة القادمة.
+Temporal anti-aliasing	تنعيم الحواف الزمني
+Tessellation	الترصيع الهندسي
+Texture LOD bias	انحياز مستوى تفاصيل الخامات (Mip)
+Texture detail	تفاصيل الخامات
+Texture distance, HD models	مدى عرض الخامات (نماذج HD)
+Texture distance, all	مدى عرض الخامات (الكل)
+Texture distance, buildings	مدى عرض الخامات (المباني)
+Texture distance, distant	مدى عرض الخامات (المسافات البعيدة)
+Texture distance, far 1	مدى عرض الخامات (بعيد 1)
+Texture distance, far 2	مدى عرض الخامات (بعيد 2)
+Texture distance, far 3	مدى عرض الخامات (بعيد 3)
+Texture distance, far 4	مدى عرض الخامات (بعيد 4)
+Texture distance, high mat.	مدى عرض الخامات (مواد عالية الجودة)
+Texture distance, lone HD	مدى عرض الخامات (HD منفرد)
+Texture distance, low mat.	مدى عرض الخامات (مواد منخفضة الجودة)
+Texture distance, medium mat.	مدى عرض الخامات (مواد متوسطة الجودة)
+Texture distance, objects	مدى عرض الخامات (الأجسام)
+Texture level bias	إزاحة مستوى الخامات
+Texture quality	جودة الخامات
+Texture streaming quality	جودة تحميل الخامات تدريجيًا
+Texture upgrades a frame	عدد الخامات المحسّنة لكل إطار
+The mouse turns the camera, its buttons zoom and the wheel moves through the options.	يدير الماوس الكاميرا، وتتحكم أزراره في التقريب، وتتنقل العجلة بين الخيارات.
+Time-of-day quality	جودة تأثيرات أوقات اليوم
+Tinted see-through shadows	ظلال ملوّنة للأجسام الشفافة
+To desktop	إلى سطح المكتب
+Toggle / Edit	تغيير
+Toggle landing gear while piloting. This key takes priority over Quick Throw.	افتح عجلات الهبوط أو اطوِها أثناء القيادة. لهذا المفتاح الأولوية على الرمي السريع.
+Traffic density	كثافة حركة المرور
+Transfer queues	قوائم انتظار نقل البيانات
+Tree quality	جودة الأشجار
+Tree tessellation	الترصيع الهندسي للأشجار
+Untested	غير مختبرة
+Up	أعلى
+Upscaler	تقنية رفع الدقة
+Upscaler mode	وضع رفع الدقة
+Upscaler sharpening	تحسين الحدة عند رفع الدقة
+Variable-rate shading	التظليل بمعدل متغير
+Vehicle detail bias	إزاحة مستوى تفاصيل المركبات
+Vehicle texture limit	حد خامات المركبات
+View	عرض
+Vignette	تعتيم الأطراف
+Volume	مستوى الصوت
+Volumetric full resolution	التأثيرات الحجمية بالدقة الكاملة
+Volumetric lighting quality	جودة الإضاءة الحجمية
+Volumetrics quality	جودة التأثيرات الحجمية
+Water lighting quality	جودة إضاءة المياه
+Water quality	جودة المياه
+Water reflection height	ارتفاع انعكاسات المياه
+Water reflection width	عرض انعكاسات المياه
+Water screen-space reflection	انعكاسات المياه في مساحة الشاشة
+Water simulation quality	جودة محاكاة المياه
+Water tessellation	الترصيع الهندسي لسطح الماء
+Water wave simulation	محاكاة الأمواج
+Weapon texture limit	حد خامات الأسلحة
+Window mode	وضع العرض
+Windows default	افتراضي Windows
+adapter	المحوّل
+balanced	متوازن
+borderless	بلا حدود
+close background apps	أغلق البرامج الأخرى
+default	افتراضي
+default ({0})	افتراضي ({0})
+enable Frame Gen or lower DLSS mode	فعّل Frame Generation أو اخفض وضع DLSS
+full	كامل
+high	عالٍ
+live	فوري
+low	منخفض
+lower DLSS mode or resolution	اخفض وضع DLSS أو الدقة
+measuring...	جارٍ القياس...
+medium	متوسط
+native	أصلي
+off	معطّل
+on	مفعّل
+performance	أداء
+quality	جودة
+raise cap in F10	ارفع الحد في F10
+rcas	RCAS
+reset	إعادة تحميل
+restart	إعادة تشغيل
+title	إعداد اللعبة
+title ({0})	إعداد اللعبة ({0})
+ultra performance	أداء فائق

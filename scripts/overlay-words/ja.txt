@@ -1,0 +1,81 @@
+# English text (a trailing … stands for the rest of the text in the sources), a tab, the translation. {0} {1} stand for values.
+Picture	映像
+HDR & FX	HDRと効果
+Untested	未検証
+Controls	操作
+Native	ネイティブ版
+Settings	設定
+Display, performance, upscaling, and world density.	表示、性能、アップスケール、街の密度。
+HDR, camera, screen effects, and overlay options.	HDR、カメラ、画面効果、オーバーレイ。
+Read by the title; their effect on this host is not known.	ゲームは読み取りますが、PCでの効果は不明です。
+Options only the native way to run the game has.	ネイティブ版だけのオプションです。
+Controller and mouse & keyboard.	コントローラー、マウス、キーボード。
+SELECTED SETTING	選択中の設定
+PERFORMANCE ADVISOR	パフォーマンス
+GPU UTILIZATION	GPU使用率
+SESSION SNAPSHOT	このセッション
+ENGINE & STATUS	状態
+RESTART REQUIRED	再起動が必要
+OUTPUT	出力
+PIPELINE	映像
+ON	オン
+OFF	オフ
+default	既定
+Reset	リセット
+live	即時
+reset	再読込
+restart	再起動
+Instant	すぐに反映
+Instant Reset	映像を再読込
+Next Launch	次回起動時
+Navigate	移動
+Tab	タブ
+Toggle / Edit	変更
+Close	閉じる
+Hide	隠す
+Cancel	キャンセル
+Save	保存
+Choose	選択
+Apply	適用
+Clear	消去
+Takes effect at once.	すぐに反映されます。
+Takes effect at once: the title makes its renderer's resources again.	すぐに反映されます。映像が一瞬再読込されます。
+Takes effect at the next start ({0}).	次回のゲーム起動時に反映されます。
+Preview live. Confirm to save to settings.ini.	ライブプレビュー中。決定で保存します。
+Exit Game	ゲームを終了
+Confirm exit?	終了しますか?
+To desktop	デスクトップへ
+Press A or Enter again to exit. Press B or Esc to cancel.	もう一度AかEnterで終了、BかEscでキャンセル。
+measuring...	測定中...
+GPU ({0}% busy) - {1}	GPU(使用率{0}%) - {1}
+CPU (GPU {0}% busy) - {1}	CPU(GPU使用率{0}%) - {1}
+FPS cap ({0} FPS) - {1}	FPS上限({0} FPS) - {1}
+No problem found (GPU {0}% busy)	問題なし(GPU使用率{0}%)
+quality	品質
+balanced	バランス
+performance	パフォーマンス
+ultra performance	ウルトラパフォーマンス
+low	低
+medium	中
+high	高
+Game default	ゲームの既定
+native	ネイティブ
+close background apps	他のアプリを閉じてください
+enable Frame Gen or lower DLSS mode	Frame Generationを有効にするかDLSSモードを下げてください
+lower DLSS mode or resolution	DLSSモードか解像度を下げてください
+raise cap in F10	F10で上限を上げてください
+Fixed by {0} in the environment; the file's value is not used.	起動時に{0}で固定されています。保存値は使われません。
+on	オン
+off	オフ
+Enabled	オン
+Disabled	オフ
+Default (ON)	既定 (オン)
+Default (OFF)	既定 (オフ)
+default ({0})	既定 ({0})
+Keep	保存
+Adjust	変更
+Bind	選択
+GPU BOUND	GPU
+CPU BOUND	CPU
+title	ゲームの既定
+title ({0})	ゲームの既定 ({0})

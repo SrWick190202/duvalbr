@@ -1,0 +1,278 @@
+1 level down	1 seviye aşağı
+2 levels down	2 seviye aşağı
+Adjust	Değiştir
+Aim and speed vignette	Nişan ve hız için köşe karartma
+Aim sensitivity	1:1 nişan hassasiyeti
+Apply	Uygula
+Aspect ratio	En boy oranı
+Asynchronous compute	Eşzamansız hesaplama
+Audio cores	Ses çekirdekleri
+Audio latency	Ses gecikmesi
+Auto warns only when VRAM, memory or shader compiling hurts FPS (F11 hides it). Always shows what limits FPS at the top. Off: none.	“Otomatik” yalnızca ekran kartı belleği, sistem belleği veya gölgelendirici derlemesi nedeniyle FPS düştüğünde uyarı verir. Uyarıyı gizlemek için F11’e basın. “Her zaman”, FPS’yi neyin sınırladığını ekranın üstünde gösterir. “Kapalı” uyarıları devre dışı bırakır.
+Base horizontal field of view at 16:9. Zoom still works.	16:9 için temel yatay görüş açısı. Yakınlaştırma çalışmaya devam eder.
+Bind	Seç
+Brightest highlights in HDR, in nits. Set it to your display's peak brightness. The game's default is 1000.	HDR'de en parlak vurgular, nit cinsinden. Ekranının tepe parlaklığına ayarla. Oyunun varsayılanı 1000.
+Brightness of the HUD, the game's menus and the F9 and F10 overlays in HDR, in nits. The default is 150.	HDR'de HUD, oyun menüleri ve F9 ile F10 katmanlarının parlaklığı, nit cinsinden. Varsayılan 150.
+CPU	İşlemci
+CPU (GPU {0}% busy) - {1}	CPU (GPU %{0} dolu) - {1}
+CPU BOUND	CPU
+Cancel	İptal
+Choose	Seç
+Choose Off to free F7 for another action.	F7 tuşunu başka bir eyleme ayırmak için Kapalı seçeneğini seçin.
+Clear	Temizle
+Close	Kapat
+Confirm exit?	Çıkış onaylansın mı?
+Controller and mouse & keyboard.	Oyun kolu, fare ve klavye.
+Controls	Kontroller
+Crowd density	Kalabalık yoğunluğu
+D-Pad Down	Aşağı yön tuşu
+D-Pad Left	Sol yön tuşu
+DLSS sharpener	DLSS keskinleştirici
+Damage models	Hasar modelleri
+Dark screen edges	Ekran kenarlarını karart
+Decal quality	Çıkartma kalitesi
+Decoration texture shift	Dekor dokusu kaydırması
+Deep surface quality	Derin yüzey kalitesi
+Default (OFF)	varsayılan (kapali)
+Default (ON)	varsayılan (açik)
+Default follows the launcher. On or Off overrides it immediately. Missions and cutscenes keep their own rain.	Varsayılan başlatıcıyı izler. Açık veya Kapalı hemen geçersiz kılar. Görevler ve ara sahneler kendi yağmurunu korur.
+Delete	Sil
+Depth of field	Alan derinliği
+Desired frame rate	Hedef kare hızı
+Disabled	KAPALI
+Display	Ekran
+Display, performance, upscaling, and world density.	Ekran, performans, ölçekleme ve dünya yoğunluğu.
+Dive	Dalış
+Down	Aşağı
+Draw distance scale	Görüş mesafesi çarpanı
+ENGINE & STATUS	DURUM
+Enabled	AÇIK
+Esc goes back	Esc geri döner
+Exit Game	Oyundan çık
+Exposure (EV)	Pozlama (EV)
+FPS cap ({0} FPS) - {1}	{0} FPS sınırı - {1}
+First-person FOV	Birinci şahıs görüş açısı
+First-person key	Birinci şahıs tuşu
+First-person view	Birinci şahıs görünümü
+Fixed by {0} in the environment; the file's value is not used.	Açılışta {0} ile sabitlendi; kayıtlı değer kullanılmıyor.
+Focus	Odak
+Frame Warp reach	Frame Warp dönüş sınırı
+Frame generation	Kare oluşturma
+Frame generator	Kare oluşturucu
+Frame-rate cap	Kare hızı sınırı
+Full	Tam
+Full-detail reflections	Tam ayrıntılı yansımalar
+Fur display quality	Kürk görüntüleme kalitesi
+GPU ({0}% busy) - {1}	GPU (%{0} dolu) - {1}
+GPU BOUND	GPU
+GPU UTILIZATION	GPU KULLANIMI
+Game	Oyun
+Game Default (TAAU)	Oyun varsayılanı (TAAU)
+Game Default (TAAU) uses the game's upscaler. At 1920x1080 it renders at 1280x720. Select DLSS, FSR or XeSS to change the render scale.	Game Default (TAAU) oyunun upscaler'ını kullanır. 1920x1080'de 1280x720 render eder. Render ölçeğini değiştirmek için DLSS, FSR veya XeSS seç.
+Game default	Oyunun ayarı
+Gamma	Gama
+Global illumination quality	Genel aydınlatma kalitesi
+Graphics card	Ekran kartı
+Graphics quality preset	Grafik kalitesi ön ayarı
+Grass detail distance	Çim detay mesafesi
+Grass shadows	Çim gölgeleri
+HDR & FX	HDR ve efektler
+HDR HUD brightness	HDR HUD parlaklığı
+HDR black level	HDR siyah seviyesi
+HDR brightness	HDR parlaklığı
+HDR peak brightness	HDR tepe parlaklığı
+HDR, camera, screen effects, and overlay options.	HDR, kamera, ekran efektleri ve paneller.
+Hair memory budget	Saç için ayrılan bellek
+Hair simulation quality	Saç simülasyonu kalitesi
+Handbrake	El freni
+Headlights	Farlar
+Heat haze	Sıcak hava dalgalanması
+Height-map shadow quality	Yükseklik haritası gölge kalitesi
+Hide	Gizle
+High-detail vehicles	Yüksek detaylı araçlar
+Hold for Quick Navigation. Press Space while holding to cycle cameras.	Hızlı gezinme için basılı tutun. Bırakmadan Space tuşuna basarak kamerayı değiştirin.
+Horn	Korna
+How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.	HDR'de gölgelerin ne kadar koyu olduğu. Düşük değer daha derin siyah verir. Oyunun varsayılanı 50.
+How solid the F9 overlay's background is. Lower lets more of the game show through.	F9 katmanının arka planının ne kadar opak olduğu. Düşük değer oyunu daha çok gösterir.
+Imposter quality	Uzak nesne görsellerinin kalitesi
+Instant	Hemen
+Instant Reset	Görüntüyü yeniler
+Keep	Kaydet
+Left	Sol
+Lens flare resolution shift	Lens parlaması çözünürlük kayması
+Light through thin surfaces	İnce yüzeylerden geçen ışık
+Lighting quality	Aydınlatma kalitesi
+Local shadow quality	Yerel gölge kalitesi
+Long shadows	Uzun gölgeler
+Lower the nose. Bind both pitch directions to use forward/back for throttle.	Burnu aşağı indirir. İleri ve geri tuşlarıyla gazı ayarlamak için her iki yunuslama yönüne de tuş atayın.
+Map / View	Harita / Görünüm
+Map multisampling	Harita çoklu örnekleme
+Menu	Menü
+Mirror quality	Ayna kalitesi
+Motion blur	Hareket bulanıklığı
+Motion blur limit	Hareket bulanıklığı sınırı
+Motion blur scale	Hareket bulanıklığı düzeyi
+Mouse camera in photo mode	Fotoğraf modunda fareyle kamera
+Mute in the background	Arka planda sessiz
+Native	Yerel sürüm
+Navigate	Gezin
+Neural Rendering (DLSS 5)	Nöral işleme (DLSS 5)
+Neural Rendering resolution	Nöral işleme çözünürlüğü
+Next Launch	Sonraki açılış
+No problem found (GPU {0}% busy)	Sorun yok (GPU %{0} dolu)
+OFF	KAPALI
+OK	Tamam
+ON	AÇIK
+OUTPUT	ÇIKIŞ
+Object detail distance	Nesne detay mesafesi
+Off	Kapalı
+On	Açık
+Options only the native way to run the game has.	Yalnızca yerel sürümde bulunan seçenekler.
+Output device	Çıkış aygıtı
+Overall brightness of the picture in HDR. Highlights stay under the peak brightness. The game's default is 50.	HDR'de görüntünün genel parlaklığı. Vurgular tepe parlaklığın altında kalır. Oyunun varsayılanı 50.
+PERFORMANCE ADVISOR	PERFORMANS
+PIPELINE	GÖRÜNTÜ
+Parallax occlusion quality	Paralaks örtme kalitesi
+Particle quality	Parçacık kalitesi
+Particle shadows	Parçacık gölgeleri
+People props texture limit	Karakter aksesuarı dokusu sınırı
+People texture limit	Karakter dokusu sınırı
+Perf Alerts	Performans uyarıları
+Performance overlay key	Performans göstergesi tuşu
+Performance overlay mode	Performans katmanı modu
+Performance overlay opacity	Performans katmanı opaklığı
+Performance overlay size	Performans göstergesi boyutu
+Picture	Görüntü
+Pipelines	İşlem hatları
+Press A or Enter again to exit. Press B or Esc to cancel.	Çıkmak için A veya Enter'a tekrar basın. B veya Esc iptal eder.
+Preview live. Confirm to save to settings.ini.	Canlı önizleme. Kaydetmek için onaylayın.
+Quick Throw / Detonate	Hızlı Fırlatma / Patlat
+RESTART REQUIRED	YENİDEN BAŞLATIN
+Rain Fix override (F10)	Yağmur ayarını geçersiz kıl (F10)
+Raise the nose. Clear either pitch direction to restore forward/back for pitch.	Burnu yukarı kaldırır. İleri ve geri tuşlarıyla tekrar yunuslama yapmak için atamalardan birini kaldırın.
+Ray Reconstruction	Işın yeniden yapılandırma
+Ray Reconstruction preset	Ray Reconstruction ön ayarı
+Ray-traced distant lights	Işın izlemeli uzak ışıklar
+Ray-traced local shadows	Işın izlemeli yerel gölgeler
+Ray-traced moving shadows	Işın izlemeli hareketli gölgeler
+Ray-traced sun shadows	Işın izlemeli güneş gölgeleri
+Ray-tracing structure quality	Işın izleme yapısı kalitesi
+Read by the title; their effect on this host is not known.	Oyun bunları okur; PC'deki etkileri bilinmiyor.
+Real-time audio	Gerçek zamanlı ses
+Reflection quality	Yansıma kalitesi
+Render scale (title's)	Görüntü işleme ölçeği (oyun)
+Reset	Sıfırla
+Resize the F9 performance overlay and its text. Large sizes shrink to fit the screen.	F9 performans katmanını ve metnini yeniden boyutlandır. Büyük boyutlar ekrana sığacak şekilde küçülür.
+Resolution	Çözünürlük
+Right	Sağ
+SELECTED SETTING	SEÇİLİ AYAR
+SESSION SNAPSHOT	BU OTURUM
+Safe drill follows the mouse sides	Kasa matkabı fare taraflarını izler
+Save	Kaydet
+Scales ambient pedestrian and scenario spawn density live (0% to 150%) to cut CPU AI and draw load (1.0.2.1).	Ortam yaya ve senaryo yoğunluğunu canlı ölçekler (%0 ile %150 arası), CPU yapay zekâ ve çizim yükünü azaltır (1.0.2.1).
+Scales object, grass and nearby texture detail distances. Default 100%. Higher values increase CPU and VRAM use.	Nesne, çim ve yakın doku ayrıntı mesafelerini ölçekler. Varsayılan %100. Yüksek değerler CPU ve VRAM kullanımını artırır.
+Scales road and parked vehicle spawn density live (0% to 150%) to cut CPU simulation and draw load (1.0.2.1).	Yol ve park etmiş araç yoğunluğunu canlı ölçekler (%0 ile %150 arası), CPU simülasyon ve çizim yükünü azaltır (1.0.2.1).
+Screen-space samples	Ekran alanı örnek sayısı
+See-through shadow quality	Yarı saydam gölge kalitesi
+Sends the View button to open the map. For Quick Navigation, hold D-Pad Down and press Space to cycle cameras. Press F7 for first-person view.	Haritayı açmak için Görünüm düğmesine basma komutu gönderir. Hızlı gezinmede kamerayı değiştirmek için yön tuşlarından aşağıya basılı tutup Space tuşuna basın. Birinci şahıs görünümü için F7 tuşuna basın.
+Series S defaults to Quality (1280x720 at 1920x1080), Series X to Quality. Native DLAA on Series S is experimental up to 2560x1440.	Series S varsayılanı Quality (1920x1080'de 1280x720), Series X Quality. Series S'te yerel DLAA 2560x1440'a kadar deneyseldir.
+Sets the model resolution. Lower settings reduce GPU work and fine detail. The display resolution stays the same.	Model çözünürlüğünü ayarlar. Düşük ayarlar GPU yükünü ve ince ayrıntıyı azaltır. Ekran çözünürlüğü aynı kalır.
+Settings	Ayarlar
+Sharpening filter used with DLSS: AMD RCAS (anti-ringing + denoise, default) or AMD CAS (contrast-adaptive micro-contrast). Switches live.	DLSS ile kullanılan keskinleştirme filtresi: AMD RCAS (halka önleme + gürültü giderme, varsayılan) veya AMD CAS (kontrasta uyarlanır mikro kontrast). Canlı değişir.
+Sharpening strength (adv.)	Keskinleştirme gücü (gelişmiş)
+Sharpening strength for the upscaled picture (off to 1.0): runs AMD RCAS or CAS under DLSS, FSR's own RCAS under FSR, none with the title's own upscaler.	Upscale edilmiş görüntü için keskinleştirme gücü (kapalıdan 1.0'a): DLSS altında AMD RCAS veya CAS, FSR altında FSR'nin kendi RCAS'ı, oyunun upscaler'ında hiçbiri.
+Silent while another window is in front.	Önde başka bir pencere varken ses çıkmaz.
+Skip intro videos	Açılış videolarını atla
+Small object cull size	Küçük nesneleri gizleme eşiği
+Soft shadows	Yumuşak gölgeler
+Speakers	Hoparlörler
+Sprint	Depar
+Subsurface scattering	Yüzey altı saçılımı
+Sun screen-space shadows	Ekran alanında güneş gölgeleri
+Sun shadow quality	Güneş gölgelerinin kalitesi
+Sync interval	Eşitleme aralığı
+Tab	Sekme
+Takes effect at once.	Hemen geçerli olur.
+Takes effect at once: the title makes its renderer's resources again.	Hemen geçerli olur; görüntü kısa süre yenilenir.
+Takes effect at the next start ({0}).	Oyunun sonraki açılışında geçerli olur.
+Temporal anti-aliasing	Zamansal kenar yumuşatma
+Tessellation	Mozaikleme
+Texture LOD bias	Doku MIP sapması
+Texture detail	Doku ayrıntısı
+Texture distance, HD models	Doku mesafesi, HD modeller
+Texture distance, all	Doku mesafesi, tümü
+Texture distance, buildings	Doku mesafesi, binalar
+Texture distance, distant	Doku mesafesi, uzaktakiler
+Texture distance, far 1	Doku mesafesi, uzak 1
+Texture distance, far 2	Doku mesafesi, uzak 2
+Texture distance, far 3	Doku mesafesi, uzak 3
+Texture distance, far 4	Doku mesafesi, uzak 4
+Texture distance, high mat.	Doku mesafesi, yüksek kaliteli malzemeler
+Texture distance, lone HD	Doku mesafesi, tekil HD modeller
+Texture distance, low mat.	Doku mesafesi, düşük kaliteli malzemeler
+Texture distance, medium mat.	Doku mesafesi, orta kaliteli malzemeler
+Texture distance, objects	Doku mesafesi, nesneler
+Texture level bias	Doku düzeyi kaydırması
+Texture quality	Doku kalitesi
+Texture streaming quality	Doku akışı kalitesi
+Texture upgrades a frame	Kare başına iyileştirilen doku sayısı
+The mouse turns the camera, its buttons zoom and the wheel moves through the options.	Fare kamerayı döndürür, düğmeleri yakınlaştırır ve tekerlek seçenekler arasında gezer.
+Time-of-day quality	Günün saatine bağlı efekt kalitesi
+Tinted see-through shadows	Renkli yarı saydam gölgeler
+To desktop	Masaüstüne
+Toggle / Edit	Değiştir
+Toggle landing gear while piloting. This key takes priority over Quick Throw.	Pilot koltuğundayken iniş takımını açar veya kapatır. Bu tuş hızlı fırlatmaya göre önceliklidir.
+Traffic density	Trafik yoğunluğu
+Transfer queues	Aktarım kuyrukları
+Tree quality	Ağaç kalitesi
+Tree tessellation	Ağaç mozaikleme
+Untested	Denenmemiş
+Up	Yukarı
+Upscaler	Çözünürlük yükseltici
+Upscaler mode	Yükseltici modu
+Upscaler sharpening	Yükseltici keskinleştirmesi
+Variable-rate shading	Değişken oranlı gölgelendirme
+Vehicle detail bias	Araç detay düzeyi ayarı
+Vehicle texture limit	Araç dokusu sınırı
+View	Görünüm
+Vignette	Köşe karartma
+Volume	Ses düzeyi
+Volumetric full resolution	Tam çözünürlüklü hacimsel efektler
+Volumetric lighting quality	Hacimsel aydınlatma kalitesi
+Volumetrics quality	Hacimsel efekt kalitesi
+Water lighting quality	Su aydınlatma kalitesi
+Water quality	Su kalitesi
+Water reflection height	Sudaki yansımaların yüksekliği
+Water reflection width	Sudaki yansımaların genişliği
+Water screen-space reflection	Suda ekran alanı yansımaları
+Water simulation quality	Su simülasyonu kalitesi
+Water tessellation	Su yüzeyi mozaikleme
+Water wave simulation	Dalga simülasyonu
+Weapon texture limit	Silah dokusu sınırı
+Window mode	Pencere modu
+Windows default	Windows varsayılanı
+adapter	bağdaştırıcı
+balanced	dengeli
+borderless	kenarlıksız
+close background apps	diğer programları kapatın
+default	varsayılan
+default ({0})	varsayılan ({0})
+enable Frame Gen or lower DLSS mode	Frame Generation'ı açın veya DLSS modunu düşürün
+full	tam
+high	yüksek
+live	hemen
+low	düşük
+lower DLSS mode or resolution	DLSS modunu veya çözünürlüğü düşürün
+measuring...	ölçülüyor...
+medium	orta
+native	yerel
+off	kapali
+on	açik
+performance	performans
+quality	kalite
+raise cap in F10	sınırı F10'da yükseltin
+reset	yenilenir
+restart	yeniden başlat
+title	oyunun ayarı
+title ({0})	oyunun ayarı ({0})
+ultra performance	ultra performans

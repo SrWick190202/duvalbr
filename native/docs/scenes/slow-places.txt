@@ -1,0 +1,155 @@
+# Looks for slow places: a grid over the city, five seconds each, everything at its highest and no generated frames.
+# Run it on a COPY of the data folder. A place where nobody can stand ends the run: take that line out.
+clock 12:00
+weather am_sunny
+set frame_rate 240
+set frame_warp off
+set frame_generation off
+set upscaler dlss
+set upscaler_mode native
+set ray_reconstruction on
+set neural_rendering on
+go x652ym182 -652.0 -182.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x652ym182 5
+shot x652ym182
+go x668y125 -668.0 125.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x668y125 5
+shot x668y125
+go x666ym93 -666.0 -93.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x666ym93 5
+shot x666ym93
+go x440ym431 -440.0 -431.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x440ym431 5
+shot x440ym431
+go x440ym93 -440.0 -93.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x440ym93 5
+shot x440ym93
+go x440y125 -440.0 125.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x440y125 5
+shot x440y125
+go x668ym431 -668.0 -431.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x668ym431 5
+shot x668ym431
+go x900ym93 -900.0 -93.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x900ym93 5
+shot x900ym93
+go x900y125 -900.0 125.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x900y125 5
+shot x900y125
+go x900ym431 -900.0 -431.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x900ym431 5
+shot x900ym431
+go x440ym700 -440.0 -700.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x440ym700 5
+shot x440ym700
+go x668ym700 -668.0 -700.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x668ym700 5
+shot x668ym700
+go x200ym93 -200.0 -93.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x200ym93 5
+shot x200ym93
+go x200ym431 -200.0 -431.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x200ym431 5
+shot x200ym431
+go x200y125 -200.0 125.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x200y125 5
+shot x200y125
+go x440y400 -440.0 400.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x440y400 5
+shot x440y400
+go x668y400 -668.0 400.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x668y400 5
+shot x668y400
+go x900y400 -900.0 400.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x900y400 5
+shot x900y400
+go x900ym700 -900.0 -700.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x900ym700 5
+shot x900ym700
+go x200ym700 -200.0 -700.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x200ym700 5
+shot x200ym700
+go x200y400 -200.0 400.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x200y400 5
+shot x200y400
+go x1150ym93 -1150.0 -93.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x1150ym93 5
+shot x1150ym93
+go x1150ym431 -1150.0 -431.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x1150ym431 5
+shot x1150ym431
+go x1150y125 -1150.0 125.0 air:20 0
+clock 12:00
+ready 15
+wait 3
+measure x1150y125 5
+shot x1150y125

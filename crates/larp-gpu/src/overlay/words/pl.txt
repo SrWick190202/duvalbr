@@ -1,0 +1,273 @@
+1 level down	1 poziom niżej
+2 levels down	2 poziomy niżej
+Adjust	Zmień
+Aim and speed vignette	Winieta przy celowaniu i szybkiej jeździe
+Aim sensitivity	Czułość celowania 1:1
+Apply	Zastosuj
+Aspect ratio	Proporcje obrazu
+Asynchronous compute	Obliczenia asynchroniczne
+Audio cores	Rdzenie dźwięku
+Audio latency	Opóźnienie dźwięku
+Auto warns only when VRAM, memory or shader compiling hurts FPS (F11 hides it). Always shows what limits FPS at the top. Off: none.	Tryb „Auto” ostrzega tylko wtedy, gdy liczba FPS spada z powodu pamięci VRAM, pamięci RAM lub kompilacji shaderów. Klawisz F11 ukrywa alert. Tryb „Zawsze” pokazuje u góry ekranu, co ogranicza liczbę FPS. „Wył.” wyłącza alerty.
+Base horizontal field of view at 16:9. Zoom still works.	Podstawowe poziome pole widzenia przy proporcjach 16:9. Przybliżanie nadal działa.
+Bind	Wybierz
+Brightest highlights in HDR, in nits. Set it to your display's peak brightness. The game's default is 1000.	Najjaśniejsze światła w HDR, w nitach. Ustaw szczytową jasność swojego ekranu. Domyślnie w grze 1000.
+Brightness of the HUD, the game's menus and the F9 and F10 overlays in HDR, in nits. The default is 150.	Jasność HUD, menu gry oraz nakładek F9 i F10 w HDR, w nitach. Domyślnie 150.
+CPU	Procesor
+CPU (GPU {0}% busy) - {1}	CPU (GPU zajęte w {0}%) - {1}
+CPU BOUND	CPU
+Cancel	Anuluj
+Choose	Wybierz
+Choose Off to free F7 for another action.	Wybierz Wył., aby zwolnić F7 dla innej czynności.
+Clear	Wyczyść
+Close	Zamknij
+Confirm exit?	Potwierdzić wyjście?
+Controller and mouse & keyboard.	Pad, mysz i klawiatura.
+Controls	Sterowanie
+Crowd density	Gęstość tłumu
+D-Pad Down	Krzyżak w dół
+D-Pad Left	Krzyżak w lewo
+DLSS sharpener	Wyostrzanie DLSS
+Damage models	Modele uszkodzeń
+Dark screen edges	Ciemne krawędzie ekranu
+Decal quality	Jakość kalkomanii
+Decoration texture shift	Przesunięcie tekstur dekoracji
+Deep surface quality	Jakość głębokich powierzchni
+Default (OFF)	domyślne (wył.)
+Default (ON)	domyślne (wł.)
+Default follows the launcher. On or Off overrides it immediately. Missions and cutscenes keep their own rain.	Domyślnie zgodnie z launcherem. Wł. lub Wył. nadpisuje natychmiast. Misje i przerywniki zachowują własny deszcz.
+Delete	Usuń
+Depth of field	Głębia ostrości
+Desired frame rate	Docelowa liczba klatek na sekundę
+Disabled	WYŁ.
+Display	Ekran
+Display, performance, upscaling, and world density.	Ekran, wydajność, upscaling i gęstość świata.
+Dive	Nurkowanie
+Down	W dół
+Draw distance scale	Skala odległości rysowania
+ENGINE & STATUS	STAN
+Enabled	WŁ.
+Esc goes back	Esc cofa
+Exit Game	Wyjdź z gry
+Exposure (EV)	Ekspozycja (EV)
+FPS cap ({0} FPS) - {1}	Limit {0} FPS - {1}
+First-person FOV	Pole widzenia w pierwszej osobie
+First-person key	Klawisz widoku FPP
+First-person view	Widok z pierwszej osoby
+Fixed by {0} in the environment; the file's value is not used.	Ustalone przy starcie przez {0}; zapisana wartość nie jest używana.
+Focus	Skupienie
+Frame Warp reach	Zakres obrotu Frame Warp
+Frame generation	Generowanie klatek
+Frame generator	Generator klatek
+Frame-rate cap	Limit FPS
+Full	Pełna
+Full-detail reflections	Odbicia w pełnej szczegółowości
+Fur display quality	Jakość futra
+GPU ({0}% busy) - {1}	GPU (zajęte w {0}%) - {1}
+GPU BOUND	GPU
+GPU UTILIZATION	UŻYCIE GPU
+Game	Gra
+Game Default (TAAU)	Domyślne gry (TAAU)
+Game Default (TAAU) uses the game's upscaler. At 1920x1080 it renders at 1280x720. Select DLSS, FSR or XeSS to change the render scale.	Game Default (TAAU) używa upscalera gry. Przy 1920x1080 renderuje w 1280x720. Wybierz DLSS, FSR lub XeSS, aby zmienić skalę renderowania.
+Game default	Domyślne gry
+Global illumination quality	Jakość oświetlenia globalnego
+Graphics card	Karta graficzna
+Graphics quality preset	Profil jakości grafiki
+Grass detail distance	Zasięg szczegółów trawy
+Grass shadows	Cienie trawy
+HDR & FX	HDR i efekty
+HDR HUD brightness	Jasność HUD-u w HDR
+HDR black level	Poziom czerni HDR
+HDR brightness	Jasność HDR
+HDR peak brightness	Szczytowa jasność HDR
+HDR, camera, screen effects, and overlay options.	HDR, kamera, efekty ekranu i panele.
+Hair memory budget	Limit pamięci na włosy
+Hair simulation quality	Jakość symulacji włosów
+Handbrake	Hamulec ręczny
+Headlights	Światła
+Heat haze	Falowanie gorącego powietrza
+Height-map shadow quality	Jakość cieni z mapy wysokości
+Hide	Ukryj
+High-detail vehicles	Pojazdy o wysokiej szczegółowości
+Hold for Quick Navigation. Press Space while holding to cycle cameras.	Przytrzymaj, aby otworzyć szybką nawigację. Bez puszczania naciśnij Space, aby zmienić kamerę.
+Horn	Klakson
+How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.	Jak ciemne są cienie w HDR. Niższa wartość daje głębszą czerń. Domyślnie w grze 50.
+How solid the F9 overlay's background is. Lower lets more of the game show through.	Jak pełne jest tło nakładki F9. Niższa wartość bardziej odsłania grę.
+Imposter quality	Jakość impostorów
+Instant	Od razu
+Instant Reset	Przeładuje obraz
+Keep	Zapisz
+Left	W lewo
+Lens flare resolution shift	Przesunięcie rozdzielczości flar obiektywu
+Light through thin surfaces	Przenikanie światła przez cienkie powierzchnie
+Lighting quality	Jakość oświetlenia
+Local shadow quality	Jakość cieni lokalnych
+Long shadows	Długie cienie
+Lower the nose. Bind both pitch directions to use forward/back for throttle.	Opuszcza dziób. Przypisz oba kierunki pochylenia, aby sterować ciągiem za pomocą klawiszy ruchu do przodu i do tyłu.
+Map / View	Mapa / Widok
+Map multisampling	Multisampling mapy
+Mirror quality	Jakość obrazu w lustrach
+Motion blur	Rozmycie ruchu
+Motion blur limit	Limit rozmycia ruchu
+Motion blur scale	Skala rozmycia ruchu
+Mouse camera in photo mode	Kamera trybu fotograficznego myszą
+Mute in the background	Wycisz w tle
+Native	Wersja natywna
+Navigate	Nawigacja
+Neural Rendering (DLSS 5)	Renderowanie neuronowe (DLSS 5)
+Neural Rendering resolution	Rozdzielczość renderowania neuronowego
+Next Launch	Następne uruchomienie
+No problem found (GPU {0}% busy)	Brak problemów (GPU zajęte w {0}%)
+OFF	WYŁ.
+ON	WŁ.
+OUTPUT	WYJŚCIE
+Object detail distance	Zasięg szczegółów obiektów
+Off	Wył.
+On	Wł.
+Options only the native way to run the game has.	Opcje dostępne tylko w wersji natywnej.
+Output device	Urządzenie wyjściowe
+Overall brightness of the picture in HDR. Highlights stay under the peak brightness. The game's default is 50.	Ogólna jasność obrazu w HDR. Światła pozostają poniżej jasności szczytowej. Domyślnie w grze 50.
+PERFORMANCE ADVISOR	WYDAJNOŚĆ
+PIPELINE	OBRAZ
+Parallax occlusion quality	Jakość okluzji paralaksy
+Particle quality	Jakość cząsteczek
+Particle shadows	Cienie cząsteczek
+People props texture limit	Limit tekstur akcesoriów postaci
+People texture limit	Limit tekstur postaci
+Perf Alerts	Alerty wydajności
+Performance overlay key	Klawisz nakładki wydajności
+Performance overlay mode	Tryb nakładki wydajności
+Performance overlay opacity	Przezroczystość nakładki wydajności
+Performance overlay size	Rozmiar nakładki wydajności
+Picture	Obraz
+Pipelines	Potoki
+Press A or Enter again to exit. Press B or Esc to cancel.	Naciśnij ponownie A lub Enter, aby wyjść. B lub Esc anuluje.
+Preview live. Confirm to save to settings.ini.	Podgląd na żywo. Potwierdź, aby zapisać.
+Quick Throw / Detonate	Szybki rzut / detonacja
+RESTART REQUIRED	WYMAGANY RESTART
+Rain Fix override (F10)	Nadpisanie poprawki deszczu (F10)
+Raise the nose. Clear either pitch direction to restore forward/back for pitch.	Unosi dziób. Usuń jedno z przypisań, aby znów sterować pochyleniem za pomocą klawiszy ruchu do przodu i do tyłu.
+Ray Reconstruction	Rekonstrukcja promieni
+Ray Reconstruction preset	Preset Ray Reconstruction
+Ray-traced distant lights	Odległe światła z ray tracingiem
+Ray-traced local shadows	Cienie lokalne z ray tracingiem
+Ray-traced moving shadows	Ruchome cienie z ray tracingiem
+Ray-traced sun shadows	Cienie słoneczne z ray tracingiem
+Ray-tracing structure quality	Jakość struktur ray tracingu
+Read by the title; their effect on this host is not known.	Gra je czyta; ich działanie na PC nie jest znane.
+Real-time audio	Dźwięk w czasie rzeczywistym
+Reflection quality	Jakość odbić
+Render scale (title's)	Skala renderowania w grze
+Reset	Resetuj
+Resize the F9 performance overlay and its text. Large sizes shrink to fit the screen.	Zmień rozmiar nakładki wydajności F9 i jej tekstu. Duże rozmiary zmniejszają się, by zmieścić się na ekranie.
+Resolution	Rozdzielczość
+Right	W prawo
+SELECTED SETTING	WYBRANA OPCJA
+SESSION SNAPSHOT	TA SESJA
+Safe drill follows the mouse sides	Wiertarka do sejfu zgodna ze stronami myszy
+Save	Zapisz
+Scales ambient pedestrian and scenario spawn density live (0% to 150%) to cut CPU AI and draw load (1.0.2.1).	Skaluje na żywo gęstość pieszych i scenariuszy (0% do 150%), aby zmniejszyć obciążenie AI CPU i rysowania (1.0.2.1).
+Scales object, grass and nearby texture detail distances. Default 100%. Higher values increase CPU and VRAM use.	Skaluje odległości szczegółów obiektów, trawy i pobliskich tekstur. Domyślnie 100%. Wyższe wartości zwiększają użycie CPU i VRAM.
+Scales road and parked vehicle spawn density live (0% to 150%) to cut CPU simulation and draw load (1.0.2.1).	Skaluje na żywo gęstość pojazdów na drogach i zaparkowanych (0% do 150%), aby zmniejszyć obciążenie symulacji CPU i rysowania (1.0.2.1).
+Screen-space samples	Próbki w przestrzeni ekranu
+See-through shadow quality	Jakość przezroczystych cieni
+Sends the View button to open the map. For Quick Navigation, hold D-Pad Down and press Space to cycle cameras. Press F7 for first-person view.	Wysyła naciśnięcie przycisku Widok, aby otworzyć mapę. Aby zmienić kamerę w szybkiej nawigacji, przytrzymaj dół krzyżaka i naciśnij Space. Naciśnij F7, aby włączyć widok z pierwszej osoby.
+Series S defaults to Quality (1280x720 at 1920x1080), Series X to Quality. Native DLAA on Series S is experimental up to 2560x1440.	Series S domyślnie Quality (1280x720 przy 1920x1080), Series X Quality. Natywne DLAA na Series S jest eksperymentalne do 2560x1440.
+Sets the model resolution. Lower settings reduce GPU work and fine detail. The display resolution stays the same.	Ustawia rozdzielczość modelu. Niższe ustawienia zmniejszają pracę GPU i drobne szczegóły. Rozdzielczość ekranu pozostaje ta sama.
+Settings	Ustawienia
+Sharpening filter used with DLSS: AMD RCAS (anti-ringing + denoise, default) or AMD CAS (contrast-adaptive micro-contrast). Switches live.	Filtr wyostrzania używany z DLSS: AMD RCAS (anty-ringing + odszumianie, domyślnie) lub AMD CAS (adaptacyjny mikrokontrast). Przełącza się na żywo.
+Sharpening strength (adv.)	Siła wyostrzania (zaaw.)
+Sharpening strength for the upscaled picture (off to 1.0): runs AMD RCAS or CAS under DLSS, FSR's own RCAS under FSR, none with the title's own upscaler.	Siła wyostrzania obrazu po upscalingu (wył. do 1.0): AMD RCAS lub CAS pod DLSS, własne RCAS FSR pod FSR, brak z upscalerem gry.
+Silent while another window is in front.	Cisza, gdy na wierzchu jest inne okno.
+Skip intro videos	Pomiń filmy wprowadzające
+Small object cull size	Próg ukrywania małych obiektów
+Soft shadows	Miękkie cienie
+Speakers	Głośniki
+Subsurface scattering	Rozpraszanie podpowierzchniowe
+Sun screen-space shadows	Cienie słoneczne w przestrzeni ekranu
+Sun shadow quality	Jakość cieni słonecznych
+Sync interval	Interwał synchronizacji
+Tab	Karta
+Takes effect at once.	Działa od razu.
+Takes effect at once: the title makes its renderer's resources again.	Działa od razu; obraz na chwilę się przeładuje.
+Takes effect at the next start ({0}).	Zadziała przy następnym uruchomieniu gry.
+Temporal anti-aliasing	Czasowe wygładzanie krawędzi (TAA)
+Tessellation	Teselacja
+Texture LOD bias	Przesunięcie poziomu mipmap
+Texture detail	Szczegółowość tekstur
+Texture distance, HD models	Zasięg tekstur, modele HD
+Texture distance, all	Zasięg tekstur, wszystkie
+Texture distance, buildings	Zasięg tekstur, budynki
+Texture distance, distant	Zasięg tekstur, odległe obiekty
+Texture distance, far 1	Zasięg tekstur, daleki plan 1
+Texture distance, far 2	Zasięg tekstur, daleki plan 2
+Texture distance, far 3	Zasięg tekstur, daleki plan 3
+Texture distance, far 4	Zasięg tekstur, daleki plan 4
+Texture distance, high mat.	Zasięg tekstur, materiały wysokiej jakości
+Texture distance, lone HD	Zasięg tekstur, pojedyncze modele HD
+Texture distance, low mat.	Zasięg tekstur, materiały niskiej jakości
+Texture distance, medium mat.	Zasięg tekstur, materiały średniej jakości
+Texture distance, objects	Zasięg tekstur, obiekty
+Texture level bias	Przesunięcie LOD tekstur
+Texture quality	Jakość tekstur
+Texture streaming quality	Jakość strumieniowania tekstur
+Texture upgrades a frame	Ulepszenia tekstur na klatkę
+The mouse turns the camera, its buttons zoom and the wheel moves through the options.	Mysz obraca kamerę, jej przyciski przybliżają i oddalają, a kółko przechodzi po opcjach.
+Time-of-day quality	Jakość efektów pory dnia
+Tinted see-through shadows	Kolorowe przezroczyste cienie
+To desktop	Do pulpitu
+Toggle / Edit	Zmień
+Toggle landing gear while piloting. This key takes priority over Quick Throw.	Wysuwa lub chowa podwozie podczas pilotowania. Ten klawisz ma pierwszeństwo przed szybkim rzutem.
+Traffic density	Natężenie ruchu
+Transfer queues	Kolejki transferu
+Tree quality	Jakość drzew
+Tree tessellation	Teselacja drzew
+Untested	Nietestowane
+Up	W górę
+Upscaler	Skalowanie obrazu
+Upscaler mode	Tryb skalowania
+Upscaler sharpening	Wyostrzanie po skalowaniu
+Variable-rate shading	Cieniowanie o zmiennej częstotliwości
+Vehicle detail bias	Przesunięcie LOD pojazdów
+Vehicle texture limit	Limit tekstur pojazdów
+View	Widok
+Vignette	Winieta
+Volume	Głośność
+Volumetric full resolution	Efekty wolumetryczne w pełnej rozdzielczości
+Volumetric lighting quality	Jakość oświetlenia wolumetrycznego
+Volumetrics quality	Jakość efektów wolumetrycznych
+Water lighting quality	Jakość oświetlenia wody
+Water quality	Jakość wody
+Water reflection height	Wysokość odbić na wodzie
+Water reflection width	Szerokość odbić na wodzie
+Water screen-space reflection	Odbicia na wodzie w przestrzeni ekranu
+Water simulation quality	Jakość symulacji wody
+Water tessellation	Teselacja wody
+Water wave simulation	Symulacja fal
+Weapon texture limit	Limit tekstur broni
+Window mode	Tryb wyświetlania
+Windows default	Domyślne w Windows
+adapter	karta
+balanced	zrównoważony
+borderless	bez ramek
+close background apps	zamknij inne programy
+default	domyślne
+default ({0})	domyślne ({0})
+enable Frame Gen or lower DLSS mode	włącz Frame Generation lub obniż tryb DLSS
+full	pełna
+high	wysokie
+live	od razu
+low	niskie
+lower DLSS mode or resolution	obniż tryb DLSS lub rozdzielczość
+measuring...	mierzenie...
+medium	średnie
+native	natywna
+off	wył.
+on	wł.
+performance	wydajność
+quality	jakość
+raise cap in F10	zwiększ limit w F10
+reset	przeładuje
+title	domyślne gry
+title ({0})	domyślne gry ({0})
+ultra performance	ultra wydajność
