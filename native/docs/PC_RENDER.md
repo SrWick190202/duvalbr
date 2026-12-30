@@ -272,7 +272,7 @@ wait longest. The texels lie in the depth texture between lists, so nothing is l
 have the texels first and stay twice as long (up to sixteen times). A recorder that named them in a barrier holds them, and then they stay. What
 went waits for its frames like a texture that was given up, because lists on their way may have copies of the views.
 
-When Windows has moved memory out or file textures occupy system memory, the renderer also checks for unused twins at normal pressure.
+With the experimental `LARP_PC_COOL_TEX=1`, when Windows has moved memory out or file textures occupy system memory, the renderer also checks for unused twins at normal pressure.
 It can retire the first scratch copy after 600 frames without writes. A recreated copy keeps the full backoff above.
 This path uses the same recorder checks and six-frame retirement queue. It never discards the original depth texture.
 
@@ -1154,15 +1154,22 @@ smaller one has the limits above.
 
 * At that line memory counts as short for what is only kept (`limit::counted`): empty heaps, textures nobody shows, what stands in for depth textures. The
   effects of the picture do not go by it.
-* When 128 MiB and more were outside for two seconds, textures of the files go beside the card, as with `LARP_RRB=1`, until all else has room, and for a
-  minute after the last time. The log reports both the capacity of those heaps and the bytes occupied in them.
+* When both counters show at least 128 MiB outside for two seconds, the worker can place file textures in system memory to make room for render targets
+  and ray tracing. Missing readings interrupt the two-second check. Automatic displacement stops when the counters clear. For one minute after the
+  last sustained spill, another confirmed displacement of at least 64 MiB can trigger the policy immediately. Manual placement remains independent.
+  Before adding a heap automatically, the worker checks for 2 GiB of available RAM and commit and 512 MiB of shared GPU budget remaining after allocation.
+  The log reports both the capacity of those heaps and the bytes occupied in them.
 * **Returning file textures.** The worker can use an existing local hole without growing the allocation. With no reported Windows spill it can also
   start a return after a second of sufficient room above the spill reserve. A 4 MiB heap needs 8 MiB available and a 32 MiB heap needs 48 MiB.
   With 128 MiB beyond the heap size it can start immediately. The worker checks again before growing. A failed placement leaves the original in place.
-  Copies retain the format, dimensions and mip levels. The original stays alive until the copy finishes.
-* **Priority of idle targets.** Windows gets a low priority request for eligible engine textures of at least 1 MiB after 600 frames without tracked use,
+  Copies retain the format, dimensions and mip levels. The original stays alive until the copy finishes. When Windows has restored all the displaced bytes,
+  the recovery pass stops selecting new heaps.
+* **Priority of idle targets.** Default play keeps the original priorities. With `LARP_PC_COOL_TEX=1`, Windows gets a low priority request for eligible engine textures of at least 1 MiB after 600 frames without tracked use,
   minimum after 3,600, and high again on reuse. A successful request is a hint. The counters measure total displacement and cannot identify individual
-  resources. The log shows accepted priority changes and failures separately. `LARP_PC_COOL_TEX=0` disables priority changes and early scratch retirement.
+  resources. Priority estimates are for diagnostics only. Subtracting them from the measured spill could prevent the worker from acting even after several
+  minutes of pressure. DXGI already counts displaced memory once. The log shows accepted priority changes and failures separately.
+  Priority changes and early scratch retirement are off by default. In one 11-minute session with both enabled the renderer discarded 84 scratch
+  copies and had to create 60 again. This recorded workload does not isolate the effect on frame rate.
 
 `LARP_PC_VRAM_EDGE=0`: Windows' budget and the older counter alone. The log's line about the card's memory ends with "it holds N of ours".
 

@@ -860,7 +860,10 @@ impl Card {
             // SAFETY: a plain creation.
             unsafe { self.device.CreateHeap(&desc, &mut heap) }.map(|()| heap)
         };
-        let ordinary = (full && limit::ordinary_has(size)).then(|| make(limit::ordinary()).ok().flatten()).flatten();
+        // Only check the shared GPU budget when an automatic spill needs a new heap.
+        // Existing holes and the player's explicit placement policy keep their fast paths.
+        let fits = || if super::edge::careful() { limit::room_for_tiles(size) } else { limit::ordinary_has(size) };
+        let ordinary = (full && fits()).then(|| make(limit::ordinary()).ok().flatten()).flatten();
         let beside = ordinary.is_some();
         let heap = match ordinary {
             Some(heap) => Some(heap),
@@ -3661,6 +3664,17 @@ mod tests {
         assert!(fetch_back_step(moving, 0, outside, room - HEAP[1] + 1, room, false).is_some_and(|(s, left)| matches!(s, Back::No) && left == outside));
         assert!(fetch_back_step(moving, 0, outside, room - (2 << 30), room, true).is_none());
     }
+
+    #[test]
+    fn recovery_stops_selecting_heaps_when_windows_has_brought_everything_back() {
+        let room = 10_702 << 20;
+        let used = 9000 << 20;
+        let since = Instant::now();
+        let moving = Back::Moving(since, 455 << 20);
+        assert!(fetch_back_step(moving, 0, 0, used, room, true)
+            .is_some_and(|(state, _)| matches!(state, Back::Over(_, n) if n == 455 << 20)));
+        assert!(fetch_back_step(moving, 0, 455 << 20, used, room, true).is_none());
+    }
 }
 
 /// `LARP_PC_RECOVERY_FIRST=0`: textures that move out of memory Windows took away wait behind the moves that only close holes, as before.
@@ -3678,6 +3692,9 @@ fn fetch_back_step(now: Back, stayed: u64, outside: u64, used: u64, room: u64, b
         Back::No => (Back::No, stayed.min(outside)),
         Back::Wanted(_) if !wanted(stayed) => (Back::No, stayed),
         Back::Wanted(since) if since.elapsed() >= STEADY => (Back::Moving(Instant::now(), outside), stayed),
+        // Finish the heap already in flight. Do not re-create every remaining file texture
+        // after Windows has already restored the displaced bytes.
+        Back::Moving(_, before) if outside == 0 => (Back::Over(Instant::now(), before), stayed),
         Back::Moving(_, _) if abort => (Back::No, outside),
         Back::Over(at, _) if at.elapsed() >= STEADY => (Back::No, outside),
         _ => return None,

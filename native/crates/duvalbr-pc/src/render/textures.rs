@@ -75,17 +75,18 @@ const STAND_INS: [(u32, u32); 3] = [(86, 28), (115, 28), (67, 10)];
 
 /// The first frames, in which the game makes what it has for good.
 const REST_START: u64 = 600;
-/// A large target nothing used for so many frames is given back ([`Textures::rest`]), and so often that is looked for.
-/// So many frames nothing drew into one or wrote it, and it counts less than all else on the card; after so many, least of all ([`Textures::cool`]).
+/// Experimental priority changes after this many frames without a tracked use ([`Textures::cool`]).
 const COOL: u64 = 600;
 const COLD: u64 = 3600;
 /// Smaller ones are not worth a call.
 const COOLS: u64 = 1 << 20;
+/// A large target nothing used for so many frames is given back ([`Textures::rest`]), and so often that is looked for.
 const REST_IDLE: u64 = 300;
 const REST_LOOK: u64 = 30;
 
-/// `LARP_PC_RENDER_IDLE_TARGETS=1`: opt-in release of idle 4K targets (off by default because persistent-descriptor sampling is not tracked on the CPU).
-fn asked_to_rest(said: Option<&str>) -> bool {
+/// Persistent descriptors may still sample a texture that looks idle to the CPU.
+/// Both changing its priority and releasing idle 4K targets require explicit opt-in.
+fn opted_in(said: Option<&str>) -> bool {
     said.is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "on" | "true" | "yes"))
 }
 
@@ -1125,7 +1126,7 @@ pub(crate) struct Textures {
     frame: AtomicU64,
     cools: bool,
     priority: Mutex<()>,
-    /// Opted in ([`asked_to_rest`]).
+    /// Opted in ([`opted_in`]).
     pub(crate) rest_targets: bool,
     /// Those that may be given back when idle, by their objects.
     resting: Mutex<Vec<(usize, Weak<Tex>)>>,
@@ -1157,6 +1158,8 @@ pub(crate) struct Counts {
     /// So often one was to count less, and as much as before again.
     cooled: AtomicU64,
     warmed: AtomicU64,
+    /// Diagnostic estimate only. Priority changes say nothing about physical residency.
+    low_priority_bytes: AtomicU64,
     priority_failed: AtomicU64,
     /// Depth textures that got twins, those of them that got them again, and those that got none for want of memory.
     pub(crate) twins: AtomicU64,
@@ -1246,9 +1249,10 @@ impl Textures {
             room: OnceLock::new(),
             in_vain: Mutex::default(),
             frame: AtomicU64::new(0),
-            cools: on("LARP_PC_COOL_TEX"),
+            // Early retirement led to 60 scratch re-creations in the first 11 minutes of a 12 GB run.
+            cools: opted_in(std::env::var("LARP_PC_COOL_TEX").ok().as_deref()),
             priority: Mutex::new(()),
-            rest_targets: asked_to_rest(std::env::var("LARP_PC_RENDER_IDLE_TARGETS").ok().as_deref()),
+            rest_targets: opted_in(std::env::var("LARP_PC_RENDER_IDLE_TARGETS").ok().as_deref()),
             resting: Mutex::default(),
             rested: OnceLock::new(),
             born: OnceLock::new(),
@@ -2090,6 +2094,11 @@ impl Textures {
     /// Something uses it in this frame.
     #[inline]
     pub(crate) fn used(&self, t: &Tex) {
+        // The default path has no consumer for a target's last-use stamp. Scratch copies
+        // track writes separately in Beside. Still restore a previously lowered priority.
+        if !self.cools && !t.rests && t.cools.load(Relaxed) == 0 {
+            return;
+        }
         let now = self.frame.load(Relaxed);
         // (Written only when it changes: many threads ask for the same ones.)
         if t.used.load(Relaxed) != now {
@@ -2132,7 +2141,7 @@ impl Textures {
                 cool += t.own_bytes;
             }
         }
-        super::edge::set_cool(cool);
+        self.counts.low_priority_bytes.store(cool, Relaxed);
     }
 
     fn counts_as(&self, t: &Tex, how: u8) {
@@ -2282,7 +2291,7 @@ impl Textures {
         let away = self.cools && (limit::files_away() || super::strayed::bytes() >= super::strayed::WORTH_A_WORD);
         self.trim(now, limit::pressure(), away);
         self.cool(now);
-        if now % REST_LOOK == 0 {
+        if self.rest_targets && now % REST_LOOK == 0 {
             self.rest(now);
         }
     }
@@ -2386,7 +2395,7 @@ impl Textures {
             held.len(),
             held_bytes >> 20,
             c.outlived.load(Relaxed),
-            super::edge::cool() >> 20,
+            c.low_priority_bytes.load(Relaxed) >> 20,
             c.cooled.load(Relaxed),
             c.warmed.load(Relaxed),
             c.priority_failed.load(Relaxed)
@@ -3395,6 +3404,27 @@ mod tests {
         assert_eq!(t.beside.as_ref().unwrap().refused.load(Relaxed), 0);
     }
 
+    #[test]
+    fn normal_play_keeps_recent_depth_copies_and_skips_idle_priority_work() {
+        let Some(gpu) = Gpu::get() else { return };
+        let mut all = Textures::with_async_drop(&gpu.device, false).unwrap();
+        all.thrift = Thrift { lazy: true, evict: true };
+        all.cools = opted_in(None);
+        let a = all.of(1, &DEEP).unwrap();
+        assert!(all.to_write(1, &a));
+        let stamp = a.used.load(Relaxed);
+        all.frame.store(COOL, Relaxed);
+        all.used(&a);
+        all.cool(COOL);
+        all.trim(COOL, Pressure::Tight, false);
+        assert_eq!(a.used.load(Relaxed), stamp);
+        assert_eq!(all.counts.cooled.load(Relaxed), 0);
+        assert!(a.twins().is_some());
+        all.frame.store(IDLE, Relaxed);
+        all.trim(IDLE, Pressure::Tight, false);
+        assert!(a.twins().is_none());
+    }
+
     /// What nothing drew into for long counts less, and as much as before with the next that does. It stays the same texture.
     #[test]
     fn what_nothing_drew_into_for_long_counts_less_until_something_does() {
@@ -3416,11 +3446,13 @@ mod tests {
         assert_eq!(how(&a), 0, "between two looks");
         at(COOL);
         assert_eq!((how(&a), how(&b)), (1, 0));
+        assert_eq!(all.counts.low_priority_bytes.load(Relaxed), a.own_bytes);
         // Asked for again: at once, not with the next look.
         assert!(Arc::ptr_eq(&a, &all.get(1).unwrap()));
         assert_eq!(how(&a), 0);
         at(COOL + COLD);
         assert_eq!((how(&a), how(&b)), (2, 2));
+        assert_eq!(all.counts.low_priority_bytes.load(Relaxed), a.own_bytes + b.own_bytes);
         assert_eq!([&all.counts.cooled, &all.counts.warmed].map(|n| n.load(Relaxed)), [3, 1]);
         all.cools = false;
         all.get(1).unwrap();
@@ -3668,8 +3700,8 @@ mod tests {
         for other in [shape(3839, 2160, 1, TARGET), shape(3840, 2159, 1, TARGET), shape(4096, 4096, 1, TARGET), shape(3840, 2160, 2, TARGET), shape(3840, 2160, 1, 0)] {
             assert!(!may_rest(&other, false, REST_START), "{other:?}");
         }
-        assert!(asked_to_rest(Some("1")) && asked_to_rest(Some("on")) && asked_to_rest(Some(" true ")));
-        assert!(!asked_to_rest(None) && !asked_to_rest(Some("")) && !asked_to_rest(Some("0")) && !asked_to_rest(Some(" 0 ")));
+        assert!(opted_in(Some("1")) && opted_in(Some("on")) && opted_in(Some(" true ")));
+        assert!(!opted_in(None) && !opted_in(Some("")) && !opted_in(Some("0")) && !opted_in(Some(" 0 ")));
     }
 
     fn cases_first() -> [u32; 14] {

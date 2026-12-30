@@ -27,7 +27,7 @@ const GUARD: u64 = 96 * MIB;
 /// With so much outside for so long, textures of the files make room for the rest.
 const HARMS: u64 = 128 * MIB;
 const HARMS_MS: u64 = 2_000;
-/// They go on doing so for so long after the last time.
+/// A new spill during this time can be handled without waiting another two seconds.
 const CAREFUL_MS: u64 = 60_000;
 
 /// One look: bytes that all programs have on the card and that this one has there, what Direct3D counts as this one's, and how much more of the PC's
@@ -38,8 +38,6 @@ pub(super) struct Look {
     pub(super) ours: u64,
     pub(super) counted: u64,
     pub(super) beside: u64,
-    /// So much of this one's counts less than the rest: Windows is to put that out first ([`super::textures::Textures`]).
-    pub(super) cool: u64,
 }
 
 #[derive(Debug)]
@@ -65,14 +63,28 @@ pub(super) struct Says {
     pub(super) careful: bool,
 }
 
+impl Says {
+    /// Remember recent pressure, but do not keep pushing textures into system RAM on
+    /// a clear card. In a 12 GB run those heaps grew from 904 to 1,700 MiB after recovery.
+    fn needs_room(self) -> bool {
+        self.careful && self.outside >= OUTSIDE
+    }
+}
+
 impl Edge {
     pub(super) fn of(card: u64) -> Edge {
         let whole = if card >= LARGE { card - (card / 8).max(1280 * MIB) } else { card };
         Edge { card, whole, seen: false, usual: None, outside: 0, since: None, careful: None }
     }
 
+    /// The next pair of valid readings must establish sustained pressure again.
+    pub(super) fn missed(&mut self) {
+        self.since = None;
+    }
+
     pub(super) fn look(&mut self, now: u64, l: Look) -> Says {
         if self.card < LEAST || l.all == 0 || l.ours == 0 || l.counted == 0 {
+            self.missed();
             return Says::default();
         }
         let differs = l.counted as i64 - l.ours as i64;
@@ -89,7 +101,9 @@ impl Edge {
                 self.whole = l.all.saturating_sub(GUARD);
                 self.seen = true;
             }
-            if outside.saturating_sub(l.cool) >= HARMS {
+            // Both counters agree these bytes are outside. Priority hints cannot tell us which
+            // resources moved. Subtracting all low-priority targets hid sustained spills.
+            if outside >= HARMS {
                 if now.saturating_sub(*self.since.get_or_insert(now)) >= HARMS_MS {
                     self.careful = Some(now);
                 }
@@ -110,21 +124,6 @@ impl Edge {
 
 static EDGE: AtomicU64 = AtomicU64::new(0);
 static CAREFUL: AtomicBool = AtomicBool::new(false);
-static COOL: AtomicU64 = AtomicU64::new(0);
-
-/// So many bytes of pictures nothing drew into for long.
-pub(super) fn cool() -> u64 {
-    COOL.load(Relaxed)
-}
-
-pub(super) fn set_cool(bytes: u64) {
-    COOL.store(bytes, Relaxed);
-}
-
-/// Of what lies outside, so much is more than that.
-pub(super) fn harms(outside: u64) -> u64 {
-    outside.saturating_sub(cool())
-}
 
 /// `LARP_PC_VRAM_EDGE=0`: Windows' budget alone, as before.
 pub(super) fn on() -> bool {
@@ -134,11 +133,12 @@ pub(super) fn on() -> bool {
 
 pub(super) fn publish(says: Says) {
     EDGE.store(says.edge, Relaxed);
-    if CAREFUL.swap(says.careful, Relaxed) != says.careful {
+    let needs_room = says.needs_room();
+    if CAREFUL.swap(needs_room, Relaxed) != needs_room {
         tracing::info!(
             "PC renderer: the card is full with {} MiB of ours: textures of the files {}",
             says.edge >> 20,
-            if says.careful { "make room for what is drawn into and for rays" } else { "come back to it as there is room" }
+            if needs_room { "make room for what is drawn into and for rays" } else { "come back to it as there is room" }
         );
     }
 }
@@ -148,15 +148,15 @@ pub(super) fn bytes() -> u64 {
     EDGE.load(Relaxed)
 }
 
-/// Memory went out of the card for a while: textures of the files are to lie beside it rather than what Windows would choose.
+/// Windows still has memory outside after sustained pressure.
 pub(super) fn careful() -> bool {
     CAREFUL.load(Relaxed)
 }
 
 /// `used` of `room` bytes, where memory counts as short with `free` left: as much more as brings that line to where the card is full. What went out
-/// because it counts less takes no room there, though Direct3D counts it.
+/// still needs a place if Windows brings it back. DXGI includes it once already.
 pub(super) fn counted(used: u64, room: u64, free: u64) -> u64 {
-    used.saturating_sub(super::strayed::bytes().min(cool())).saturating_add(more(room, free, bytes()))
+    used.saturating_add(more(room, free, bytes()))
 }
 
 fn more(room: u64, free: u64, edge: u64) -> u64 {
@@ -170,7 +170,7 @@ mod tests {
     const CARD: u64 = 11_943 * MIB;
 
     fn look(all: u64, ours: u64, counted: u64) -> Look {
-        Look { all: all * MIB, ours: ours * MIB, counted: counted * MIB, beside: u64::MAX, cool: 0 }
+        Look { all: all * MIB, ours: ours * MIB, counted: counted * MIB, beside: u64::MAX }
     }
 
     /// The numbers of an RTX 5070, as they came.
@@ -247,17 +247,49 @@ mod tests {
         assert!(!e.look(63_000, look(9000, 7608, 7600)).careful);
     }
 
-    /// What nothing drew into for long may lie outside for as long as it likes.
     #[test]
-    fn what_counts_less_does_no_harm_outside() {
+    fn a_clear_card_stops_automatic_spill_but_a_relapse_can_act_immediately() {
         let mut e = Edge::of(CARD);
-        e.look(0, look(9000, 7608, 7600));
-        let of = |cool: u64| Look { cool: cool * MIB, ..look(10_300, 8900, 9900) };
-        for now in [1000, 4000, 7000] {
-            let says = e.look(now, of(900));
-            assert_eq!((says.outside / MIB, says.edge / MIB, says.careful), (1008, 8900 - 96, false));
+        let clear = look(9000, 7600, 7600);
+        let spill = look(10_300, 8900, 9200);
+        e.look(0, clear);
+        assert!(!e.look(250, spill).needs_room());
+        assert!(e.look(2250, spill).needs_room());
+        let restored = e.look(2500, clear);
+        assert!(restored.careful && !restored.needs_room());
+        assert!(!e.look(2750, look(10_300, 8900, 8963)).needs_room());
+        assert!(e.look(3000, spill).needs_room());
+        assert!(!e.look(3250, clear).needs_room());
+        assert!(!e.look(62_250, spill).needs_room());
+    }
+
+    /// The 12 GB run had 455 MiB outside while over 700 MiB had low priority.
+    /// A priority hint is neither a residency reading nor free memory.
+    #[test]
+    fn sustained_spill_is_observed_even_with_idle_targets() {
+        let mut e = Edge::of(CARD);
+        e.look(0, look(9000, 7600, 7600));
+        let sample = Look { beside: 455 * MIB, ..look(10_390, 9402, 9857) };
+        for now in (250..=2250).step_by(250) {
+            let says = e.look(now, sample);
+            assert_eq!(says.outside, 455 * MIB);
+            assert_eq!(says.careful, now == 2250);
         }
-        assert!(!e.look(8000, of(800)).careful && e.look(10_000, of(800)).careful);
+    }
+
+    #[test]
+    fn noise_and_missing_readings_break_the_two_second_streak() {
+        let mut e = Edge::of(CARD);
+        e.look(0, look(9000, 7600, 7600));
+        let full = look(10_300, 8900, 9028);
+        assert!(!e.look(250, full).careful);
+        assert!(!e.look(2000, look(10_300, 8900, 9027)).careful);
+        assert!(!e.look(2250, full).careful);
+        e.missed();
+        assert!(!e.look(5000, full).careful);
+        assert!(!e.look(6000, look(0, 0, 0)).careful);
+        assert!(!e.look(7000, full).careful);
+        assert!(e.look(9000, full).careful);
     }
 
     #[test]

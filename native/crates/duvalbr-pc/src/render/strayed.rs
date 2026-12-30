@@ -47,15 +47,21 @@ fn watch(luid: LUID) {
         if counter.is_none() {
             counter = Counter::of(luid);
         }
-        let Some(([shared, ours, all], [counted, _, beside])) = counter.as_ref().and_then(Counter::read).zip(card::memory()) else { continue };
+        let Some(([shared, ours, all], [counted, _, beside])) = counter.as_ref().and_then(Counter::read).zip(card::memory()) else {
+            if let Some(full) = &mut full {
+                full.missed();
+            }
+            continue;
+        };
         let mut strayed = outside(shared, beside, &mut usual);
-        if let Some(full) = &mut full
-            && ours != 0
-            && all != 0
-        {
-            let says = full.look(began.elapsed().as_millis() as u64, edge::Look { all, ours, counted, beside: strayed, cool: edge::cool() });
-            edge::publish(says);
-            strayed = says.outside;
+        if let Some(full) = &mut full {
+            if ours != 0 && all != 0 && counted != 0 {
+                let says = full.look(began.elapsed().as_millis() as u64, edge::Look { all, ours, counted, beside: strayed });
+                edge::publish(says);
+                strayed = says.outside;
+            } else {
+                full.missed();
+            }
         }
         BYTES.store(strayed, Relaxed);
     }
