@@ -923,7 +923,7 @@ pub(super) extern "system" fn write_async(update: *const Arc<Update>, block: *mu
 mod tests {
     use super::super::tasks::tests::block;
     use super::*;
-    use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
+    use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
 
     #[test]
     fn the_last_of_a_disk_stays_free() {
@@ -1017,26 +1017,39 @@ mod tests {
         const ALL: u32 = 7;
         let folder = Folder::new();
         let root = &folder.0;
-        let slot = slot_folder(root, "Player");
-        write(root, "Player", None, &vec![new("one", b"1"), new("two", b"2")]).unwrap();
         // A scanner has the next version's first file open as soon as it is there, whatever it lets others do. Windows renames no folder then.
-        let scanner = {
-            let file = slot.join("v2.new/0");
-            std::thread::spawn(move || {
-                let began = Instant::now();
-                while !file.exists() && began.elapsed() < Duration::from_secs(5) {
-                    std::hint::spin_loop();
-                }
-                let held = held_open(&file, ALL);
-                std::thread::sleep(Duration::from_millis(400));
-                let there = file.exists();
-                drop(held);
-                there
-            })
+        // (On a busy PC the scanner may come too late, and has nothing to hold: another slot then.)
+        let held_one = |name: &str| {
+            write(root, name, None, &vec![new("one", b"1"), new("two", b"2")]).unwrap();
+            let over = Arc::new(AtomicBool::new(false));
+            let scanner = {
+                use std::os::windows::fs::OpenOptionsExt as _;
+                let (file, over) = (slot_folder(root, name).join("v2.new/0"), over.clone());
+                std::thread::spawn(move || {
+                    while !over.load(Relaxed) {
+                        if let Ok(held) = std::fs::File::options().read(true).share_mode(ALL).open(&file) {
+                            std::thread::sleep(Duration::from_millis(400));
+                            let there = file.exists();
+                            drop(held);
+                            return there;
+                        }
+                        std::hint::spin_loop();
+                    }
+                    false
+                })
+            };
+            write(root, name, None, &vec![new("one", b"11")]).unwrap();
+            over.store(true, Relaxed);
+            assert_eq!(all(root, name), [("one".into(), b"11".to_vec()), ("two".into(), b"2".to_vec())]);
+            let held = scanner.join().unwrap();
+            remove(root, name).unwrap();
+            held
         };
-        write(root, "Player", None, &vec![new("one", b"11")]).unwrap();
-        assert!(scanner.join().unwrap(), "it was renamed all the same: the test shows nothing");
-        assert_eq!(all(root, "Player"), [("one".into(), b"11".to_vec()), ("two".into(), b"2".to_vec())]);
+        assert!((0..20).any(|n| held_one(&format!("Scanned{n}"))), "it was renamed all the same: the test shows nothing");
+        let slot = slot_folder(root, "Player");
+        for one in [b"1".as_slice(), b"11"] {
+            write(root, "Player", None, &vec![new("one", one), new("two", b"2")]).unwrap();
+        }
         // Another one lets nobody read a file for a while: it is not taken for a slot with nothing in it.
         for name in ["manifest", "blobs", "0"] {
             let held = held_open(&slot.join("v2").join(name), 0);

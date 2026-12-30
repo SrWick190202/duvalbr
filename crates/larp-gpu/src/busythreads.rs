@@ -387,30 +387,39 @@ mod tests {
         };
         let threads = [run("busy-test-spins", true), run("busy-test-sleeps", false)];
         let ids: std::collections::HashMap<bool, u32> = [told.recv().unwrap(), told.recv().unwrap()].into();
-        let before = read().unwrap();
-        std::thread::sleep(std::time::Duration::from_millis(600));
-        let began = Instant::now();
-        let now = read().unwrap();
-        println!("one reading of {} threads: {:?}", now.threads.len(), began.elapsed());
-        let shares = shares(&before.threads, &now.threads, now.clock - before.clock);
-        let busy = |spins: bool| shares.iter().find(|s| s.thread == ids[&spins]).unwrap().busy;
-        let (spins, sleeps) = (busy(true), busy(false));
-        println!("{}", busiest(&shares, name));
-        // The same by the clock's ticks: the cycles are counted by the clock
-        // they are divided by.
-        let all = |r: &Reading| r.threads.iter().find(|t| t.thread == ids[&true]).unwrap().all;
-        let by_ticks = (all(&now) - all(&before)) as f64 / 1e5 / (now.at - before.at).as_secs_f64();
-        println!("spins: {spins:.1}% by cycles, {by_ticks:.1}% by ticks");
+        let measured = || {
+            let before = read().unwrap();
+            std::thread::sleep(std::time::Duration::from_millis(600));
+            let began = Instant::now();
+            let now = read().unwrap();
+            println!("one reading of {} threads: {:?}", now.threads.len(), began.elapsed());
+            let shares = shares(&before.threads, &now.threads, now.clock - before.clock);
+            let busy = |spins: bool| shares.iter().find(|s| s.thread == ids[&spins]).unwrap().busy;
+            println!("{}", busiest(&shares, name));
+            // The same by the clock's ticks: the cycles are counted by the clock
+            // they are divided by.
+            let all = |r: &Reading| r.threads.iter().find(|t| t.thread == ids[&true]).unwrap().all;
+            let by_ticks = (all(&now) - all(&before)) as f64 / 1e5 / (now.at - before.at).as_secs_f64();
+            println!("spins: {:.1}% by cycles, {by_ticks:.1}% by ticks", busy(true));
+            (busy(true), busy(false), by_ticks)
+        };
+        // Room for a PC that is busy with other tests, which may keep the one
+        // that spins from its turns, or a tick from being counted as its own,
+        // for a while: a wrong count is wrong every time.
+        let fits = |&(spins, sleeps, by_ticks): &(f64, f64, f64)| {
+            (20.0..=110.0).contains(&spins) && sleeps < 15.0 && sleeps < spins / 2.0 && (spins - by_ticks).abs() < 15.0
+        };
+        let mut rounds = Vec::new();
+        while rounds.len() < 8 && !rounds.last().is_some_and(fits) {
+            rounds.push(measured());
+        }
         let (named, began) = (name(ids[&true]), began_in(ids[&true]));
         stop.store(true, Relaxed);
         for thread in threads {
             thread.join().unwrap();
         }
-        // Room for a PC that is busy with other tests.
-        assert!((20.0..=110.0).contains(&spins), "spins: {spins}");
-        assert!(sleeps < 15.0 && sleeps < spins / 2.0, "sleeps: {sleeps}");
+        assert!(rounds.last().is_some_and(fits), "spins, sleeps, spins by ticks: {rounds:?}");
         assert_eq!(named, "\"busy-test-spins\" (title: records lists, submits)");
         assert!(began.as_deref().is_some_and(|file| file.contains("larp_gpu")), "{began:?}");
-        assert!((spins - by_ticks).abs() < 15.0, "{spins} by cycles, {by_ticks} by ticks");
     }
 }

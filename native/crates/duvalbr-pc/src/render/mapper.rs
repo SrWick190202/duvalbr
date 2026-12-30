@@ -298,6 +298,13 @@ fn disjoint(rows: &[(usize, usize, Row)], groups: &mut Groups, mut issue: impl F
 
 impl Mapper {
     pub(crate) fn new(device: &ID3D12Device) -> Result<Arc<Mapper>, String> {
+        let made = Self::made(device)?;
+        #[cfg(test)]
+        tests::listed(device, &made, None);
+        Ok(made)
+    }
+
+    fn made(device: &ID3D12Device) -> Result<Arc<Mapper>, String> {
         // SAFETY: plain creations.
         let (queue, fence) = unsafe {
             let desc = D3D12_COMMAND_QUEUE_DESC { Type: D3D12_COMMAND_LIST_TYPE_COPY, ..Default::default() };
@@ -334,8 +341,6 @@ impl Mapper {
             lock_us: AtomicU64::new(0),
             submit_us: AtomicU64::new(0),
         });
-        #[cfg(test)]
-        tests::ALL.lock().unwrap_or_else(|e| e.into_inner()).push((Interface::as_raw(device) as usize, Arc::downgrade(&made)));
         Ok(made)
     }
 
@@ -718,14 +723,28 @@ pub(super) mod tests {
     use super::super::testgpu::Gpu;
     use super::*;
 
-    /// Every mapper there is, with its device.
-    pub(super) static ALL: Mutex<Vec<(usize, Weak<Mapper>)>> = Mutex::new(Vec::new());
+    /// Every mapper there is, with its device, and the one queue that waits for it where not all do.
+    static ALL: Mutex<Vec<(usize, Option<usize>, Weak<Mapper>)>> = Mutex::new(Vec::new());
+
+    pub(super) fn listed(device: &ID3D12Device, made: &Arc<Mapper>, only: Option<&ID3D12CommandQueue>) {
+        let entry = (device.as_raw() as usize, only.map(|q| q.as_raw() as usize), Arc::downgrade(made));
+        ALL.lock().unwrap_or_else(|e| e.into_inner()).push(entry);
+    }
+
+    /// One that only this test's queue waits for. The tests all get the same device from Windows: the others' queues would wait for it too, which
+    /// counts with it and takes what is written down to the queue.
+    fn of_our_own(gpu: &Gpu) -> Arc<Mapper> {
+        let made = Mapper::made(&gpu.device).expect("a mapper");
+        listed(&gpu.device, &made, Some(&gpu.queue));
+        made
+    }
 
     /// The tests' lists run on queues of their own. Those wait for the mappers of their device, as the renderer's do for theirs.
     pub(in super::super) fn before(device: &ID3D12Device, queue: &ID3D12CommandQueue) {
         let mut all = ALL.lock().unwrap_or_else(|e| e.into_inner());
-        all.retain(|(_, m)| m.strong_count() > 0);
-        for m in all.iter().filter(|(d, _)| *d == device.as_raw() as usize).filter_map(|(_, m)| m.upgrade()) {
+        all.retain(|(.., m)| m.strong_count() > 0);
+        let (device, us) = (device.as_raw() as usize, queue.as_raw() as usize);
+        for m in all.iter().filter(|(d, only, _)| *d == device && only.is_none_or(|q| q == us)).filter_map(|(.., m)| m.upgrade()) {
             m.before(queue).expect("a wait");
         }
     }
@@ -856,7 +875,7 @@ pub(super) mod tests {
         assert_eq!(joined(20, 8, 11, 8), None);
         assert_eq!(joined(20, 8, 29, 8), None);
         let Some(gpu) = Gpu::get() else { return };
-        let m = Mapper::new(&gpu.device).unwrap();
+        let m = of_our_own(&gpu);
         let buffer = || super::super::testgpu::committed(&gpu.device, D3D12_HEAP_TYPE_DEFAULT, 64, D3D12_RESOURCE_FLAG_NONE);
         let (from, to, other) = (buffer(), buffer(), buffer());
         gpu.write_buffer(&from, 0, &[9; 64]);
@@ -874,7 +893,7 @@ pub(super) mod tests {
         use super::super::testgpu::committed;
 
         let Some(gpu) = Gpu::get() else { return };
-        let m = Mapper::new(&gpu.device).unwrap();
+        let m = of_our_own(&gpu);
         let buffer = || committed(&gpu.device, D3D12_HEAP_TYPE_DEFAULT, 64, D3D12_RESOURCE_FLAG_NONE);
         let (from, to) = (buffer(), buffer());
         gpu.write_buffer(&from, 0, &[7; 64]);
@@ -920,7 +939,7 @@ pub(super) mod tests {
 
         let Some(gpu) = Gpu::get() else { return };
         for recycle in [false, true] {
-            let mut m = Arc::into_inner(Mapper::new(&gpu.device).unwrap()).unwrap();
+            let mut m = Arc::into_inner(Mapper::made(&gpu.device).unwrap()).unwrap();
             m.recycle = recycle;
             let mut reserved: Option<ID3D12Resource> = None;
             // SAFETY: a plain creation.
@@ -977,7 +996,7 @@ pub(super) mod tests {
     fn many_rows_at_once_lie_where_they_should_and_go_again() {
         const TILE: u64 = 65536;
         let Some(gpu) = Gpu::get() else { return };
-        let m = Mapper::new(&gpu.device).expect("a mapper");
+        let m = of_our_own(&gpu);
         // SAFETY: plain creations.
         let (buffer, heap) = unsafe {
             let mut buffer: Option<ID3D12Resource> = None;

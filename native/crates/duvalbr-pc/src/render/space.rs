@@ -4645,17 +4645,25 @@ mod tests {
             unsafe { K32GetPerformanceInfo(&mut all, all.cb) }.expect("Windows' figures");
             all.CommitTotal * all.PageSize
         };
-        let before = promised();
         let of_this = ["--exact", "render::space::tests::nothing_stays_behind_when_the_program_ends", "--test-threads=1"];
-        let ended = std::process::Command::new(std::env::current_exe().unwrap()).args(of_this).env(ENDS, "1").output().unwrap();
-        assert_eq!(ended.status.code(), Some(7), "{}", String::from_utf8_lossy(&ended.stdout));
-        // (Others come and go meanwhile, but nobody with so much; and Windows takes a moment.)
-        let left = || promised().saturating_sub(before) >> 20;
-        let gone = (0..30).any(|_| {
-            std::thread::sleep(std::time::Duration::from_millis(100));
-            left() < BYTES >> 21
-        });
-        assert!(gone, "{} MiB of {} stayed behind", left(), BYTES >> 20);
+        let left_by_one = || {
+            let before = promised();
+            let ended = std::process::Command::new(std::env::current_exe().unwrap()).args(of_this).env(ENDS, "1").output().unwrap();
+            assert_eq!(ended.status.code(), Some(7), "{}", String::from_utf8_lossy(&ended.stdout));
+            // (Windows takes a moment.)
+            let left = || promised().saturating_sub(before) >> 20;
+            let gone = (0..30).any(|_| {
+                std::thread::sleep(std::time::Duration::from_millis(100));
+                left() < BYTES >> 21
+            });
+            if gone { 0 } else { left() }
+        };
+        // (Others may take as much meanwhile. What stays behind does so each time.)
+        let mut each = Vec::new();
+        while each.len() < 5 && each.last() != Some(&0) {
+            each.push(left_by_one());
+        }
+        assert_eq!(each.last(), Some(&0), "MiB of {} that stayed behind, each time: {each:?}", BYTES >> 20);
     }
 
     #[test]

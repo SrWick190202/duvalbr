@@ -299,6 +299,10 @@ mod tests {
             c.committed(of(1, n), &[1; LEAST]);
             c.loaded(of(1, n), vec![1; LEAST]);
         }
+        // (The thread that tells may get its first turn late.)
+        while lock(&HEARD).is_empty() && began.elapsed() < SOON / 2 {
+            std::thread::sleep(Duration::from_millis(1));
+        }
         assert!(!c.settle(Duration::from_millis(50)), "it is still at the first");
         assert!(began.elapsed() < SOON / 2);
         std::thread::scope(|s| {

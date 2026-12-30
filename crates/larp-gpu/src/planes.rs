@@ -751,10 +751,6 @@ mod tests {
         use windows::Win32::Graphics::Direct3D::D3D_FEATURE_LEVEL_11_0;
         use windows::Win32::Graphics::Dxgi::{CreateDXGIFactory1, IDXGIAdapter, IDXGIFactory4};
         use windows::core::Interface;
-        // One software device at a time: with several made and let go on
-        // threads of their own the process ends now and then (0xc0000005).
-        static ONE: Mutex<()> = Mutex::new(());
-        let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
         // SAFETY: every object lives through the blocking fence wait; the
         // textures are SIDE rows of SIDE texels, as are what they are filled from
         // and read into.

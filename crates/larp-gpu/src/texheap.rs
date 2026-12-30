@@ -858,6 +858,7 @@ mod tests {
         use windows::Win32::Graphics::Direct3D12::*;
         use windows::Win32::Graphics::Dxgi::Common::{DXGI_FORMAT_R8G8B8A8_UNORM, DXGI_SAMPLE_DESC};
         use windows::Win32::Graphics::Dxgi::CreateDXGIFactory1;
+        crate::testcard::alone();
         let _turn = SHIM.lock().unwrap_or_else(|e| e.into_inner());
         // SAFETY: plain DXGI and D3D12 calls; the shim's on a device and
         // allocator made here, with pointers to live locals.
@@ -976,6 +977,7 @@ mod tests {
         // The pool of textures of 1 to 4 MiB, and its heap: four of 4 MiB.
         const LARGE: u32 = 3;
         const HEAP: u64 = BLOCK_COMPACT / 2;
+        crate::testcard::alone();
         let _turn = SHIM.lock().unwrap_or_else(|e| e.into_inner());
         // SAFETY: plain DXGI and D3D12 calls; the shim's on a device and
         // allocator made here, with pointers to live locals.

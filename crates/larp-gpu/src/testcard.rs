@@ -26,7 +26,9 @@ fn software() -> Option<LUID> {
 }
 
 /// The software device is this thread's until it ends (each test has its own).
-fn alone() {
+/// A test that takes another lock as well calls this before it: two that took
+/// them the other way round would wait for each other for good.
+pub(crate) fn alone() {
     static TURN: Mutex<()> = Mutex::new(());
     thread_local!(static MINE: RefCell<Option<MutexGuard<'static, ()>>> = const { RefCell::new(None) });
     MINE.with_borrow_mut(|mine| {

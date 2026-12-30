@@ -13089,7 +13089,8 @@ mod prebuilt_tests {
     }
 
     fn with_slabs(test: impl FnOnce(&ID3D12Device)) {
-        let _serial = SLAB_TEST.lock().unwrap();
+        crate::testcard::alone();
+        let _serial = SLAB_TEST.lock().unwrap_or_else(|e| e.into_inner());
         let Some(device) = warp_device() else {
             eprintln!("no WARP device: structure lease test skipped");
             return;
@@ -13097,7 +13098,16 @@ mod prebuilt_tests {
         test(&device);
         // A test's bare `gone` evicts its bucket's kept live-table part
         // under MAP; the runtime drops it at the next read or sweep.
-        drop_evicted_parts();
+        // (A test beside this one may be reading the live tables, and holds
+        // what is in them until it is through. What leaks stays leased.)
+        let began = std::time::Instant::now();
+        while began.elapsed().as_secs() < 20 {
+            drop_evicted_parts();
+            if memory().leased == 0 {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
         assert_eq!(memory().leased, 0);
     }
 

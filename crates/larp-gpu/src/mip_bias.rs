@@ -587,6 +587,7 @@ mod tests {
         use windows::Win32::Graphics::Direct3D::D3D_FEATURE_LEVEL_11_0;
         use windows::Win32::Graphics::Dxgi::*;
 
+        crate::testcard::alone();
         let _guard = SCALE_TEST.lock().unwrap();
         let warp = || -> windows::core::Result<ID3D12Device> {
             // SAFETY: a standalone software adapter, independent of the gameplay device.
