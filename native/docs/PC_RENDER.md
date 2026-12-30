@@ -272,6 +272,10 @@ wait longest. The texels lie in the depth texture between lists, so nothing is l
 have the texels first and stay twice as long (up to sixteen times). A recorder that named them in a barrier holds them, and then they stay. What
 went waits for its frames like a texture that was given up, because lists on their way may have copies of the views.
 
+When Windows has moved memory out or file textures occupy system memory, the renderer also checks for unused twins at normal pressure.
+It can retire the first scratch copy after 600 frames without writes. A recreated copy keeps the full backoff above.
+This path uses the same recorder checks and six-frame retirement queue. It never discards the original depth texture.
+
 Nothing else goes by its age. That no list wrote a texture for long does not say that none reads it: programs find it by the number of its slot, and
 nobody hears of that. The engine also draws many things once and keeps them; one that came back empty would stay empty. But a texture the
 engine gave up can live on in a slot the title left as it was. When memory is short, slots that show one 600 frames after its own had passed are
@@ -1151,13 +1155,14 @@ smaller one has the limits above.
 * At that line memory counts as short for what is only kept (`limit::counted`): empty heaps, textures nobody shows, what stands in for depth textures. The
   effects of the picture do not go by it.
 * When 128 MiB and more were outside for two seconds, textures of the files go beside the card, as with `LARP_RRB=1`, until all else has room, and for a
-  minute after the last time. The card only samples those; what Windows chose were often targets and structures for rays. They come back with 128 MiB of room.
-* **What nothing drew into for long goes first.** The engine draws the shadows of lamps once and keeps them wherever the player goes: 1.8 GB more after 38
-  minutes in the city. None of it may be given up (see "Textures"), and for it the textures in front of the player lay outside, at 10 to 17 frames a second.
-  So a picture of the engine's of 1 MiB and more has a low priority when nothing drew into it for 600 frames, the lowest after 3,600, and a high one again
-  with the next use. Windows takes those out for what is needed: 640 MiB of the latter were back after 6 to 8 s (81 ms a frame, then 33). What is
-  outside by that much harms nobody and does not send textures of the files away. `LARP_PC_COOL_TEX=0`: all count the same. The log's line `textures:`
-  ends with how much counts less.
+  minute after the last time. The log reports both the capacity of those heaps and the bytes occupied in them.
+* **Returning file textures.** The worker can use an existing local hole without growing the allocation. With no reported Windows spill it can also
+  start a return after a second of sufficient room above the spill reserve. A 4 MiB heap needs 8 MiB available and a 32 MiB heap needs 48 MiB.
+  With 128 MiB beyond the heap size it can start immediately. The worker checks again before growing. A failed placement leaves the original in place.
+  Copies retain the format, dimensions and mip levels. The original stays alive until the copy finishes.
+* **Priority of idle targets.** Windows gets a low priority request for eligible engine textures of at least 1 MiB after 600 frames without tracked use,
+  minimum after 3,600, and high again on reuse. A successful request is a hint. The counters measure total displacement and cannot identify individual
+  resources. The log shows accepted priority changes and failures separately. `LARP_PC_COOL_TEX=0` disables priority changes and early scratch retirement.
 
 `LARP_PC_VRAM_EDGE=0`: Windows' budget and the older counter alone. The log's line about the card's memory ends with "it holds N of ours".
 

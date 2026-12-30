@@ -1617,7 +1617,8 @@ impl Files {
         if let Some((room, used)) = budget {
             self.card.fetch_back(super::edge::harms(super::strayed::bytes()), used, room);
         }
-        let (all, spare, beside) = self.card.usage();
+        let (all, spare, beside, away) = self.card.usage();
+        limit::set_files_away(away != 0);
         let mut retired = Vec::new();
         let mut books = self.books();
         let before = books.store.kept_bytes;

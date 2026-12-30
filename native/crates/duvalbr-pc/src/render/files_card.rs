@@ -62,9 +62,14 @@ const ROOM: u64 = 384 << 20;
 const STEADY: Duration = Duration::from_secs(10);
 /// Recheck the budget between upload lists after at least this much new local allocation near the pressure threshold.
 const BURST: i64 = 64 << 20;
-/// Textures beside the card come back when there is room for them and so much more.
-/// (With 512 MiB they never did in a full city: half an hour later 1.7 GB of what the player saw lay there. 12-30.)
+/// Return immediately with ample headroom. With less, wait for a stable margin above the existing spill reserve.
 const COMFORT: i64 = 128 << 20;
+const RETURN_WAIT: Duration = Duration::from_secs(1);
+
+fn return_fits(left: i64, heap: u64, outside: u64) -> bool {
+    let guard = (heap / 2).max(4 << 20);
+    left != i64::MAX && left >= heap as i64 + guard as i64 && outside == 0
+}
 /// Rows are laid out in buffers of so many bytes, of which there are so many while the card is busy with some.
 const CHUNK: u64 = 16 << 20;
 const CHUNKS: usize = 16;
@@ -181,14 +186,13 @@ impl Stretches {
 
 /// Whether a heap of `heap` bytes is to become empty for want of room: one on the card (`Some(false)`), or one beside it, for there is room again
 /// (`Some(true)`). `left`: see [`Card::left`].
-fn turns(wanted: bool, left: i64, heap: u64) -> Option<bool> {
-    if left == i64::MAX {
-        None
-    } else if left >= COMFORT + heap as i64 {
-        Some(true)
-    } else {
-        (wanted && left < 0).then_some(false)
+fn turns(wanted: bool, left: i64, heap: u64, outside: u64, since: &mut Option<Instant>, now: Instant) -> Option<bool> {
+    if !return_fits(left, heap, outside) {
+        *since = None;
+        return (wanted && left < 0).then_some(false);
     }
+    let stable = now.saturating_duration_since(*since.get_or_insert(now)) >= RETURN_WAIT;
+    (stable || left >= COMFORT + heap as i64).then_some(true)
 }
 
 /// `left` already falls by the size of each new local heap. Do not poll DXGI after every creation, or spend an entire
@@ -256,6 +260,7 @@ struct Heaps {
     /// When compaction last gave a heap of either kind back, and when one had to be made again soon after ([`REBOUND`]).
     compacted: [Option<Instant>; 2],
     rebounded: [Option<Instant>; 2],
+    room_since: [Option<Instant>; 2],
 }
 
 impl Heaps {
@@ -436,7 +441,7 @@ impl Tex {
         }
         let mut made = lock(&self.made);
         if let Stand::New = *made {
-            *made = self.make(false, None).map_or(Stand::Failed, Stand::There);
+            *made = self.make(Destination::Any, None).map_or(Stand::Failed, Stand::There);
             if self.card.options.allocation_size {
                 let size = if let Stand::There(m) = &*made { m.place.bytes } else { 0 };
                 self.allocation.store(size + 1, Relaxed);
@@ -464,9 +469,9 @@ impl Tex {
         }
     }
 
-    fn make(&self, only_free: bool, since: Option<Instant>) -> Option<Arc<Made>> {
+    fn make(&self, to: Destination, since: Option<Instant>) -> Option<Arc<Made>> {
         let began = Instant::now();
-        let made = self.placed(only_free, since).map_err(|why| self.card.failed(&format!("a texture of a file's: {why}"))).ok().flatten();
+        let made = self.placed(to, since).map_err(|why| self.card.failed(&format!("a texture of a file's: {why}"))).ok().flatten();
         let c = &self.card.counts;
         c.making.fetch_add(began.elapsed().as_micros() as u64, Relaxed);
         slow::spent(On::Making, began.elapsed());
@@ -478,7 +483,7 @@ impl Tex {
         made.map(Arc::new)
     }
 
-    fn placed(&self, only_free: bool, since: Option<Instant>) -> Result<Option<Made>, String> {
+    fn placed(&self, to: Destination, since: Option<Instant>) -> Result<Option<Made>, String> {
         let device = &self.card.device;
         let ask = |alignment: u64| {
             let desc = D3D12_RESOURCE_DESC1 { Alignment: alignment, ..self.desc };
@@ -490,7 +495,7 @@ impl Tex {
         if info.SizeInBytes == u64::MAX {
             return Err(format!("{:?}: no texture of a card's", self.desc));
         }
-        let Some((heap, place)) = self.card.take(kind, info.SizeInBytes, &self.me, only_free, since)? else { return Ok(None) };
+        let Some((heap, place)) = self.card.take(kind, info.SizeInBytes, &self.me, to, since)? else { return Ok(None) };
         let mut made: Option<ID3D12Resource> = None;
         let casts = (!self.casts.is_empty()).then_some(&self.casts[..]);
         // SAFETY: a stretch of a heap of ours that nobody else has; the description and the list live for the call.
@@ -679,6 +684,14 @@ enum Move {
     Fragment,
     OnlyFree,
     Turn,
+    Return,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Destination {
+    Any,
+    OnlyFree,
+    Local,
 }
 
 pub(super) struct Card {
@@ -797,7 +810,7 @@ impl Card {
     }
 
     /// A stretch of a heap of this kind for a texture, and the heap.
-    fn take(&self, kind: usize, bytes: u64, of: &Weak<Tex>, only_free: bool, since: Option<Instant>) -> Result<Option<(ID3D12Heap, Place)>, String> {
+    fn take(&self, kind: usize, bytes: u64, of: &Weak<Tex>, to: Destination, since: Option<Instant>) -> Result<Option<(ID3D12Heap, Place)>, String> {
         let bytes = bytes.max(1).next_multiple_of(STEP[kind]);
         let size = HEAP[kind].max(bytes);
         let mut growing = None;
@@ -805,7 +818,7 @@ impl Card {
             let mut heaps = lock(&self.heaps);
             let first = if self.options.heap_search && since.is_none() { heaps.start(kind, bytes) } else { 0 };
             // (What is free on the card costs nothing more. What is beside it is for when no more is to be had there.)
-            let full = !only_free && limit::beside() && self.left.load(Relaxed) < size as i64;
+            let full = to == Destination::Any && limit::beside() && self.left.load(Relaxed) < size as i64;
             for beside in [false, true].into_iter().take(1 + usize::from(full)) {
                 for (n, h) in heaps.all[kind].iter_mut().enumerate().skip(first) {
                     if let Some(h) = h
@@ -821,7 +834,8 @@ impl Card {
                     }
                 }
             }
-            if only_free {
+            // A queued return may fill existing local holes, but must never spill again or grow past a newer budget.
+            if to == Destination::OnlyFree || (to == Destination::Local && !return_fits(self.left.load(Relaxed), size, super::strayed::bytes())) {
                 return Ok(None);
             }
             if !self.options.stream {
@@ -928,7 +942,8 @@ impl Card {
         let paced = self.options.pace && !self.urgent();
         let mut books = lock(&self.heaps);
         let calm = [0, 1].map(|kind| paced && books.calm(kind, Instant::now()));
-        for (kind, heaps) in books.all.iter_mut().enumerate() {
+        let Heaps { all: kinds, room_since, .. } = &mut *books;
+        for (kind, heaps) in kinds.iter_mut().enumerate() {
             let (mut all, mut free, mut closing) = (0, 0, 0);
             for h in heaps.iter_mut().flatten() {
                 if h.closing.is_some_and(|c| c.elapsed() >= STUBBORN) {
@@ -945,6 +960,7 @@ impl Card {
             }
             let rested = |h: &Heap| h.closing.is_none() && h.used > 0 && h.rests.is_none_or(|r| r.elapsed() >= REST);
             if let Some(since) = since {
+                room_since[kind] = None;
                 if closing == 0
                     && let Some(h) = heaps.iter_mut().flatten().filter(|h| !h.beside && h.born < since && rested(h)).min_by_key(|h| h.born)
                 {
@@ -958,14 +974,29 @@ impl Card {
                 busy |= closing > 0;
                 continue;
             }
+            let left = self.left.load(Relaxed);
+            let outside = super::strayed::bytes();
+            let turn = turns(limit::beside(), left, HEAP[kind], outside, &mut room_since[kind], Instant::now());
             if closing == 0
-                && let Some(from) = turns(limit::beside(), self.left.load(Relaxed), HEAP[kind])
+                && let Some(from) = turn
                 && (from || limit::ordinary_has(HEAP[kind]))
                 && let Some(h) = heaps.iter_mut().flatten().filter(|h| h.beside == from && rested(h) && h.bytes == HEAP[kind]).min_by_key(|h| h.used)
             {
                 h.closing = Some(Instant::now());
                 let queue = if super::dlss_inputs::vram_trim() { &mut priority } else { &mut moves };
-                queue.extend(h.of.values().map(|t| (t.clone(), Move::Turn)));
+                room_since[kind] = None;
+                let action = if from { Move::Return } else { Move::Turn };
+                queue.extend(h.of.values().map(|t| (t.clone(), action)));
+                continue;
+            }
+            // Even with no room for a new heap, an entire source may fit in a single existing hole.
+            // OnlyFree rechecks placement at copy time and can never grow the local allocation.
+            if closing == 0 && turn.is_none() && (0..i64::MAX).contains(&left) && free > 0
+                && let Some(hole) = heaps.iter().flatten().filter(|h| !h.beside).map(|h| h.stretches.longest).max()
+                && let Some(h) = heaps.iter_mut().flatten().filter(|h| h.beside && rested(h) && h.used <= hole).min_by_key(|h| h.used)
+            {
+                h.closing = Some(Instant::now());
+                priority.extend(h.of.values().map(|t| (t.clone(), Move::OnlyFree)));
                 continue;
             }
             if (defer && !severe_holes(all, free)) || closing >= if short && !calm[kind] { 3 } else { 1 } || !fragmented(all, free, HEAP[kind], short, compact && !calm[kind]) {
@@ -1086,6 +1117,7 @@ impl Card {
     }
 
     /// The same of those beside it.
+    #[cfg(test)]
     pub(super) fn memory_beside(&self) -> (u64, u64) {
         self.memory_of(true)
     }
@@ -1095,14 +1127,10 @@ impl Card {
         heaps.all.iter().flatten().flatten().filter(|h| h.beside == beside).fold((0, 0), |(all, free), h| (all + h.bytes, free + h.bytes - h.used))
     }
 
-    /// One consistent snapshot of local capacity, local holes and nonlocal capacity for the trim decision.
-    pub(super) fn usage(&self) -> (u64, u64, u64) {
-        if !self.options.stream {
-            let (all, free) = self.memory();
-            return (all, free, self.memory_beside().0);
-        }
-        lock(&self.heaps).all.iter().flatten().flatten().fold((0, 0, 0), |(all, free, beside), h| {
-            if h.beside { (all, free, beside + h.bytes) } else { (all + h.bytes, free + h.bytes - h.used, beside) }
+    /// Local capacity and holes, nonlocal capacity and occupied bytes. Empty heaps alone are not pressure.
+    pub(super) fn usage(&self) -> (u64, u64, u64, u64) {
+        lock(&self.heaps).all.iter().flatten().flatten().fold((0, 0, 0, 0), |(all, free, beside, away), h| {
+            if h.beside { (all, free, beside + h.bytes, away + h.used) } else { (all + h.bytes, free + h.bytes - h.used, beside, away) }
         })
     }
 
@@ -1544,7 +1572,7 @@ impl Card {
     pub(super) fn line(&self) -> String {
         let c = &self.counts;
         let n = |v: &AtomicU64| v.load(Relaxed);
-        let (all, free, beside) = self.usage();
+        let (all, free, beside, away) = self.usage();
         let (heaps, small) = {
             let h = lock(&self.heaps);
             (h.all[1].iter().flatten().count(), h.all[0].iter().flatten().count())
@@ -1554,7 +1582,7 @@ impl Card {
             "{} textures there with {} MiB in {heaps} heaps and {small} small ones ({} MiB, {} free); {} made in {:.0} ms ({} failed); {} lists copied {} MiB in {} parts and {} \
              from older textures; {room} buffers for rows, {} waits for room; {} read back; {} moved with {} MiB, {} heaps emptied so, {} not; {} MiB of heaps beside the card, {} MiB moved out by Windows; \
              VRAM {:?}, {} burst checks, {} empty lists avoided, {} extra jobs batched, {} allocation queries reused, {} lists ahead of finer levels, \
-             {} heaps made again after compaction",
+             {} heaps made again after compaction, {} MiB occupied beside the card",
             n(&c.alive),
             n(&c.alive_bytes) >> 20,
             all >> 20,
@@ -1581,6 +1609,7 @@ impl Card {
             n(&self.sizes.hits),
             n(&c.ahead),
             n(&c.rebounds),
+            away >> 20,
         )
     }
 }
@@ -2011,19 +2040,23 @@ impl Worker {
         for (t, kind) in some {
             let Some(old) = t.there() else { continue };
             let p = old.place;
-            let only_free = kind == Move::OnlyFree;
+            let to = match kind {
+                Move::Return => Destination::Local,
+                Move::OnlyFree => Destination::OnlyFree,
+                _ => Destination::Any,
+            };
             // A previous miss may have reopened the source. An old view may also refer to a texture that has moved on.
-            if (only_free || (kind == Move::Fragment && super::dlss_inputs::vram_trim()))
-                && !lock(&card.heaps).all[p.kind][p.heap].as_ref().is_some_and(|h| h.closing.is_some()) {
+            if (to != Destination::Any || (kind == Move::Fragment && super::dlss_inputs::vram_trim()))
+                && !lock(&card.heaps).all[p.kind][p.heap].as_ref().is_some_and(|h| h.closing.is_some() && (kind != Move::Return || h.beside)) {
                 continue;
             }
             // (Those left out above cost nothing.)
             self.move_pace.count += 1;
             self.move_pace.bytes += p.bytes;
-            if let Some(new) = t.make(only_free, since) {
+            if let Some(new) = t.make(to, since) {
                 held.push(old);
                 moves.push((t, new));
-            } else if only_free && let Some(h) = &mut lock(&card.heaps).all[p.kind][p.heap] {
+            } else if to != Destination::Any && let Some(h) = &mut lock(&card.heaps).all[p.kind][p.heap] {
                 // Do not deny incoming textures the source's holes for STUBBORN seconds when we know it cannot empty.
                 h.closing = None;
                 h.rests = Some(Instant::now());
@@ -2325,7 +2358,7 @@ mod tests {
         card.choose(false, trim);
         let ready = card.next_moves(trim);
         assert_eq!(ready.len(), 1);
-        assert!(ready[0].1 == Move::Turn && Arc::ptr_eq(&ready[0].0, &tex));
+        assert!(ready[0].1 == Move::Return && Arc::ptr_eq(&ready[0].0, &tex));
         assert_eq!(card.next_moves(false).len(), usize::from(trim));
         assert_eq!(gpu.complaints(), Vec::<String>::new());
     }
@@ -2366,7 +2399,7 @@ mod tests {
     fn small_heap_search_revisits_holes_and_reused_indices() {
         let Some(gpu) = Gpu::get() else { return };
         let card = Card::new(&gpu.device).unwrap();
-        let take = |size| card.take(0, size, &Weak::new(), false, None).unwrap().unwrap().1;
+        let take = |size| card.take(0, size, &Weak::new(), Destination::Any, None).unwrap().unwrap().1;
         let small = take(STEP[0]);
         let large = take(HEAP[0] - STEP[0]);
         assert_eq!(take(HEAP[0]).heap, 1);
@@ -2391,7 +2424,7 @@ mod tests {
             for _ in 0..8 {
                 scope.spawn(|| {
                     barrier.wait();
-                    let (_, place) = card.take(1, HEAP[1] / 8, &Weak::new(), false, None).unwrap().unwrap();
+                    let (_, place) = card.take(1, HEAP[1] / 8, &Weak::new(), Destination::Any, None).unwrap().unwrap();
                     assert_eq!(place.heap, 0);
                 });
             }
@@ -2435,7 +2468,7 @@ mod tests {
         let mut worker = Worker::default();
         // Fill one heap, then put a painted texture alone in the next. Opening a hole in the first gives less than
         // two heaps free in total, too little for the ordinary policy.
-        let reserve = || card.take(1, HEAP[1] / 2, &Weak::new(), false, None).unwrap().unwrap().1;
+        let reserve = || card.take(1, HEAP[1] / 2, &Weak::new(), Destination::Any, None).unwrap().unwrap().1;
         let (kept, hole) = (reserve(), reserve());
         let key = described(3, 512, 512, 1, 1, 28);
         let layout = tiles::layout(&key).unwrap();
@@ -2542,7 +2575,7 @@ mod tests {
             let card = paced_card(&gpu, pace);
             card.short.store(true, Relaxed);
             card.headroom.store(left, Relaxed);
-            let places = [(); 3].map(|_| card.take(1, HEAP[1], &Weak::new(), false, None).unwrap().unwrap().1);
+            let places = [(); 3].map(|_| card.take(1, HEAP[1], &Weak::new(), Destination::Any, None).unwrap().unwrap().1);
             places.into_iter().for_each(|p| card.give(p));
             Worker::release_empty(&card);
             assert_eq!(card.memory().0, after * HEAP[1]);
@@ -2558,7 +2591,7 @@ mod tests {
             let card = paced_card(&gpu, pace);
             card.short.store(true, Relaxed);
             card.headroom.store(left, Relaxed);
-            let half = || card.take(1, HEAP[1] / 2, &Weak::new(), false, None).unwrap().unwrap().1;
+            let half = || card.take(1, HEAP[1] / 2, &Weak::new(), Destination::Any, None).unwrap().unwrap().1;
             let (_kept, hole) = (half(), half());
             let key = described(3, 512, 512, 1, 1, 28);
             let tex = Tex::new(&card, &key, &tiles::layout(&key).unwrap(), 0);
@@ -2641,7 +2674,7 @@ mod tests {
     fn an_impossible_move_reopens_the_source_for_streaming() {
         let Some(gpu) = Gpu::get() else { return };
         let card = Card::new(&gpu.device).unwrap();
-        let reserve = || card.take(1, HEAP[1] / 8, &Weak::new(), false, None).unwrap().unwrap().1;
+        let reserve = || card.take(1, HEAP[1] / 8, &Weak::new(), Destination::Any, None).unwrap().unwrap().1;
         let places = [(); 8].map(|_| reserve());
         let key = described(3, 2048, 1024, 1, 1, 28);
         let tex = Tex::new(&card, &key, &tiles::layout(&key).unwrap(), 0);
@@ -2653,7 +2686,7 @@ mod tests {
         Worker::default().moves(&card);
         assert!(Arc::ptr_eq(&old, &tex.there().unwrap()));
         assert_eq!(card.counts.failed.load(Relaxed), 0);
-        let (_, place) = card.take(1, old.place.bytes, &Weak::new(), false, None).unwrap().unwrap();
+        let (_, place) = card.take(1, old.place.bytes, &Weak::new(), Destination::Any, None).unwrap().unwrap();
         assert_eq!(place.heap, old.place.heap);
         assert_eq!(card.memory().0, 2 * HEAP[1]);
     }
@@ -2664,7 +2697,7 @@ mod tests {
         let card = Card::new(&gpu.device).unwrap();
         let of = Weak::new();
         let size = HEAP[0] / 4;
-        let take = |bytes, only_free| card.take(0, bytes, &of, only_free, None).unwrap().map(|(_, p)| p);
+        let take = |bytes, only_free| card.take(0, bytes, &of, if only_free { Destination::OnlyFree } else { Destination::Any }, None).unwrap().map(|(_, p)| p);
         assert!(take(size, true).is_none());
         let places = [(); 4].map(|_| take(size, false).unwrap());
         card.give(places[0]);
@@ -3382,6 +3415,67 @@ mod tests {
         println!("{:?}", card.budget());
     }
 
+    #[test]
+    fn returns_follow_stable_room_even_below_the_old_reserve() {
+        let start = Instant::now();
+        let mut since = None;
+        let mut step = |ms, mib: i64, kind: usize, outside| {
+            turns(true, mib << 20, HEAP[kind], outside, &mut since, start + Duration::from_millis(ms))
+        };
+        // Short spikes and a renewed spill both reset the timer.
+        assert_eq!(step(0, 89, 1, 0), None);
+        assert_eq!(step(900, 27, 1, 0), None);
+        assert_eq!(step(1000, 89, 1, 0), None);
+        assert_eq!(step(1999, 89, 1, 0), None);
+        assert_eq!(step(2000, 48, 1, 0), Some(true));
+        assert_eq!(step(2100, 200, 1, 64 << 20), None);
+        assert_eq!(step(2200, 11, 0, 0), None);
+        assert_eq!(step(3200, 11, 0, 0), Some(true));
+        assert_eq!(step(3300, 7, 0, 0), None);
+        assert_eq!(step(3400, -1, 0, 0), Some(false));
+        assert_eq!(step(3500, 160, 1, 0), Some(true));
+        assert!(!return_fits(i64::MAX, HEAP[0], 0));
+    }
+
+    #[test]
+    fn a_return_can_use_an_existing_hole_without_growing() {
+        let Some(gpu) = Gpu::get() else { return };
+        let card = Card::new(&gpu.device).unwrap();
+        let key = described(3, 64, 64, 1, 1, 28);
+        let tex = Tex::new(&card, &key, &tiles::layout(&key).unwrap(), 0);
+        let p = tex.there().unwrap().place;
+        // Model a nonlocal source in the allocator, independent of the test adapter.
+        lock(&card.heaps).all[p.kind][p.heap].as_mut().unwrap().beside = true;
+        card.take(p.kind, p.bytes, &Weak::new(), Destination::Any, None).unwrap().unwrap();
+        card.left.store(0, Relaxed);
+        let before = card.usage();
+        assert_eq!(before.3, p.bytes);
+        card.choose(false, true);
+        let ready = card.next_moves(true);
+        assert_eq!(ready.len(), 1);
+        assert!(ready[0].1 == Move::OnlyFree && Arc::ptr_eq(&ready[0].0, &tex));
+        let new = tex.make(Destination::OnlyFree, None).unwrap();
+        assert_ne!(new.place.heap, p.heap);
+        assert_eq!(card.usage().0, before.0);
+    }
+
+    #[test]
+    fn a_queued_return_cannot_grow_past_a_new_budget() {
+        let Some(gpu) = Gpu::get() else { return };
+        let card = Card::new(&gpu.device).unwrap();
+        let take = || card.take(1, HEAP[1] / 2, &Weak::new(), Destination::Local, None).unwrap();
+        card.left.store(27 << 20, Relaxed);
+        assert!(take().is_none());
+        card.left.store(48 << 20, Relaxed);
+        let (_, first) = take().unwrap();
+        assert_eq!(card.left.load(Relaxed), 16 << 20);
+        let (_, next) = take().unwrap();
+        assert_eq!(first.heap, next.heap);
+        assert!(take().is_none());
+        assert_eq!(card.usage(), (HEAP[1], 0, 0, 0));
+        assert_eq!(card.counts.failed.load(Relaxed), 0);
+    }
+
     /// With no room left on the card textures go beside it, and come back when there is room; they are the same everywhere.
     #[test]
     fn what_the_card_has_no_room_for_lies_beside_it() {
@@ -3423,7 +3517,10 @@ mod tests {
         for t in &textures {
             assert_eq!(card.read(t, &l, 0).expect("read"), painted[&(0, 0)]);
         }
-        // Room again.
+        // One modest window suffices for a whole heap. Verify the pixels after the paced move too.
+        assert!(card.usage().3 > 0);
+        card.left.store(89 << 20, Relaxed);
+        until(&|| card.memory().0 >= HEAP[1]);
         card.left.store(1 << 40, Relaxed);
         until(&|| card.memory_beside().0 == 0);
         limit::set_beside(false);

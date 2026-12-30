@@ -29,6 +29,16 @@ pub(super) enum Pressure {
 
 const SMALL: u64 = 10 << 30;
 static PRESSURE: AtomicU8 = AtomicU8::new(Pressure::Normal as u8);
+/// Local pressure can read Normal precisely because the file worker put live textures in system memory.
+static FILES_AWAY: AtomicBool = AtomicBool::new(false);
+
+pub(super) fn files_away() -> bool {
+    FILES_AWAY.load(Relaxed)
+}
+
+pub(super) fn set_files_away(away: bool) {
+    FILES_AWAY.store(away, Relaxed);
+}
 
 /// Use the effective budget, including a player's cap. Zero means DXGI has no sample.
 pub(super) fn tuned(room: u64) -> bool {

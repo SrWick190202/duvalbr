@@ -412,8 +412,11 @@ impl Beside {
     }
 
     /// Nobody was to write them for so long that they may go.
-    fn is_idle(&self, now: u64) -> bool {
-        now.saturating_sub(self.used.load(SeqCst)) >= IDLE << self.went.load(Relaxed).min(DOUBLED)
+    fn is_idle(&self, now: u64, away: bool) -> bool {
+        // Under sustained spill, reclaim a first, unused scratch copy earlier. Keep the full backoff on reuse.
+        let went = self.went.load(Relaxed).min(DOUBLED);
+        let age = if away && went == 0 { COOL } else { IDLE << went };
+        now.saturating_sub(self.used.load(SeqCst)) >= age
     }
 }
 
@@ -1120,6 +1123,7 @@ pub(crate) struct Textures {
     in_vain: Mutex<Option<u64>>,
     frame: AtomicU64,
     cools: bool,
+    priority: Mutex<()>,
     /// Opted in ([`asked_to_rest`]).
     pub(crate) rest_targets: bool,
     /// Those that may be given back when idle, by their objects.
@@ -1152,6 +1156,7 @@ pub(crate) struct Counts {
     /// So often one was to count less, and as much as before again.
     cooled: AtomicU64,
     warmed: AtomicU64,
+    priority_failed: AtomicU64,
     /// Depth textures that got twins, those of them that got them again, and those that got none for want of memory.
     pub(crate) twins: AtomicU64,
     twins_again: AtomicU64,
@@ -1241,6 +1246,7 @@ impl Textures {
             in_vain: Mutex::default(),
             frame: AtomicU64::new(0),
             cools: on("LARP_PC_COOL_TEX"),
+            priority: Mutex::new(()),
             rest_targets: asked_to_rest(std::env::var("LARP_PC_RENDER_IDLE_TARGETS").ok().as_deref()),
             resting: Mutex::default(),
             rested: OnceLock::new(),
@@ -1539,7 +1545,7 @@ impl Textures {
     /// The depth texture has the texels: it got them back at the end of the last list that wrote the twins. Lists on their way may have copies of views
     /// of them, so they wait for their frames as a texture does that was given up. Only [`Self::frame`] calls this: no slot is looked at between the
     /// moment they are gone and the one at which the views know ([`super::views::Views::frame`] is on the same thread).
-    fn evict(&self, object: usize, t: &Arc<Tex>) -> Option<u64> {
+    fn evict(&self, object: usize, t: &Arc<Tex>, away: bool) -> Option<u64> {
         let b = t.beside.as_ref()?;
         let _making = b.making.try_lock().ok()?;
         let now = self.frame.load(Relaxed);
@@ -1550,7 +1556,7 @@ impl Textures {
             // (A recorder that named them in a barrier holds them, and gets no others before it is through.)
             twins.as_ref().filter(|t| Arc::strong_count(t) == 1)?;
             b.ready.store(false, SeqCst);
-            if !b.is_idle(now) {
+            if !b.is_idle(now, away) {
                 b.ready.store(true, SeqCst);
                 return None;
             }
@@ -1576,11 +1582,11 @@ impl Textures {
     ///
     /// Nothing else goes. That no list wrote a texture for long does not say that none reads it: programs find it by the number of its place in the
     /// heap, and nobody is told. And the engine draws many things once and keeps them, so one that came back empty would stay empty.
-    fn trim(&self, now: u64, pressure: Pressure) {
+    fn trim(&self, now: u64, pressure: Pressure, away: bool) {
         if !self.thrift.evict || !now.is_multiple_of(LOOKS) {
             return;
         }
-        let tight = pressure == Pressure::Tight;
+        let tight = pressure == Pressure::Tight || away;
         let mut outlived = HashSet::new();
         self.held.lock().unwrap_or_else(|e| e.into_inner()).retain_mut(|h| {
             if tight && !h.told && h.frame + HELD <= now {
@@ -1598,7 +1604,7 @@ impl Textures {
         let mut idle: Vec<(u64, usize, Arc<Tex>)> = {
             let live = self.live.read().unwrap_or_else(|e| e.into_inner());
             let of = |(&object, t): (&usize, &Arc<Tex>)| {
-                let b = t.beside.as_ref().filter(|b| b.ready.load(Relaxed) && b.is_idle(now))?;
+                let b = t.beside.as_ref().filter(|b| b.ready.load(Relaxed) && b.is_idle(now, away))?;
                 Some((b.used.load(Relaxed), object, t.clone()))
             };
             live.by_object.iter().filter_map(of).collect()
@@ -1609,7 +1615,7 @@ impl Textures {
             if bytes >= AT_ONCE {
                 break;
             }
-            if let Some(went) = self.evict(object, &t) {
+            if let Some(went) = self.evict(object, &t, away) {
                 (count, bytes) = (count + 1, bytes + went);
             }
         }
@@ -1639,7 +1645,7 @@ impl Textures {
     pub(crate) fn starve(&self, frames: u64) {
         let now = (self.frame.load(Relaxed) + frames).next_multiple_of(LOOKS);
         self.frame.store(now, Relaxed);
-        self.trim(now, Pressure::Tight);
+        self.trim(now, Pressure::Tight, false);
     }
 
     /// Twins for a texture no object has.
@@ -2093,10 +2099,8 @@ impl Textures {
         }
     }
 
-    /// What nothing drew into for long counts less than all else, and Windows puts it into ordinary memory first when the card is full. The engine draws
-    /// the shadows of a lamp once and keeps them, wherever the player goes; those of a whole evening were 1.8 GB, and the textures of what stood in
-    /// front of the player lay beside the card for them. Nothing is lost so: whoever still reads one reads it more slowly, and the next one to draw into
-    /// it has it back. (`LARP_PC_COOL_TEX=0`: all count the same.)
+    /// Priority is a hint. Never evict a live target directly, since persistent descriptors can still sample it.
+    /// Only the scratch copies in trim() can actually be retired without a new draw.
     fn cool(&self, now: u64) {
         if !self.cools || !now.is_multiple_of(LOOKS) {
             return;
@@ -2109,8 +2113,12 @@ impl Textures {
                 if how == 0 || t.in_place.is_some() || t.presented.load(Relaxed) || t.own_bytes < COOLS {
                     return None;
                 }
-                cool += t.own_bytes;
-                (t.cools.load(Relaxed) != how).then(|| (t.clone(), how))
+                if t.cools.load(Relaxed) == how {
+                    cool += t.own_bytes;
+                    None
+                } else {
+                    Some((t.clone(), how))
+                }
             };
             live.by_object.values().filter_map(of).collect()
         };
@@ -2119,19 +2127,32 @@ impl Textures {
             // (Somebody may have asked for it just now, and seen nothing of this.)
             if how_cool(now.saturating_sub(t.used.load(SeqCst))) == 0 {
                 self.counts_as(&t, 0);
+            } else if t.cools.load(Relaxed) != 0 {
+                cool += t.own_bytes;
             }
         }
         super::edge::set_cool(cool);
     }
 
     fn counts_as(&self, t: &Tex, how: u8) {
-        if t.cools.swap(how, SeqCst) == how {
+        // A recorder warming a target can race the frame thread. Publish only a successful change.
+        let _guard = self.priority.lock().unwrap_or_else(|e| e.into_inner());
+        if t.cools.load(SeqCst) == how {
             return;
         }
         // (What is drawn into counts as much as this when Windows makes it.)
         let priority = [D3D12_RESIDENCY_PRIORITY_HIGH, D3D12_RESIDENCY_PRIORITY_LOW, D3D12_RESIDENCY_PRIORITY_MINIMUM][usize::from(how)];
-        // SAFETY: a live texture of this device; both lists live for the call. (If it fails it counts as before.)
-        let _ = unsafe { self.cards.device.SetResidencyPriority(1, &t.resource.cast().ok(), &priority) };
+        let result = t.resource.cast().and_then(|resource| {
+            // SAFETY: a live texture of this device and two single-element lists.
+            unsafe { self.cards.device.SetResidencyPriority(1, &Some(resource), &priority) }
+        });
+        if let Err(why) = result {
+            if self.counts.priority_failed.fetch_add(1, Relaxed) == 0 {
+                tracing::warn!("PC renderer: texture priority unchanged: {why}");
+            }
+            return;
+        }
+        t.cools.store(how, SeqCst);
         (if how == 0 { &self.counts.warmed } else { &self.counts.cooled }).fetch_add(1, Relaxed);
     }
 
@@ -2257,7 +2278,8 @@ impl Textures {
         if !idle.is_empty() && let Some(drops) = &self.drops {
             drops.hand(Release::Twins(idle));
         }
-        self.trim(now, limit::pressure());
+        let away = self.cools && (limit::files_away() || super::strayed::bytes() >= super::strayed::WORTH_A_WORD);
+        self.trim(now, limit::pressure(), away);
         self.cool(now);
         if now % REST_LOOK == 0 {
             self.rest(now);
@@ -2330,7 +2352,7 @@ impl Textures {
              may read, for which {} copies carried {} MiB ({} put off by a frame, {} with {} MiB left out as nobody has the address; in each of the last {} frames {:.1} with {:.2} MiB, and {:.1} \
              with {:.2} MiB left out); live flags (overlap): {targets} targets, {depth} depth, {unordered} UAV; {twins} extra planes, {in_place} in place; {} MiB retired, {} allocation queries reused{ahead}; \
              twins: {have} of {may} depth ones shaders may write have theirs, twins_mib {} ({} made again, {} refused; {} evicted with {} MiB, {} MiB of them on their way); \
-             {} given up are held yet with {} MiB, {} places emptied of such; {} MiB nothing drew into for long count less ({} times so, {} times as before again)",
+             {} given up are held yet with {} MiB, {} places emptied of such; {} MiB nothing drew into for long count less ({} times so, {} times as before again, {} priority failures)",
             bytes >> 20,
             c.rested.load(Relaxed),
             c.rested_bytes.load(Relaxed) >> 20,
@@ -2365,7 +2387,8 @@ impl Textures {
             c.outlived.load(Relaxed),
             super::edge::cool() >> 20,
             c.cooled.load(Relaxed),
-            c.warmed.load(Relaxed)
+            c.warmed.load(Relaxed),
+            c.priority_failed.load(Relaxed)
         )
     }
 }
@@ -3405,6 +3428,37 @@ mod tests {
         assert_eq!(how(&a), 0, "switched off");
     }
 
+    #[test]
+    fn live_files_in_system_memory_release_idle_scratch_even_at_normal_pressure() {
+        let Some(gpu) = Gpu::get() else { return };
+        let mut all = Textures::with_async_drop(&gpu.device, false).unwrap();
+        all.thrift = Thrift { lazy: true, evict: true };
+        let a = all.of(1, &DEEP).unwrap();
+        let own = a.bytes();
+        assert!(all.to_write(1, &a));
+        let held = a.twins().unwrap();
+        let check = |now, away| {
+            all.frame.store(now, Relaxed);
+            all.trim(now, Pressure::Normal, away);
+        };
+        check(COOL, true);
+        assert!(a.twins().is_some(), "a recorder still holds the scratch copy");
+        drop(held);
+        check(COOL + LOOKS, false);
+        assert!(a.twins().is_some());
+        check(COOL + 2 * LOOKS, true);
+        assert!(a.twins().is_none());
+        assert_eq!(all.bytes_there(), own);
+        assert!(Arc::ptr_eq(&a, &all.get(1).unwrap()));
+        assert_eq!(all.idle.lock().unwrap().len(), 1);
+        (0..FRAMES).for_each(|_| all.frame());
+        assert!(all.idle.lock().unwrap().is_empty());
+        assert!(all.to_write(1, &a));
+        check(3 * COOL, true);
+        assert!(a.twins().is_some(), "recreated scratch gets the full backoff");
+        assert!(gpu.complaints().is_empty());
+    }
+
     /// Twins nobody wrote for long go when the card's memory is short, and only then. The depth texture stays, their memory waits for the frames
     /// that may still use it, and when shaders are to write it again there are others, which stay twice as long.
     #[test]
@@ -3418,7 +3472,7 @@ mod tests {
             let said = || std::mem::take(&mut *told.lock().unwrap());
             let at = |frame: u64, pressure| {
                 all.frame.store(frame, Relaxed);
-                all.trim(frame, pressure);
+                all.trim(frame, pressure, false);
             };
             let [a, b] = [1, 2].map(|o| all.of(o, &DEEP).unwrap());
             let own = a.bytes();
@@ -3463,7 +3517,7 @@ mod tests {
             // It does not double for ever.
             let beside = a.beside.as_ref().unwrap();
             beside.went.store(40, Relaxed);
-            assert!(all.to_write(1, &a) && !beside.is_idle(4 * IDLE + (IDLE << DOUBLED) - 1) && beside.is_idle(4 * IDLE + (IDLE << DOUBLED)));
+            assert!(all.to_write(1, &a) && !beside.is_idle(4 * IDLE + (IDLE << DOUBLED) - 1, false) && beside.is_idle(4 * IDLE + (IDLE << DOUBLED), false));
         }
         assert_eq!(gpu.complaints(), Vec::<String>::new());
     }
@@ -3568,7 +3622,7 @@ mod tests {
             assert!(all.line().contains(&format!("{} given up are held yet with", u32::from(evict))), "{}", all.line());
             // Not for long yet; and as long as there is memory they may keep it.
             all.starve(1);
-            all.trim(100 * LOOKS, Pressure::Normal);
+            all.trim(100 * LOOKS, Pressure::Normal, false);
             assert!(asked.lock().unwrap().is_empty());
             all.starve(HELD);
             all.starve(HELD);
