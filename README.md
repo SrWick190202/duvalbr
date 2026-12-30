@@ -57,7 +57,7 @@ As of v1.0.2, on the PC above:
 | F10 panel, launcher, updates page | Works |
 | Drill, photo mode, Esc, menu tabs, weapon wheel with the mouse | Played in an earlier build, not again in this one |
 | DLSS 5 Style (natural, standard, cinematic) | New. Works, checked on the card with pictures of the game |
-| Start without the "no controller" notice, with mouse and keyboard | New. Passes its test, not seen in the game yet |
+| Start without the "no controller" notice, with mouse and keyboard | New. Works, played |
 | Eight guards against crashes of the game | New. Checked against the game's program, not over long play |
 | Memory that comes back to the card first, shorter waits for late shaders | New. Played for a few minutes only |
 | Classic version | Passes its tests, except four of the old shader cache's. Not played in this version |

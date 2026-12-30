@@ -4,6 +4,19 @@ What was measured, on which PC, and what was not tried. The frame rates are of t
 
 [How it behaves and why](docs/TECHNICAL_REPORT.md) · [Changes](CHANGELOG.md)
 
+## v1.0.2
+
+The same PC and game build, native version, December 29, 2026 (local time).
+
+| What | Result |
+| --- | --- |
+| The start without the "no controller" notice | Played with mouse and keyboard: the notice is gone, and the player had the pad two seconds after the game began, without a press. Its test passes, with the 481 others of the input. **Not tried with a controller** |
+| This version in the game | Played for under three minutes, loading included: no crash and no error in its log. 33 to 41 FPS rendered and 66 to 81 shown with frame generation 2× while playing; the slowest frame after loading took 53 ms |
+| Automatic tests of the native version | 2,489 pass, 2 fail, 146 are not run by themselves: the shader compiler's version, as in v1.0.0, and the wait of 2 ms described under v1.0.1, which failed with other heavy work beside it and passed 10 of 10 times alone |
+| Automatic tests of the classic version | As in v1.0.1, with the same four of the old shader cache's failing |
+| Automatic tests of the launcher | 484 pass, 0 fail; 16 of its interface pass |
+| Microsoft Defender | Finds nothing in the package |
+
 ## v1.0.1
 
 The same PC and game build, native version, December 29, 2026 (local time).
