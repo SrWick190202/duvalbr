@@ -1,9 +1,10 @@
 # Changelog
 
-## Next version (not released)
+## v1.0.3 (not released yet)
 
 - **A look of our own, and themes to choose from:** the launcher has a new picture, drawn from nothing for DUVALBR: the beach, with its wide sand, pink parasols, the yellow lifeguard tower, the bushes and trees of the dune and the hotels behind them. It comes at night (black, the new default), at sunset and in the morning (a light theme), each with its own colors, beside the plain Obsidian, Paper and Ink. The new "Theme" button at the top changes it at once, and the panels in the game (F9, F10) follow at the next start.
 - **Long sessions stay fast (native version):** the game keeps the shadows of every lamp it ever drew. After half an hour they took nearly 2 GB of the card, and what the player was looking at had to make room for them. Now what nothing used for a while makes room first (`LARP_PC_COOL_TEX=0` for the old way).
+- **Photos without a stop (native version):** taking a photo or a screenshot held the game for a whole frame, 30 to 40 ms. Now it goes on, and the picture is written beside it.
 - **The card's memory (native version):** the port learns how much the card really holds. Windows promises more than there is: on a card with 12 GB, memory went out of the card nearly 2 GB before the promised limit, and frames took up to four times as long. What is only kept for later goes back before that point, and when something had to leave all the same, textures make room for what the picture is drawn into (`LARP_PC_VRAM_EDGE=0`: as before).
 
 ## v1.0.2 (2026-12-30)
