@@ -349,7 +349,18 @@ unsafe extern "system" fn keep_gamepads(count: u32, entries: *const Entry, out: 
     }
 }
 
+/// Whether there is something to play with: the keys and the mouse, or a pad.
+#[cfg(not(test))]
+fn something_to_play_with() -> bool {
+    crate::mnk::enabled() || crate::pads::connected() || crate::playstation::connected()
+}
+#[cfg(test)]
+use tests::something_to_play_with;
+
 /// The first of the free pads that was pressed or let go, for the engine to give to a player; an empty entry without one.
+///
+/// The engine asks in every frame in which a player is without a pad, and until he has one it says that no controller is connected. On a console
+/// the press tells whose pad it is. Here is one player and one pad, which the keys are too: it is his at once, if there is something to play with.
 unsafe extern "system" fn pressed_free_pad(book: Object, out: *mut Entry, count: u32, entries: *const Entry) -> *mut Entry {
     let read = frame::shown();
     // An input mod plays through a pad of its own, and there may be no other one: a press on that counts too. (Without it the player never got a
@@ -372,7 +383,11 @@ unsafe extern "system" fn pressed_free_pad(book: Object, out: *mut Entry, count:
         let any = book.add(0x661).read() != 0;
         // (Else one that was let go; the triangle, or Y, may be down still.)
         let pressed = both.iter().any(|&(before, now)| if any { now != 0 } else { before != now && now & !pad::Y == 0 });
-        let found = (0..count as usize).map(|i| entries.add(i)).find(|&entry| pressed && ENTRY_IS_ONE.get()(entry));
+        let his = pressed || something_to_play_with();
+        let found = (0..count as usize).map(|i| entries.add(i)).find(|&entry| his && ENTRY_IS_ONE.get()(entry));
+        if found.is_some() {
+            tracing::info!(pressed, "input: the player has the pad");
+        }
         match found {
             Some(entry) => ENTRY_COPY.get()(out, entry),
             None => ENTRY_NONE.get()(out),

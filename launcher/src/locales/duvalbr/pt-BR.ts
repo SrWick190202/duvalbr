@@ -922,4 +922,5 @@ export default {
   "Upscaling & FPS": "Upscaling e FPS",
   "Saved as you change it. Applies the next time the game starts.": "Salva sozinho. Vale na próxima vez que você abrir o jogo.",
   "Finds what makes games crash or run slowly, and fixes it.": "Encontra o que causa travamentos e FPS baixo, e corrige.",
+  "Nothing to fix": "Nada a corrigir",
 } satisfies Record<string, string>

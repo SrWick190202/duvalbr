@@ -1,6 +1,7 @@
 //! The engine's side against a stand-in for its program: the memory these functions use, their beginnings as the program has them, and in the
 //! place of every function they call one that notes what it was told and does the little that matters here.
 
+use std::sync::atomic::AtomicBool;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
 use windows_sys::Win32::System::Memory::{MEM_COMMIT, MEM_RESERVE, PAGE_EXECUTE_READWRITE, VirtualAlloc};
@@ -301,6 +302,38 @@ fn every_entry_there_is_a_gamepad() {
     assert_eq!(list[..3], [2, 1, 3]);
     unsafe { keep(0, std::ptr::null(), list.as_mut_ptr()) };
     assert_eq!(list[0], 2);
+}
+
+/// (The tests before it are of the press alone.)
+static TO_PLAY_WITH: AtomicBool = AtomicBool::new(false);
+
+pub(super) fn something_to_play_with() -> bool {
+    TO_PLAY_WITH.load(Relaxed)
+}
+
+#[test]
+fn a_player_with_something_to_play_with_has_the_pad_without_a_press() {
+    let program = program();
+    type Pressed = unsafe extern "system" fn(Object, *mut Entry, u32, *const Entry) -> *mut Entry;
+    // SAFETY: as the engine calls it.
+    let pressed: Pressed = unsafe { std::mem::transmute(program.base + 0x6A_ECE0) };
+    let entries = [entry(0), entry(7)];
+    let look = |count| {
+        let mut found = entry(9);
+        // SAFETY: as above.
+        unsafe { pressed(program.at(BOOK), &mut found, count, entries.as_ptr()) };
+        found.name[0]
+    };
+    // Nobody touches anything.
+    [0.5, 0.75].into_iter().for_each(|left_x| frame::show(PadState { left_x, ..PadState::REST }));
+    let mut seen = Vec::new();
+    for (to_play_with, any) in [(false, 0), (false, 1), (true, 0), (true, 1)] {
+        program.put(BOOK + 0x661, &[any]);
+        TO_PLAY_WITH.store(to_play_with, Relaxed);
+        seen.push([look(2), look(1), look(0)]);
+    }
+    TO_PLAY_WITH.store(false, Relaxed);
+    assert_eq!(seen, [[0, 0, 0], [0, 0, 0], [7, 0, 0], [7, 0, 0]], "an empty entry is no pad");
 }
 
 #[test]

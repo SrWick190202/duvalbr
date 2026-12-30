@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.2 (2026-12-30)
+
+- **No more "no controller" notice at the start (native version):** with a mouse and keyboard or with a controller, the game knows at once that there is something to play with. Before, it said so until the first key. With mouse and keyboard turned off and no controller, it still says it.
+- **PC setup page:** its button is in Portuguese (Brazil) too when there is nothing to fix.
+
 ## v1.0.1 (2026-12-30)
 
 - **DLSS 5 Style:** natural, standard or cinematic, in the launcher (Upscaling) and in F10, at once. Natural is the usual one now: on pictures of the game it had deeper blacks and up to 30% more color than standard, which every version before had. A style chosen in the older menu, or under VODKA's name for it (`neural_rendering_style`), is kept.
