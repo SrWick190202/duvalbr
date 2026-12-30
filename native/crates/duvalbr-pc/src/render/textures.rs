@@ -75,6 +75,11 @@ const STAND_INS: [(u32, u32); 3] = [(86, 28), (115, 28), (67, 10)];
 /// The first frames, in which the game makes what it has for good.
 const REST_START: u64 = 600;
 /// A large target nothing used for so many frames is given back ([`Textures::rest`]), and so often that is looked for.
+/// So many frames nothing drew into one or wrote it, and it counts less than all else on the card; after so many, least of all ([`Textures::cool`]).
+const COOL: u64 = 600;
+const COLD: u64 = 3600;
+/// Smaller ones are not worth a call.
+const COOLS: u64 = 1 << 20;
 const REST_IDLE: u64 = 300;
 const REST_LOOK: u64 = 30;
 
@@ -89,6 +94,10 @@ const INTERFACE: (u64, u32) = (3840, 2160);
 /// Whether a texture made in frame `frame` may be given back when it is idle.
 fn may_rest(title: &Shape, in_place: bool, frame: u64) -> bool {
     frame >= REST_START && (title.width, title.height) == INTERFACE && title.depth <= 1 && title.mips <= 1 && title.drawn() && !in_place
+}
+
+fn how_cool(unused: u64) -> u8 {
+    if unused >= COLD { 2 } else { u8::from(unused >= COOL) }
 }
 
 /// The clear describes a concrete view of the allocation, including on a typeless retry.
@@ -342,6 +351,8 @@ pub(crate) struct Tex {
     pub(crate) rests: bool,
     /// The last frame something used it.
     used: AtomicU64,
+    /// How little it counts when the card is full (0: as much as when it was made; [`Textures::cool`]).
+    cools: AtomicU8,
 }
 
 // SAFETY: D3D12 resources are free-threaded.
@@ -1108,6 +1119,7 @@ pub(crate) struct Textures {
     /// The frame in which it did not come to that. (Held by whoever makes room.)
     in_vain: Mutex<Option<u64>>,
     frame: AtomicU64,
+    cools: bool,
     /// Opted in ([`asked_to_rest`]).
     pub(crate) rest_targets: bool,
     /// Those that may be given back when idle, by their objects.
@@ -1137,6 +1149,9 @@ pub(crate) struct Counts {
     /// Given back because they were idle, and their bytes.
     pub(crate) rested: AtomicU64,
     pub(crate) rested_bytes: AtomicU64,
+    /// So often one was to count less, and as much as before again.
+    cooled: AtomicU64,
+    warmed: AtomicU64,
     /// Depth textures that got twins, those of them that got them again, and those that got none for want of memory.
     pub(crate) twins: AtomicU64,
     twins_again: AtomicU64,
@@ -1225,6 +1240,7 @@ impl Textures {
             room: OnceLock::new(),
             in_vain: Mutex::default(),
             frame: AtomicU64::new(0),
+            cools: on("LARP_PC_COOL_TEX"),
             rest_targets: asked_to_rest(std::env::var("LARP_PC_RENDER_IDLE_TARGETS").ok().as_deref()),
             resting: Mutex::default(),
             rested: OnceLock::new(),
@@ -1401,7 +1417,8 @@ impl Textures {
             laid: 0,
             presented: AtomicBool::new(false),
             rests: false,
-            used: AtomicU64::new(0),
+            used: AtomicU64::new(self.frame.load(Relaxed)),
+            cools: AtomicU8::new(0),
         };
         self.name(&tex, std::iter::once(&tex.resource));
         if let Some(twins) = tex.twins() {
@@ -2070,7 +2087,52 @@ impl Textures {
         // (Written only when it changes: many threads ask for the same ones.)
         if t.used.load(Relaxed) != now {
             t.used.store(now, Relaxed);
+            if t.cools.load(Relaxed) != 0 {
+                self.counts_as(t, 0);
+            }
         }
+    }
+
+    /// What nothing drew into for long counts less than all else, and Windows puts it into ordinary memory first when the card is full. The engine draws
+    /// the shadows of a lamp once and keeps them, wherever the player goes; those of a whole evening were 1.8 GB, and the textures of what stood in
+    /// front of the player lay beside the card for them. Nothing is lost so: whoever still reads one reads it more slowly, and the next one to draw into
+    /// it has it back. (`LARP_PC_COOL_TEX=0`: all count the same.)
+    fn cool(&self, now: u64) {
+        if !self.cools || !now.is_multiple_of(LOOKS) {
+            return;
+        }
+        let mut cool = 0;
+        let due: Vec<_> = {
+            let live = self.live.read().unwrap_or_else(|e| e.into_inner());
+            let of = |t: &Arc<Tex>| {
+                let how = how_cool(now.saturating_sub(t.used.load(Relaxed)));
+                if how == 0 || t.in_place.is_some() || t.presented.load(Relaxed) || t.own_bytes < COOLS {
+                    return None;
+                }
+                cool += t.own_bytes;
+                (t.cools.load(Relaxed) != how).then(|| (t.clone(), how))
+            };
+            live.by_object.values().filter_map(of).collect()
+        };
+        for (t, how) in due {
+            self.counts_as(&t, how);
+            // (Somebody may have asked for it just now, and seen nothing of this.)
+            if how_cool(now.saturating_sub(t.used.load(SeqCst))) == 0 {
+                self.counts_as(&t, 0);
+            }
+        }
+        super::edge::set_cool(cool);
+    }
+
+    fn counts_as(&self, t: &Tex, how: u8) {
+        if t.cools.swap(how, SeqCst) == how {
+            return;
+        }
+        // (What is drawn into counts as much as this when Windows makes it.)
+        let priority = [D3D12_RESIDENCY_PRIORITY_HIGH, D3D12_RESIDENCY_PRIORITY_LOW, D3D12_RESIDENCY_PRIORITY_MINIMUM][usize::from(how)];
+        // SAFETY: a live texture of this device; both lists live for the call. (If it fails it counts as before.)
+        let _ = unsafe { self.cards.device.SetResidencyPriority(1, &t.resource.cast().ok(), &priority) };
+        (if how == 0 { &self.counts.warmed } else { &self.counts.cooled }).fetch_add(1, Relaxed);
     }
 
     /// Whether the object's texture is still the one with this number. (No use of it.)
@@ -2196,6 +2258,7 @@ impl Textures {
             drops.hand(Release::Twins(idle));
         }
         self.trim(now, limit::pressure());
+        self.cool(now);
         if now % REST_LOOK == 0 {
             self.rest(now);
         }
@@ -2267,7 +2330,7 @@ impl Textures {
              may read, for which {} copies carried {} MiB ({} put off by a frame, {} with {} MiB left out as nobody has the address; in each of the last {} frames {:.1} with {:.2} MiB, and {:.1} \
              with {:.2} MiB left out); live flags (overlap): {targets} targets, {depth} depth, {unordered} UAV; {twins} extra planes, {in_place} in place; {} MiB retired, {} allocation queries reused{ahead}; \
              twins: {have} of {may} depth ones shaders may write have theirs, twins_mib {} ({} made again, {} refused; {} evicted with {} MiB, {} MiB of them on their way); \
-             {} given up are held yet with {} MiB, {} places emptied of such",
+             {} given up are held yet with {} MiB, {} places emptied of such; {} MiB nothing drew into for long count less ({} times so, {} times as before again)",
             bytes >> 20,
             c.rested.load(Relaxed),
             c.rested_bytes.load(Relaxed) >> 20,
@@ -2299,7 +2362,10 @@ impl Textures {
             leaving >> 20,
             held.len(),
             held_bytes >> 20,
-            c.outlived.load(Relaxed)
+            c.outlived.load(Relaxed),
+            super::edge::cool() >> 20,
+            c.cooled.load(Relaxed),
+            c.warmed.load(Relaxed)
         )
     }
 }
@@ -3303,6 +3369,39 @@ mod tests {
         all.frame.store(100 + REFUSED, Relaxed);
         assert!(all.to_write(1, &t) && t.twins().is_some());
         assert_eq!(t.beside.as_ref().unwrap().refused.load(Relaxed), 0);
+    }
+
+    /// What nothing drew into for long counts less, and as much as before with the next that does. It stays the same texture.
+    #[test]
+    fn what_nothing_drew_into_for_long_counts_less_until_something_does() {
+        let Some(gpu) = Gpu::get() else { return };
+        let mut all = Textures::with_async_drop(&gpu.device, false).unwrap();
+        all.cools = true;
+        let [a, b] = [1, 2].map(|o| all.of(o, &DEEP).unwrap());
+        assert!(a.own_bytes >= COOLS, "too small for this test");
+        let how = |t: &Tex| t.cools.load(Relaxed);
+        let at = |frame: u64| {
+            all.frame.store(frame, Relaxed);
+            all.cool(frame);
+        };
+        at(COOL - LOOKS);
+        assert_eq!((how(&a), how(&b)), (0, 0));
+        all.used(&b);
+        at(COOL + 1);
+        assert_eq!(how(&a), 0, "between two looks");
+        at(COOL);
+        assert_eq!((how(&a), how(&b)), (1, 0));
+        // Asked for again: at once, not with the next look.
+        assert!(Arc::ptr_eq(&a, &all.get(1).unwrap()));
+        assert_eq!(how(&a), 0);
+        at(COOL + COLD);
+        assert_eq!((how(&a), how(&b)), (2, 2));
+        assert_eq!([&all.counts.cooled, &all.counts.warmed].map(|n| n.load(Relaxed)), [3, 1]);
+        all.cools = false;
+        all.get(1).unwrap();
+        all.frame.store(2 * (COOL + COLD), Relaxed);
+        all.cool(2 * (COOL + COLD));
+        assert_eq!(how(&a), 0, "switched off");
     }
 
     /// Twins nobody wrote for long go when the card's memory is short, and only then. The depth texture stays, their memory waits for the frames

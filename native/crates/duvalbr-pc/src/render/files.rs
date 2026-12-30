@@ -1615,7 +1615,7 @@ impl Files {
         let (budget, pressure) = self.card.budget();
         pressure.publish();
         if let Some((room, used)) = budget {
-            self.card.fetch_back(super::strayed::bytes(), used, room);
+            self.card.fetch_back(super::edge::harms(super::strayed::bytes()), used, room);
         }
         let (all, spare, beside) = self.card.usage();
         let mut retired = Vec::new();

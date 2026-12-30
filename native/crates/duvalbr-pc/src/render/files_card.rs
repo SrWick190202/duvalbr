@@ -63,7 +63,8 @@ const STEADY: Duration = Duration::from_secs(10);
 /// Recheck the budget between upload lists after at least this much new local allocation near the pressure threshold.
 const BURST: i64 = 64 << 20;
 /// Textures beside the card come back when there is room for them and so much more.
-const COMFORT: i64 = 512 << 20;
+/// (With 512 MiB they never did in a full city: half an hour later 1.7 GB of what the player saw lay there. 12-30.)
+const COMFORT: i64 = 128 << 20;
 /// Rows are laid out in buffers of so many bytes, of which there are so many while the card is busy with some.
 const CHUNK: u64 = 16 << 20;
 const CHUNKS: usize = 16;

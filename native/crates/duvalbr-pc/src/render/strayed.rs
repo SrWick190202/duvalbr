@@ -52,7 +52,7 @@ fn watch(luid: LUID) {
             && ours != 0
             && all != 0
         {
-            let says = full.look(began.elapsed().as_millis() as u64, edge::Look { all, ours, counted, beside: strayed });
+            let says = full.look(began.elapsed().as_millis() as u64, edge::Look { all, ours, counted, beside: strayed, cool: edge::cool() });
             edge::publish(says);
             strayed = says.outside;
         }

@@ -37,6 +37,8 @@ pub(super) struct Look {
     pub(super) ours: u64,
     pub(super) counted: u64,
     pub(super) beside: u64,
+    /// So much of this one's counts less than the rest: Windows is to put that out first ([`super::textures::Textures`]).
+    pub(super) cool: u64,
 }
 
 #[derive(Debug)]
@@ -86,7 +88,7 @@ impl Edge {
                 self.whole = l.all.saturating_sub(GUARD);
                 self.seen = true;
             }
-            if outside >= HARMS {
+            if outside.saturating_sub(l.cool) >= HARMS {
                 if now.saturating_sub(*self.since.get_or_insert(now)) >= HARMS_MS {
                     self.careful = Some(now);
                 }
@@ -107,6 +109,21 @@ impl Edge {
 
 static EDGE: AtomicU64 = AtomicU64::new(0);
 static CAREFUL: AtomicBool = AtomicBool::new(false);
+static COOL: AtomicU64 = AtomicU64::new(0);
+
+/// So many bytes of pictures nothing drew into for long.
+pub(super) fn cool() -> u64 {
+    COOL.load(Relaxed)
+}
+
+pub(super) fn set_cool(bytes: u64) {
+    COOL.store(bytes, Relaxed);
+}
+
+/// Of what lies outside, so much is more than that.
+pub(super) fn harms(outside: u64) -> u64 {
+    outside.saturating_sub(cool())
+}
 
 /// `LARP_PC_VRAM_EDGE=0`: Windows' budget alone, as before.
 pub(super) fn on() -> bool {
@@ -135,9 +152,10 @@ pub(super) fn careful() -> bool {
     CAREFUL.load(Relaxed)
 }
 
-/// `used` of `room` bytes, where memory counts as short with `free` left: as much more as brings that line to where the card is full.
+/// `used` of `room` bytes, where memory counts as short with `free` left: as much more as brings that line to where the card is full. What went out
+/// because it counts less takes no room there, though Direct3D counts it.
 pub(super) fn counted(used: u64, room: u64, free: u64) -> u64 {
-    used.saturating_add(more(room, free, bytes()))
+    used.saturating_sub(super::strayed::bytes().min(cool())).saturating_add(more(room, free, bytes()))
 }
 
 fn more(room: u64, free: u64, edge: u64) -> u64 {
@@ -151,7 +169,7 @@ mod tests {
     const CARD: u64 = 11_943 * MIB;
 
     fn look(all: u64, ours: u64, counted: u64) -> Look {
-        Look { all: all * MIB, ours: ours * MIB, counted: counted * MIB, beside: u64::MAX }
+        Look { all: all * MIB, ours: ours * MIB, counted: counted * MIB, beside: u64::MAX, cool: 0 }
     }
 
     /// The numbers of an RTX 5070, as they came.
@@ -226,6 +244,19 @@ mod tests {
         assert!(e.look(3000, look(10_300, 8900, 9200)).careful);
         assert!(e.look(4000, look(9000, 7608, 7600)).careful && e.look(62_999, look(9000, 7608, 7600)).careful);
         assert!(!e.look(63_000, look(9000, 7608, 7600)).careful);
+    }
+
+    /// What nothing drew into for long may lie outside for as long as it likes.
+    #[test]
+    fn what_counts_less_does_no_harm_outside() {
+        let mut e = Edge::of(CARD);
+        e.look(0, look(9000, 7608, 7600));
+        let of = |cool: u64| Look { cool: cool * MIB, ..look(10_300, 8900, 9900) };
+        for now in [1000, 4000, 7000] {
+            let says = e.look(now, of(900));
+            assert_eq!((says.outside / MIB, says.edge / MIB, says.careful), (1000, 8900 - 96, false));
+        }
+        assert!(!e.look(8000, of(800)).careful && e.look(10_000, of(800)).careful);
     }
 
     #[test]
