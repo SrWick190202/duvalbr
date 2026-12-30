@@ -3375,9 +3375,10 @@ mod tests {
     #[test]
     fn what_nothing_drew_into_for_long_counts_less_until_something_does() {
         let Some(gpu) = Gpu::get() else { return };
+        const LARGE: [u32; 14] = [3, 0, 0, 0, 2048, 0, 2048, 1 | 1 << 16, 40, 1, 0, 0, DEPTH | UNORDERED, 0];
         let mut all = Textures::with_async_drop(&gpu.device, false).unwrap();
         all.cools = true;
-        let [a, b] = [1, 2].map(|o| all.of(o, &DEEP).unwrap());
+        let [a, b] = [1, 2].map(|o| all.of(o, &LARGE).unwrap());
         assert!(a.own_bytes >= COOLS, "too small for this test");
         let how = |t: &Tex| t.cools.load(Relaxed);
         let at = |frame: u64| {

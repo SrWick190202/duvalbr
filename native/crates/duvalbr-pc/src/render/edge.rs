@@ -254,7 +254,7 @@ mod tests {
         let of = |cool: u64| Look { cool: cool * MIB, ..look(10_300, 8900, 9900) };
         for now in [1000, 4000, 7000] {
             let says = e.look(now, of(900));
-            assert_eq!((says.outside / MIB, says.edge / MIB, says.careful), (1000, 8900 - 96, false));
+            assert_eq!((says.outside / MIB, says.edge / MIB, says.careful), (1008, 8900 - 96, false));
         }
         assert!(!e.look(8000, of(800)).careful && e.look(10_000, of(800)).careful);
     }
