@@ -63,6 +63,7 @@ pub(crate) mod rr;
 mod rr_hit;
 pub mod values;
 pub(crate) mod decode;
+mod edge;
 mod ends;
 pub(crate) mod engine;
 pub(crate) mod facts;

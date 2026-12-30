@@ -1,5 +1,9 @@
 # Changelog
 
+## Next version (not released)
+
+- **The card's memory (native version):** the port learns how much the card really holds. Windows promises more than there is: on a card with 12 GB, memory went out of the card nearly 2 GB before the promised limit, and frames took up to four times as long. What is only kept for later goes back before that point, and when something had to leave all the same, textures make room for what the picture is drawn into (`LARP_PC_VRAM_EDGE=0`: as before).
+
 ## v1.0.2 (2026-12-30)
 
 - **No more "no controller" notice at the start (native version):** with a mouse and keyboard or with a controller, the game knows at once that there is something to play with. Before, it said so until the first key. With mouse and keyboard turned off and no controller, it still says it.

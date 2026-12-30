@@ -1066,6 +1066,7 @@
 {"name": "LARP_PC_VRAM_BURST", "in": "native"},
 {"name": "LARP_PC_VRAM_CACHE", "in": "native"},
 {"name": "LARP_PC_VRAM_COMPACT", "in": "native"},
+{"name": "LARP_PC_VRAM_EDGE", "in": "native", "about": "Learns how much the card really holds before Windows moves memory out, and gives back what is only kept before that point (LARP_PC_VRAM_EDGE=0: goes by Windows' budget alone).", "value": "0"},
 {"name": "LARP_PC_VRAM_HEAPS", "in": "native"},
 {"name": "LARP_PC_VRAM_SPACE", "in": "native"},
 {"name": "LARP_PC_VRAM_TARGETS", "in": "native"},
