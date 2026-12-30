@@ -2454,14 +2454,20 @@ mod theme_tests {
 
     #[test]
     fn launcher_default_string_selects_the_glass_of_its_own() {
-        // Exactly what the launcher sets in LARP_OVERLAY_THEME for its default theme.
-        let spec = "duvalbr;bg=#0e0819;bg-elevated=#150c26;surface=#1f1236;surface-hover=#2b1a49;\
-                    border=#3a2460;border-strong=#6a4796;fg=#fff5f0;fg-muted=#cdb9d8;fg-subtle=#9a85ad;\
-                    accent=#ff7a9e;accent-fg=#1c0718;ok=#5fe0c4;warn=#ffc65c;danger=#ff6b5e";
-        let palette = OverlayPalette::parse(spec);
-        assert!(palette.is_duvalbr());
-        let glass = theme::GlassTheme::from_palette(palette);
-        assert!(glass.shell_night.is_some() && glass.graph_stops.is_some());
+        // Exactly what the launcher sets in LARP_OVERLAY_THEME for its three beaches.
+        for (spec, scene, night) in [
+            ("duvalbr;bg=#0b0b0d;bg-elevated=#121214;surface=#1b1a1d;surface-hover=#272529;border=#302e33;border-strong=#5d5960;fg=#f8f5f0;fg-muted=#c0bbb8;fg-subtle=#8c8785;accent=#ffc255;accent-fg=#221402;ok=#5fe0b4;warn=#ff9f5a;danger=#ff6b72", theme::Scene::Night, true),
+            ("sunset;bg=#0e0819;bg-elevated=#150c26;surface=#1f1236;surface-hover=#2b1a49;border=#3a2460;border-strong=#6a4796;fg=#fff5f0;fg-muted=#cdb9d8;fg-subtle=#9a85ad;accent=#ff7a9e;accent-fg=#1c0718;ok=#5fe0c4;warn=#ffc65c;danger=#ff6b5e", theme::Scene::Sunset, true),
+            ("morning;bg=#edf5f5;bg-elevated=#ffffff;surface=#e0edee;surface-hover=#cfe2e4;border=#c2d8da;border-strong=#82aab0;fg=#0e2a32;fg-muted=#3f5f67;fg-subtle=#67858b;accent=#cf2f4b;accent-fg=#ffffff;ok=#1b7558;warn=#8f5d0b;danger=#b3261e", theme::Scene::Morning, false),
+        ] {
+            let palette = OverlayPalette::parse(spec);
+            assert_eq!(palette.scene(), Some(scene));
+            let glass = theme::GlassTheme::from_palette(palette);
+            assert_eq!(glass.shell_night.is_some() && glass.graph_stops.is_some(), night);
+            assert_eq!(glass.is_light, !night);
+        }
+        // Colours of one's own keep the plain glass and no picture.
+        assert_eq!(OverlayPalette::parse("duvalbr;accent=#00ff00").scene(), None);
     }
 
     #[test]
@@ -2470,7 +2476,7 @@ mod theme_tests {
         assert_eq!(OverlayPalette::parse("paper"), OverlayPalette::PAPER);
         assert_eq!(OverlayPalette::parse("ink"), OverlayPalette::INK);
         assert_eq!(OverlayPalette::parse("duvalbr"), OverlayPalette::DUVALBR);
-        assert_eq!(OverlayPalette::parse("sunset"), OverlayPalette::DUVALBR);
+        assert_eq!(OverlayPalette::parse("sunset"), OverlayPalette::SUNSET);
         assert_eq!(OverlayPalette::parse("unknown"), OverlayPalette::DUVALBR);
 
         let custom = OverlayPalette::parse("obsidian;accent=#ff5500;bg=#101010;ok=#00ff88");

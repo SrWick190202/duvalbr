@@ -25,6 +25,42 @@
 :root,
 :root[data-theme="duvalbr"] {
   color-scheme: dark;
+  --bg: #0b0b0d;
+  --bg-elevated: #121214;
+  --surface: #1b1a1d;
+  --surface-hover: #272529;
+  --border: #302e33;
+  --border-strong: #5d5960;
+  --fg: #f8f5f0;
+  --fg-muted: #c0bbb8;
+  --fg-subtle: #8c8785;
+  --accent: #ffc255;
+  --accent-fg: #221402;
+  --ok: #5fe0b4;
+  --warn: #ff9f5a;
+  --danger: #ff6b72;
+}
+
+:root[data-theme="morning"] {
+  color-scheme: light;
+  --bg: #edf5f5;
+  --bg-elevated: #ffffff;
+  --surface: #e0edee;
+  --surface-hover: #cfe2e4;
+  --border: #c2d8da;
+  --border-strong: #82aab0;
+  --fg: #0e2a32;
+  --fg-muted: #3f5f67;
+  --fg-subtle: #67858b;
+  --accent: #cf2f4b;
+  --accent-fg: #ffffff;
+  --ok: #1b7558;
+  --warn: #8f5d0b;
+  --danger: #b3261e;
+}
+
+:root[data-theme="sunset"] {
+  color-scheme: dark;
   --bg: #0e0819;
   --bg-elevated: #150c26;
   --surface: #1f1236;
@@ -154,8 +190,8 @@
  * ----------------------------------------------------------------------------
  * Computed from the 14 tokens above, so every theme and every custom colour
  * stays coherent. The rest of the interface only uses these and the 14. The
- * Vice theme, at the end, gives the ones that carry colour the pink, magenta
- * and cobalt of the cover.
+ * themes with a picture, at the end, give the ones that carry colour the light
+ * of their beach.
  * ============================================================================ */
 
 :root {
@@ -175,6 +211,18 @@
   --row-hi: color-mix(in srgb, var(--fg) 2.4%, transparent);
   --accent-hi: color-mix(in srgb, var(--accent) 84%, #ffffff);
   --accent-soft: color-mix(in srgb, var(--accent) 13%, transparent);
+
+  /* secondary buttons that lie on a sheet or on the picture */
+  --well-btn: var(--surface);
+  --well-btn-hi: var(--surface-hover);
+  --well-rim: color-mix(in srgb, var(--fg) 12%, transparent);
+
+  /* as three numbers: the dark beside the text, and the light around what is lit */
+  --shade: 0 0 0;
+  --glow: 255 255 255;
+
+  /* the picture of the page beside its title, and of the chosen page */
+  --mark-ink: var(--accent-ink);
 
   /* accent and status colours that stay readable as text */
   --accent-ink: var(--accent);
@@ -257,7 +305,8 @@
 }
 
 :root[data-theme="paper"],
-:root[data-theme="chalk"] {
+:root[data-theme="chalk"],
+:root[data-theme="morning"] {
   --ok-ink: color-mix(in srgb, var(--ok) 72%, var(--fg));
   --warn-ink: color-mix(in srgb, var(--warn) 62%, var(--fg));
   --danger-ink: color-mix(in srgb, var(--danger) 80%, var(--fg));
@@ -281,9 +330,13 @@
   --line: color-mix(in srgb, var(--fg) 13%, transparent);
 }
 
-/* Vice: night blue surfaces, and the light of the cover on everything that is
+/* Sunset: night blue surfaces, and the light of the cover on everything that is
    chosen, pressed or switched on. */
-:root[data-theme="duvalbr"] {
+:root[data-theme="sunset"] {
+  --shade: 14 8 25;
+  --glow: 255 116 151;
+  --well-btn: #2e1b46;
+  --well-btn-hi: #3e265e;
   --horizon: linear-gradient(90deg, #7a3ce0 0%, #d85cd0 26%, #ffd9c2 50%, #ff7a9e 74%, #ffb066 100%);
   --header: #0e0819;
   --page:
@@ -341,4 +394,100 @@
   --fill-card: linear-gradient(165deg, rgb(28 15 44 / var(--sheet-alpha)) 0%, rgb(31 17 50 / var(--sheet-alpha)) 55%, rgb(64 22 33 / var(--sheet-alpha)) 100%);
   --fill-rows: linear-gradient(90deg, rgb(30 16 48 / var(--sheet-alpha)) 0%, rgb(34 18 54 / var(--sheet-alpha)) 46%, rgb(34 19 53 / var(--sheet-alpha)) 80%, rgb(39 20 54 / var(--sheet-alpha)) 100%);
   --fill-solid: linear-gradient(165deg, rgb(28 15 44 / 0.96) 0%, rgb(31 17 50 / 0.96) 55%, rgb(64 22 33 / 0.96) 100%);
+}
+
+/* Night: soft black, the amber of the lamps on what is chosen, and the pink neon
+   of the hotels around it. */
+:root[data-theme="duvalbr"] {
+  --shade: 9 9 11;
+  --glow: 255 190 84;
+  --well-btn: #232125;
+  --well-btn-hi: #333036;
+
+  --horizon: linear-gradient(90deg, #ff4f8f 0%, #ff8a7a 30%, #ffc255 58%, #ffe7b0 80%, #6fe0d8 100%);
+  --header: #0b0b0d;
+  --page:
+    radial-gradient(ellipse 58% 46% at 90% 84%, rgba(255, 178, 74, 0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 64% 54% at 12% 90%, rgba(255, 79, 143, 0.05) 0%, transparent 72%),
+    linear-gradient(180deg, #0d0d0f 0%, #101012 55%, #131215 100%);
+
+  --line: rgba(244, 236, 226, 0.09);
+  --row-hi: rgba(244, 236, 226, 0.035);
+  --accent-soft: rgba(255, 194, 85, 0.13);
+
+  --main: linear-gradient(115deg, #ffd884 0%, #ffbd4c 52%, #ff9a5c 100%);
+  --main-hi: linear-gradient(115deg, #ffe3a3 0%, #ffca69 52%, #ffae7a 100%);
+  --main-fg: #241503;
+  --main-fg-hi: #241503;
+  --main-rim: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 4px 20px rgba(255, 182, 72, 0.24);
+  --main-rim-hi: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 8px 28px rgba(255, 182, 72, 0.38);
+  --main-lift: -1px;
+  --play-spacing: 0.02em;
+
+  --track: #0b0b0d;
+  --track-hi: rgba(38, 36, 40, 0.9);
+  --track-rim: inset 0 1px 3px rgba(0, 0, 0, 0.72);
+  --track-fg: #a39e9b;
+  --track-fg-hi: #f8f5f0;
+  --track-option-hi: transparent;
+
+  --thumb-body: linear-gradient(135deg, #312e33 0%, #353136 52%, #3b3536 100%);
+  --thumb:
+    var(--thumb-body) padding-box,
+    linear-gradient(135deg, rgba(255, 210, 130, 0.62) 0%, rgba(255, 255, 255, 0.12) 46%, rgba(255, 92, 148, 0.46) 100%) border-box,
+    var(--thumb-body) border-box;
+  --thumb-shadow: 0 2px 10px rgba(0, 0, 0, 0.46);
+  --thumb-fg: #ffffff;
+  --thumb-flash: linear-gradient(135deg, rgba(255, 205, 120, 0.25) 0%, rgba(255, 170, 130, 0.2) 52%, rgba(255, 120, 165, 0.22) 100%);
+
+  --tab-wash: linear-gradient(180deg, transparent 18%, rgba(255, 120, 130, 0.08) 64%, rgba(255, 190, 84, 0.18) 100%);
+  --tab-wash-hi: linear-gradient(180deg, transparent 34%, rgba(255, 210, 150, 0.09) 100%);
+  --tab-glow: 0 0 12px rgba(255, 190, 84, 0.66);
+  --tab-icon: #ffce7a;
+
+  --switch-knob: #241503;
+  --switch-glow: 0 0 12px rgba(255, 190, 84, 0.34);
+  --progress: var(--horizon);
+  --note: linear-gradient(90deg, rgba(255, 190, 84, 0.13) 0%, rgba(255, 92, 148, 0.08) 100%);
+
+  --sheet-alpha: 0.86;
+  --sheet-base: #1a191c;
+  --sheet-edge: rgba(244, 236, 226, 0.11);
+  --sheet-rim: inset 0 1px 0 rgba(255, 246, 234, 0.08);
+  --sheet-glow: rgba(255, 214, 140, 0.6);
+  --sheet-lamp: rgba(255, 214, 150, 0.09);
+  --fill-card: linear-gradient(165deg, rgb(20 20 22 / var(--sheet-alpha)) 0%, rgb(24 23 26 / var(--sheet-alpha)) 60%, rgb(34 29 28 / var(--sheet-alpha)) 100%);
+  --fill-rows: linear-gradient(90deg, rgb(21 21 23 / var(--sheet-alpha)) 0%, rgb(25 24 27 / var(--sheet-alpha)) 60%, rgb(29 27 29 / var(--sheet-alpha)) 100%);
+  --fill-solid: linear-gradient(165deg, rgb(20 20 22 / 0.97) 0%, rgb(24 23 26 / 0.97) 60%, rgb(34 29 28 / 0.97) 100%);
+}
+
+/* Morning: the light one. White sheets, turquoise sea, the coral of the parasols. */
+:root[data-theme="morning"] {
+  --shade: 240 249 250;
+  --glow: 207 47 75;
+  --mark-ink: var(--thumb-fg);
+  --well-btn: #ffffff;
+  --well-btn-hi: #dcebed;
+  --well-rim: rgba(255, 255, 255, 0.9);
+
+  --horizon: linear-gradient(90deg, #1f9fb0 0%, #58c4cf 34%, #f4c45a 66%, #ea5468 100%);
+  --header: #f7fbfb;
+  --page: linear-gradient(180deg, #e9f4f5 0%, #edf5f5 55%, #f5f3ec 100%);
+
+  --main: linear-gradient(115deg, #d93a50 0%, #cf2f4b 60%, #bd2549 100%);
+  --main-hi: linear-gradient(115deg, #e34d61 0%, #d93a55 60%, #c92f53 100%);
+  --main-rim: 0 4px 18px rgba(207, 47, 75, 0.26);
+  --main-rim-hi: 0 8px 24px rgba(207, 47, 75, 0.36);
+  --main-lift: -1px;
+
+  --track: #dbe9eb;
+  --track-hi: #d1e2e5;
+  --tab-glow: none;
+  --tab-icon: #cf2f4b;
+  --progress: var(--horizon);
+
+  --sheet-alpha: 0.9;
+  --sheet-base: #ffffff;
+  --sheet-edge: rgba(14, 42, 50, 0.12);
+  --sheet-lamp: rgba(255, 255, 255, 0.5);
 }

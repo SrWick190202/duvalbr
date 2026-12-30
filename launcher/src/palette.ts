@@ -1,3 +1,6 @@
+import morningUrl from './assets/beach-morning.jpg'
+import nightUrl from './assets/beach-night.jpg'
+import sunsetUrl from './assets/beach-sunset.jpg'
 import type { BackendPresetId, PresetId, Theme, Values } from './types'
 
 export interface ThemeTokenMeta {
@@ -12,6 +15,8 @@ export interface PalettePreset {
   name: string
   tagline: string
   scheme: 'dark' | 'light'
+  /** The picture across the top of the window. The plain themes have none. */
+  scene?: string
   tokens: Record<string, string>
 }
 
@@ -38,9 +43,34 @@ export const PALETTE_PRESETS: PalettePreset[] = [
   {
     id: 'duvalbr',
     backendPreset: 'duvalbr',
-    name: 'Duval',
+    name: 'Beach at night',
+    tagline: 'Black night, hotel lights and the moon over the sea',
+    scheme: 'dark',
+    scene: nightUrl,
+    tokens: {
+      bg: '#0b0b0d',
+      'bg-elevated': '#121214',
+      surface: '#1b1a1d',
+      'surface-hover': '#272529',
+      border: '#302e33',
+      'border-strong': '#5d5960',
+      fg: '#f8f5f0',
+      'fg-muted': '#c0bbb8',
+      'fg-subtle': '#8c8785',
+      accent: '#ffc255',
+      'accent-fg': '#221402',
+      ok: '#5fe0b4',
+      warn: '#ff9f5a',
+      danger: '#ff6b72',
+    },
+  },
+  {
+    id: 'sunset',
+    backendPreset: 'sunset',
+    name: 'Beach at sunset',
     tagline: 'Violet night, pink and orange sunset',
     scheme: 'dark',
+    scene: sunsetUrl,
     tokens: {
       bg: '#0e0819',
       'bg-elevated': '#150c26',
@@ -56,6 +86,30 @@ export const PALETTE_PRESETS: PalettePreset[] = [
       ok: '#5fe0c4',
       warn: '#ffc65c',
       danger: '#ff6b5e',
+    },
+  },
+  {
+    id: 'morning',
+    backendPreset: 'morning',
+    name: 'Beach in the morning',
+    tagline: 'Light theme, clear sky and white sand',
+    scheme: 'light',
+    scene: morningUrl,
+    tokens: {
+      bg: '#edf5f5',
+      'bg-elevated': '#ffffff',
+      surface: '#e0edee',
+      'surface-hover': '#cfe2e4',
+      border: '#c2d8da',
+      'border-strong': '#82aab0',
+      fg: '#0e2a32',
+      'fg-muted': '#3f5f67',
+      'fg-subtle': '#67858b',
+      accent: '#cf2f4b',
+      'accent-fg': '#ffffff',
+      ok: '#1b7558',
+      warn: '#8f5d0b',
+      danger: '#b3261e',
     },
   },
   {
@@ -208,6 +262,14 @@ export function applyThemeToDocument(theme: Theme): void {
   const root = document.documentElement
   const active = detectActivePreset(theme)
   root.dataset.theme = active
+  const { scene } = getPreset(active)
+  if (scene) {
+    root.dataset.scene = active
+    root.style.setProperty('--scene', `url("${scene}")`)
+  } else {
+    delete root.dataset.scene
+    root.style.removeProperty('--scene')
+  }
   const resolved = resolveEffectiveTokens(theme)
   for (const { key } of THEME_TOKENS) {
     const custom = theme.colors[key]

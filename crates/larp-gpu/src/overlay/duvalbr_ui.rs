@@ -10,7 +10,7 @@
 //!   keyboard/controller navigation, and zero work when closed).
 //!
 //! The look matches the launcher's (`launcher/src/theme.css` and
-//! `launcher/src/ui.css`): violet translucent glass, pink and orange
+//! `launcher/src/ui.css`): translucent glass and the lights of its beach
 //! accents, and full adaptation across all
 //! `LARP_OVERLAY_THEME` presets.
 
@@ -19,7 +19,7 @@ use std::sync::{Mutex, OnceLock};
 
 use super::duvalbr_perf::draw_text;
 use super::canvas::{Canvas, FontStyle, Rect, TextAlign};
-use super::theme::{GlassTheme, blend, glass_theme, metrics, rgba};
+use super::theme::{GlassTheme, Scene, blend, glass_theme, metrics, rgba};
 use super::words::tr;
 use super::{Band, Panel, Place, Row, Span, Tone};
 
@@ -54,10 +54,12 @@ const ICON: usize = 72;
 const ICONS: usize = 6;
 static DUVALBR_ICONS_ZLIB: &[u8] = include_bytes!("duvalbr_icons.a8.zlib");
 
-/// The launcher's sunset, a strip of its horizon (`960×120` RGB, a plane for each colour, every point less the one left of it).
+/// The launcher's pictures, a strip of each at its horizon (`960×120` RGB, a plane for each colour, every point less the one left of it).
 const STAGE_W: usize = 960;
 const STAGE_H: usize = 120;
-static DUVALBR_STAGE_ZLIB: &[u8] = include_bytes!("duvalbr_stage.rgb.zlib");
+static BEACH_NIGHT_ZLIB: &[u8] = include_bytes!("beach_night.rgb.zlib");
+static BEACH_SUNSET_ZLIB: &[u8] = include_bytes!("beach_sunset.rgb.zlib");
+static BEACH_MORNING_ZLIB: &[u8] = include_bytes!("beach_morning.rgb.zlib");
 
 fn inflated(packed: &[u8], size: usize) -> Option<Vec<u8>> {
     let mut raw = vec![0u8; size];
@@ -88,11 +90,18 @@ fn draw_icon(canvas: &mut Canvas, icon: usize, rect: Rect, [r, g, b]: [u8; 3]) {
 }
 
 /// The strip as it lies behind the page's title: fading to the left, where the title is, and to nothing at the bottom.
-fn stage_pixels() -> Option<&'static [[u8; 4]]> {
-    static PIXELS: OnceLock<Option<Vec<[u8; 4]>>> = OnceLock::new();
-    PIXELS
+fn stage_pixels(scene: Scene) -> Option<&'static [[u8; 4]]> {
+    static NIGHT: OnceLock<Option<Vec<[u8; 4]>>> = OnceLock::new();
+    static SUNSET: OnceLock<Option<Vec<[u8; 4]>>> = OnceLock::new();
+    static MORNING: OnceLock<Option<Vec<[u8; 4]>>> = OnceLock::new();
+    let (pixels, packed) = match scene {
+        Scene::Night => (&NIGHT, BEACH_NIGHT_ZLIB),
+        Scene::Sunset => (&SUNSET, BEACH_SUNSET_ZLIB),
+        Scene::Morning => (&MORNING, BEACH_MORNING_ZLIB),
+    };
+    pixels
         .get_or_init(|| {
-            let mut planes = inflated(DUVALBR_STAGE_ZLIB, STAGE_W * STAGE_H * 3)?;
+            let mut planes = inflated(packed, STAGE_W * STAGE_H * 3)?;
             for row in planes.chunks_exact_mut(STAGE_W) {
                 for x in 1..STAGE_W {
                     row[x] = row[x].wrapping_add(row[x - 1]);
@@ -958,8 +967,7 @@ fn backdrop_canvas(layout: &MenuLayout, theme: &GlassTheme) -> Canvas {
     // on top and a hairline rim; hairlines mark the header and footer.
     super::duvalbr_perf::paint_shell(&mut canvas, layout.shell, s, theme, MENU_OPACITY);
     let (shell, header) = (layout.shell, layout.header);
-    if theme.palette.is_duvalbr()
-        && let Some(stage) = stage_pixels()
+    if let Some(stage) = theme.palette.scene().and_then(stage_pixels)
     {
         let strip = Rect::new(shell.x, header.bottom(), shell.w, shell.w * STAGE_H as f32 / STAGE_W as f32);
         canvas.draw_premul_rgba_bilinear(strip, STAGE_W as u32, STAGE_H as u32, stage);
@@ -3567,7 +3575,7 @@ mod tests {
         assert!(render_menu(&model, 320, 200, &sunset).is_none());
 
         // Every LARP_OVERLAY_THEME preset renders cleanly.
-        for preset in ["duvalbr", "ember", "obsidian", "paper", "zinc", "chalk", "ink"] {
+        for preset in ["duvalbr", "sunset", "morning", "ember", "obsidian", "paper", "zinc", "chalk", "ink"] {
             let p = OverlayPalette::parse(preset);
             let theme = GlassTheme::from_palette(p);
             let (canvas, _) = render_menu(&model, 1280, 720, &theme)
@@ -3817,7 +3825,7 @@ mod tests {
         let panel = sample_panel_picture_page();
         let mut model = MenuModel::from_panel(&panel, sample_telemetry()).unwrap();
         model.hovered_tab = Some(1);
-        let theme = GlassTheme::from_palette(OverlayPalette::DUVALBR);
+        let theme = GlassTheme::from_palette(*super::super::theme::palette());
         let tag = std::env::var("LARP_LANGUAGE").ok().map_or("en", |tag| &*tag.leak());
         let (menu_canvas, layout) = super::super::words::in_language(tag, || render_menu(&model, w, h, &theme)).unwrap();
         menu_canvas.composite_onto(&mut scene, layout.origin_x as i32, layout.origin_y as i32);

@@ -825,7 +825,7 @@ fn dstorage_supported(amount: u64) -> bool {
 }
 
 fn theme_preset_supported(value: &str) -> bool {
-    matches!(value, "duvalbr" | "ember" | "obsidian" | "paper" | "zinc" | "chalk")
+    matches!(value, "duvalbr" | "sunset" | "morning" | "ember" | "obsidian" | "paper" | "zinc" | "chalk")
 }
 
 fn theme_color_supported(key: &str, value: &str) -> bool {

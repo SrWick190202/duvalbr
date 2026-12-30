@@ -4,7 +4,6 @@ import { getCurrentWebview } from '@tauri-apps/api/webview'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { open, save } from '@tauri-apps/plugin-dialog'
 import logoUrl from './assets/duvalbr-logo.png'
-import stageUrl from './assets/sunset-stage.jpg'
 import { version as packageVersion } from '../package.json'
 import { initLiquidGlass } from './liquid-glass'
 import { memoryFit } from './memory-fit'
@@ -1158,8 +1157,8 @@ function updatePaletteTrigger(): void {
       .map(c => `<span class="swatch-dot" style="background:${c}"></span>`)
       .join('')
   }
-  for (const btn of document.querySelectorAll<HTMLButtonElement>('.theme-chip[data-preset]')) {
-    btn.setAttribute('aria-pressed', String(btn.dataset.preset === active && !custom))
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('.theme-card[data-preset]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.preset === active))
   }
 }
 
@@ -2730,22 +2729,20 @@ function renderAppearanceSection(): string {
   const custom = hasCustomTokenOverrides(config.theme)
   const preset = getPreset(active)
   const resolved = resolveEffectiveTokens(config.theme)
-  const chips = PALETTE_PRESETS.map(p => {
-    const pressed = p.id === active && !custom
-    return `<button type="button" class="theme-chip" data-preset="${p.id}" aria-pressed="${pressed}" title="${esc(p.tagline)}">
-      <span class="theme-chip-dots" aria-hidden="true">
-        <span style="background:${p.tokens.bg}"></span>
-        <span style="background:${p.tokens.surface}"></span>
-        <span style="background:${p.tokens.accent}"></span>
-      </span>
-      <span>${esc(p.name)}</span>
-    </button>`
-  }).join('')
 
   return `
     <div class="adv-section">
       <h3 class="adv-section-title">Appearance &amp; Theme</h3>
       <div class="flat-rows">
+        <div class="setting-row is-stacked">
+          <div class="setting-info">
+            <div class="setting-label-row">
+              <span class="setting-label">Theme</span>
+            </div>
+            <p class="setting-desc">Changes the picture and the colors of the launcher, and the colors of the panels inside the game.</p>
+          </div>
+          <div class="theme-cards">${renderThemeCards()}</div>
+        </div>
         <div class="setting-row">
           <div class="setting-info">
             <div class="setting-label-row">
@@ -2763,17 +2760,6 @@ function renderAppearanceSection(): string {
             <p class="setting-desc">Language of the launcher. The game keeps its own language setting.</p>
           </div>
           <div class="setting-control-cell">${renderLanguageControl()}</div>
-        </div>
-        <div class="setting-row">
-          <div class="setting-info">
-            <div class="setting-label-row">
-              <span class="setting-label">Color Theme</span>
-            </div>
-            <p class="setting-desc">Applies to the DUVALBR launcher and all in-game overlays (F9 performance HUD, F10 menu, pipeline progress). Default: DUVALBR.</p>
-          </div>
-          <div class="setting-control-cell">
-            <div class="theme-presets-inline">${chips}</div>
-          </div>
         </div>
         <div class="setting-row">
           <div class="setting-info">
@@ -3795,11 +3781,31 @@ function appendConsoleLines(lines: StoredLogLine[], reset = false): void {
  * PALETTE STUDIO (Slide-over Drawer)
  * ============================================================================ */
 
+/** The picture of the theme in use. The plain themes, and the opening before the settings are read, take the default one. */
+function sceneUrl(): string | undefined {
+  const theme = config as Config | undefined
+  return (theme && getPreset(detectActivePreset(theme.theme)).scene) ?? getPreset('duvalbr').scene
+}
+
+/** One card for each theme: with its picture, or with its colours if it has none. */
+function renderThemeCards(): string {
+  const active = detectActivePreset(config.theme)
+  return PALETTE_PRESETS.map(p => {
+    const { bg, surface, accent } = p.tokens
+    const view = p.scene
+      ? `<span class="theme-view" style="background-image:url('${p.scene}')"></span>`
+      : `<span class="theme-view is-plain" style="background:${bg}"><i style="background:${surface}"></i><i style="background:${accent}"></i></span>`
+    return `<button type="button" class="theme-card" data-preset="${p.id}" aria-pressed="${p.id === active}" title="${esc(p.tagline)}">
+      ${view}<span class="theme-card-name"><span>${esc(p.name)}</span>${icons.check}</span>
+    </button>`
+  }).join('')
+}
+
 function setPaletteOpen(next: boolean): void {
   paletteOpen = next
   const drawer = el('palette-drawer')
   const backdrop = el('drawer-backdrop')
-  const trigger = el('palette-trigger')
+  const trigger = el('palette-trigger') ?? el('theme-btn')
   if (drawer) {
     drawer.classList.toggle('open', next)
     drawer.setAttribute('aria-hidden', String(!next))
@@ -3826,25 +3832,6 @@ function drawPaletteDrawer(): void {
   const custom = hasCustomTokenOverrides(config.theme)
   const resolved = resolveEffectiveTokens(config.theme)
 
-  const presetsHtml = PALETTE_PRESETS.map(preset => {
-    const isPressed = preset.id === activePreset && !custom
-    return `
-      <button type="button" class="preset-card" data-preset="${preset.id}" aria-pressed="${isPressed}">
-        <span class="preset-card-left">
-          <span class="preset-chip" aria-hidden="true">
-            <span style="background:${preset.tokens.bg}"></span>
-            <span style="background:${preset.tokens.surface}"></span>
-            <span style="background:${preset.tokens.accent}"></span>
-          </span>
-          <span>
-            <span class="preset-name">${esc(preset.name)}</span><br>
-            <span class="preset-tagline">${esc(preset.tagline)}</span>
-          </span>
-        </span>
-        <span class="preset-check">${icons.check}</span>
-      </button>`
-  }).join('')
-
   const coreHtml = CORE_TOKEN_KEYS.map(key => {
     const meta = THEME_TOKENS.find(t => t.key === key)!
     const val = resolved[key]
@@ -3870,8 +3857,7 @@ function drawPaletteDrawer(): void {
 
   body.innerHTML = `
     <div>
-      <div class="drawer-section-label">Color Presets</div>
-      <div class="preset-list">${presetsHtml}</div>
+      <div class="theme-cards">${renderThemeCards()}</div>
     </div>
     <div>
       <div class="drawer-section-label">Quick Swatches</div>
@@ -3925,8 +3911,8 @@ function applyTokenColorChange(tokenKey: string, hexValue: string, fromCoreAccen
 
   const activePreset = detectActivePreset(config.theme)
   const custom = hasCustomTokenOverrides(config.theme)
-  for (const btn of document.querySelectorAll<HTMLButtonElement>('.preset-card[data-preset]')) {
-    btn.setAttribute('aria-pressed', String(btn.dataset.preset === activePreset && !custom))
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('.theme-card[data-preset]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.preset === activePreset))
   }
   const resetBtn = el<HTMLButtonElement>('palette-reset-btn')
   if (resetBtn) {
@@ -5885,7 +5871,7 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
     case 'replay-intro': {
       const frame = el('app-frame')
       if (!frame || gameRuns()) break
-      replaySignatureSplash(frame, logoUrl, stageUrl)
+      replaySignatureSplash(frame, logoUrl, sceneUrl())
       break
     }
     case 'check-update':
@@ -6632,6 +6618,9 @@ function mountShell(): void {
         </button>
         <div class="info-facts" id="info-facts" data-tauri-drag-region></div>
         <div class="info-tools">
+          <button type="button" class="info-tool" id="theme-btn" data-action="open-palette" title="Change the theme" aria-haspopup="dialog" aria-expanded="false" aria-controls="palette-drawer">
+            ${icons.palette}<span>Theme</span>
+          </button>
           <button type="button" class="info-tool" data-action="report-problem" title="Create a report zip with logs and crash records and copy it to the clipboard">
             ${icons.report}<span>Report a problem</span>
           </button>
@@ -6650,7 +6639,7 @@ function mountShell(): void {
       </header>
 
       <div class="workspace">
-        <div class="dv-cinema-stage" style="background-image:url('${stageUrl}')" aria-hidden="true"></div>
+        <div class="dv-cinema-stage" aria-hidden="true"></div>
         <nav class="icon-rail" aria-label="Primary views">
           <div class="rail-tabs" role="tablist" aria-orientation="vertical" aria-label="Primary views">
             ${TABS.map(
@@ -6708,15 +6697,15 @@ function mountShell(): void {
     </div>
 
     <div class="drawer-backdrop" id="drawer-backdrop"></div>
-    <aside class="palette-drawer" id="palette-drawer" role="dialog" aria-label="Palette Studio" aria-hidden="true">
+    <aside class="palette-drawer" id="palette-drawer" role="dialog" aria-label="Theme" aria-hidden="true">
       <div class="drawer-head">
-        <span class="drawer-head-title">${icons.palette}<span>Palette Studio</span></span>
-        <button type="button" class="btn sm icon-only ghost" data-action="close-palette" aria-label="Close Palette Studio">${icons.close}</button>
+        <span class="drawer-head-title">${icons.palette}<span>Theme</span></span>
+        <button type="button" class="btn sm icon-only ghost" data-action="close-palette" aria-label="Close">${icons.close}</button>
       </div>
       <div class="drawer-body" id="palette-drawer-body"></div>
       <div class="drawer-foot">
         <button type="button" class="btn sm" id="palette-reset-btn" data-action="palette-reset">Reset</button>
-        <button type="button" class="btn sm primary" data-action="palette-copy">${icons.copy}<span>Copy CSS Tokens</span></button>
+        <button type="button" class="btn sm" data-action="palette-copy">${icons.copy}<span>Copy CSS Tokens</span></button>
       </div>
     </aside>`
 }
@@ -6758,11 +6747,12 @@ async function main(): Promise<void> {
   document.addEventListener('pointerdown', () => delete document.documentElement.dataset.tabbing, true)
   initPicker()
   await setLanguage(readLanguagePreference()).catch(() => setLanguage('en'))
+  applyThemeToDocument(buildThemeForPreset('duvalbr'))
   mountShell()
   // The film is the first thing seen: it covers the page before its first
   // picture, and everything below gets ready behind it.
   const frameEl = el('app-frame')
-  if (frameEl) playSignatureSplash(frameEl, logoUrl, stageUrl)
+  if (frameEl) playSignatureSplash(frameEl, logoUrl, sceneUrl())
   const [started, running, benchmark] = await Promise.all([
     invoke<Bootstrap>('bootstrap'),
     invoke<boolean>('game_running').then(found => {

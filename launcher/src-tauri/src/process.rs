@@ -526,14 +526,26 @@ fn language_env(tag: &str) -> Option<&str> {
     known.then_some(tag)
 }
 
-fn overlay_theme_env(theme: &config::Theme) -> String {
-    let mut parts = Vec::with_capacity(16 + theme.colors.len());
-    if theme.preset == "duvalbr" {
-        // Name the preset itself: the overlay only paints its own
-        // surfaces when the palette is DUVALBR. The explicit colours below keep
-        // runtimes that predate the preset on the same palette.
-        parts.push("duvalbr".to_owned());
-        for (key, value) in [
+/// The colours of the themes that have a picture (as in `launcher/src/palette.ts`).
+fn beach_colors(preset: &str) -> Option<[(&'static str, &'static str); 14]> {
+    Some(match preset {
+        "duvalbr" => [
+            ("bg", "#0b0b0d"),
+            ("bg-elevated", "#121214"),
+            ("surface", "#1b1a1d"),
+            ("surface-hover", "#272529"),
+            ("border", "#302e33"),
+            ("border-strong", "#5d5960"),
+            ("fg", "#f8f5f0"),
+            ("fg-muted", "#c0bbb8"),
+            ("fg-subtle", "#8c8785"),
+            ("accent", "#ffc255"),
+            ("accent-fg", "#221402"),
+            ("ok", "#5fe0b4"),
+            ("warn", "#ff9f5a"),
+            ("danger", "#ff6b72"),
+        ],
+        "sunset" => [
             ("bg", "#0e0819"),
             ("bg-elevated", "#150c26"),
             ("surface", "#1f1236"),
@@ -548,13 +560,36 @@ fn overlay_theme_env(theme: &config::Theme) -> String {
             ("ok", "#5fe0c4"),
             ("warn", "#ffc65c"),
             ("danger", "#ff6b5e"),
-        ] {
-            if !theme.colors.contains_key(key) {
-                parts.push(format!("{key}={value}"));
-            }
+        ],
+        "morning" => [
+            ("bg", "#edf5f5"),
+            ("bg-elevated", "#ffffff"),
+            ("surface", "#e0edee"),
+            ("surface-hover", "#cfe2e4"),
+            ("border", "#c2d8da"),
+            ("border-strong", "#82aab0"),
+            ("fg", "#0e2a32"),
+            ("fg-muted", "#3f5f67"),
+            ("fg-subtle", "#67858b"),
+            ("accent", "#cf2f4b"),
+            ("accent-fg", "#ffffff"),
+            ("ok", "#1b7558"),
+            ("warn", "#8f5d0b"),
+            ("danger", "#b3261e"),
+        ],
+        _ => return None,
+    })
+}
+
+fn overlay_theme_env(theme: &config::Theme) -> String {
+    let mut parts = Vec::with_capacity(16 + theme.colors.len());
+    // Name the preset itself: the overlay only paints the picture and the glass of a beach under its name. The
+    // explicit colours keep runtimes that predate the preset on the same palette.
+    parts.push(theme.preset.clone());
+    for (key, value) in beach_colors(&theme.preset).into_iter().flatten() {
+        if !theme.colors.contains_key(key) {
+            parts.push(format!("{key}={value}"));
         }
-    } else {
-        parts.push(theme.preset.clone());
     }
     for (key, value) in &theme.colors {
         parts.push(format!("{key}={value}"));
@@ -2343,7 +2378,20 @@ mod tests {
     fn default_theme_reaches_the_overlay_as_its_own_preset() {
         let env = overlay_theme_env(&config::Theme::default());
         assert!(env.starts_with("duvalbr;"), "{env}");
-        assert!(env.contains("bg=#0e0819") && env.contains("accent=#ff7a9e"), "{env}");
+        assert!(env.contains("bg=#0b0b0d") && env.contains("accent=#ffc255"), "{env}");
+    }
+
+    #[test]
+    fn every_beach_names_itself_and_keeps_the_colours_of_ones_own() {
+        let mut theme = config::Theme { preset: "sunset".into(), ..Default::default() };
+        assert!(overlay_theme_env(&theme).starts_with("sunset;bg=#0e0819;"));
+        theme.preset = "morning".into();
+        theme.colors.insert("accent".into(), "#00ff00".into());
+        let env = overlay_theme_env(&theme);
+        assert!(env.starts_with("morning;") && env.ends_with(";accent=#00ff00"), "{env}");
+        assert_eq!(env.matches("accent=").count(), 1, "{env}");
+        theme = config::Theme { preset: "paper".into(), ..Default::default() };
+        assert_eq!(overlay_theme_env(&theme), "paper");
     }
 
     #[test]

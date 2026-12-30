@@ -180,7 +180,7 @@
 }
 
 /* Vice: two pixels of horizon along the top edge of the window */
-:root[data-theme="duvalbr"] .dv-shell::before {
+:root[data-scene] .dv-shell::before {
   content: "";
   position: absolute;
   inset: 0 0 auto;
@@ -206,15 +206,14 @@
   display: none;
 }
 
-:root[data-theme="duvalbr"] .dv-cinema-stage {
+:root[data-scene] .dv-cinema-stage {
   --melt: linear-gradient(180deg, #000 0%, #000 42%, rgb(0 0 0 / 0.58) 68%, rgb(0 0 0 / 0.14) 88%, transparent 100%);
   position: absolute;
   inset: 0 0 auto;
   z-index: 0;
   display: block;
   height: 600px;
-  background-position: right 42%;
-  background-size: cover;
+  background: var(--scene) right 40% / cover;
   opacity: 0.96;
   pointer-events: none;
   -webkit-mask-image: var(--melt);
@@ -222,7 +221,7 @@
   transition: height 0.26s var(--ease-out), opacity 0.26s ease;
 }
 
-:root[data-theme="duvalbr"] .dv-shell:not([data-tab="Play"]) .dv-cinema-stage {
+:root[data-scene] .dv-shell:not([data-tab="Play"]) .dv-cinema-stage {
   height: 200px;
   opacity: 0.62;
 }
@@ -232,7 +231,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(94deg, rgb(14 8 25 / 0.8) 0%, rgb(14 8 25 / 0.5) 30%, rgb(14 8 25 / 0.06) 60%, transparent 100%);
+  background: linear-gradient(94deg, rgb(var(--shade) / 0.8) 0%, rgb(var(--shade) / 0.5) 30%, rgb(var(--shade) / 0.06) 60%, transparent 100%);
 }
 
 /* Scrolling content */
@@ -322,8 +321,8 @@
   --body: var(--fill-card);
 }
 
-:root[data-theme="duvalbr"] .quick-card {
-  --crest: linear-gradient(90deg, rgb(158 68 237 / 0.65) 0%, rgb(168 85 247 / 0.55) 48%, rgb(255 116 151 / 0.72) 100%);
+:root[data-scene] .quick-card {
+  --crest: var(--horizon);
 }
 
 /* ---------------------------------------------------------------------------
@@ -539,8 +538,8 @@ html[data-game-running="true"] .rail-tab[aria-selected="true"]::before {
   text-align: center;
 }
 
-:root[data-theme="duvalbr"] .nav-pill {
-  box-shadow: 0 2px 10px rgb(255 116 151 / 0.35);
+:root[data-scene] .nav-pill {
+  box-shadow: 0 2px 10px rgb(var(--glow) / 0.35);
 }
 
 .nav-pill[hidden],
@@ -645,7 +644,7 @@ html[data-game-running="true"] .rail-tab[aria-selected="true"]::before {
   cursor: progress;
 }
 
-:root:is([data-theme="paper"], [data-theme="chalk"]) [data-action="report-problem"] svg {
+:root:is([data-theme="paper"], [data-theme="chalk"], [data-theme="morning"]) [data-action="report-problem"] svg {
   filter: drop-shadow(0 0 0.5px rgb(124 85 0 / 0.55));
 }
 
@@ -694,12 +693,12 @@ html[data-game-running="true"] .rail-tab[aria-selected="true"]::before {
   color: #fff;
 }
 
-:root[data-theme="duvalbr"] .win-btn:hover {
-  background: rgb(177 106 240 / 0.16);
-  color: #fdf5fa;
+:root[data-scene] .win-btn:hover {
+  background: rgb(var(--glow) / 0.16);
+  color: var(--fg);
 }
 
-:root[data-theme="duvalbr"] .win-btn.close:hover {
+:root[data-scene] .win-btn.close:hover {
   background: #e11d48;
   color: #fff;
 }
@@ -791,15 +790,15 @@ html:not([data-tabbing]) .switch input:focus-visible + .switch-track {
 }
 
 /* Vice: buttons of the quick settings are night blue, like their sheet */
-:root[data-theme="duvalbr"] .quick-item .btn {
-  background: #2e1b46;
-  box-shadow: inset 0 1px 0 rgb(249 224 240 / 0.12);
-  color: #fcf1f8;
+:root[data-scene] .quick-item .btn {
+  background: var(--well-btn);
+  box-shadow: inset 0 1px 0 var(--well-rim);
+  color: var(--fg);
 }
 
-:root[data-theme="duvalbr"] .quick-item .btn:hover:not(:disabled) {
-  background: #3e265e;
-  color: #fff;
+:root[data-scene] .quick-item .btn:hover:not(:disabled) {
+  background: var(--well-btn-hi);
+  color: var(--fg);
 }
 
 .btn.primary {
@@ -1430,13 +1429,13 @@ html[data-tabbing] .select-native:focus-visible:not([data-picking]) {
 }
 
 /* While something runs, the same button stops it. Vice keeps its light on it. */
-:root:not([data-theme="duvalbr"]) .btn.primary.dv-play-cta.is-running {
+:root:not([data-scene]) .btn.primary.dv-play-cta.is-running {
   background: color-mix(in srgb, var(--danger) 13%, var(--sheet-base));
   box-shadow: inset 0 0 0 1.5px var(--danger);
   color: var(--fg);
 }
 
-:root:not([data-theme="duvalbr"]) .btn.primary.dv-play-cta.is-running:hover:not(:disabled) {
+:root:not([data-scene]) .btn.primary.dv-play-cta.is-running:hover:not(:disabled) {
   background: color-mix(in srgb, var(--danger) 26%, var(--sheet-base));
 }
 
@@ -1447,7 +1446,7 @@ html[data-tabbing] .select-native:focus-visible:not([data-picking]) {
   opacity: 1;
 }
 
-:root[data-theme="duvalbr"] .btn.primary.dv-play-cta:disabled {
+:root[data-scene] .btn.primary.dv-play-cta:disabled {
   background: var(--main);
   color: var(--main-fg);
   opacity: 0.55;
@@ -1457,17 +1456,17 @@ html[data-tabbing] .select-native:focus-visible:not([data-picking]) {
   height: 50px;
   padding: 0 20px;
   border-radius: 11px;
-  background: #201133;
-  box-shadow: inset 0 1px 0 rgb(248 217 237 / 0.12), 0 6px 18px rgb(12 7 20 / 0.42);
-  color: #f9e9f3;
+  background: var(--well-btn);
+  box-shadow: inset 0 1px 0 var(--well-rim), 0 6px 18px rgb(var(--shade) / 0.42);
+  color: var(--fg);
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.005em;
 }
 
 .btn.dv-shaders-btn:hover:not(:disabled) {
-  background: #30194d;
-  color: #fff;
+  background: var(--well-btn-hi);
+  color: var(--fg);
 }
 
 :root:is([data-theme="paper"], [data-theme="chalk"]) .btn.dv-shaders-btn {
@@ -1803,8 +1802,8 @@ button.fact-item:hover {
   color: var(--thumb-fg);
 }
 
-:root[data-theme="duvalbr"] :is(.page-mark, .page-tab[aria-selected="true"] svg) {
-  color: var(--accent-ink);
+:root[data-scene] :is(.page-mark, .page-tab[aria-selected="true"] svg) {
+  color: var(--mark-ink);
 }
 
 .page-mark svg {
@@ -2543,15 +2542,6 @@ button.fact-item:hover {
 }
 
 /* Colours of the launcher */
-.theme-presets-inline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-}
-
-.theme-chip,
 .palette-trigger {
   display: inline-flex;
   align-items: center;
@@ -2571,25 +2561,16 @@ button.fact-item:hover {
   color: var(--fg);
 }
 
-.theme-chip:hover,
 .palette-trigger:hover:not(:disabled) {
   background: var(--surface-hover);
   color: var(--fg);
 }
 
-.theme-chip[aria-pressed="true"] {
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent);
-  color: var(--fg);
-}
-
-.theme-chip-dots,
 .swatch-trio {
   display: inline-flex;
   align-items: center;
 }
 
-.theme-chip-dots span,
 .swatch-dot {
   width: 13px;
   height: 13px;
@@ -2598,8 +2579,94 @@ button.fact-item:hover {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--fg) 34%, transparent);
 }
 
-:is(.theme-chip-dots, .swatch-trio) > span + span {
+.swatch-trio > span + span {
   margin-left: -4px;
+}
+
+/* One card for each theme: the three beaches, then the plain ones */
+.setting-row.is-stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+
+.theme-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--rad-m);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line-strong);
+  color: var(--text-2);
+  text-align: left;
+  transition: background-color var(--t-fast), color var(--t-fast), box-shadow var(--t-fast);
+}
+
+.theme-card:hover {
+  background: var(--surface-hover);
+  color: var(--fg);
+}
+
+.theme-card[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--accent);
+  color: var(--fg);
+}
+
+.theme-view {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  background-position: 78% 34%;
+  background-size: 130%;
+}
+
+.theme-view.is-plain {
+  height: 48px;
+  aspect-ratio: auto;
+}
+
+.theme-view.is-plain i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(128 128 128 / 0.4);
+}
+
+.theme-card-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 12px;
+  font: 600 13px/1.3 var(--font-sans);
+}
+
+.theme-card-name svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--accent-ink);
+  opacity: 0;
+}
+
+.theme-card[aria-pressed="true"] .theme-card-name svg {
+  opacity: 1;
+}
+
+.palette-drawer .theme-cards {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* About */
@@ -3352,17 +3419,17 @@ button.fact-item:hover {
   font-weight: 700;
 }
 
-:root[data-theme="duvalbr"] .console-actions .btn:not(.primary),
-:root[data-theme="duvalbr"] .console-actions .filter-pill:not([aria-pressed="true"]) {
-  background: #2e1b46;
-  box-shadow: inset 0 1px 0 rgb(249 224 240 / 0.12);
-  color: #fcf1f8;
+:root[data-scene] .console-actions .btn:not(.primary),
+:root[data-scene] .console-actions .filter-pill:not([aria-pressed="true"]) {
+  background: var(--well-btn);
+  box-shadow: inset 0 1px 0 var(--well-rim);
+  color: var(--fg);
 }
 
-:root[data-theme="duvalbr"] .console-actions .btn:not(.primary):hover:not(:disabled),
-:root[data-theme="duvalbr"] .console-actions .filter-pill:not([aria-pressed="true"]):hover:not(:disabled) {
-  background: #3e265e;
-  color: #fff;
+:root[data-scene] .console-actions .btn:not(.primary):hover:not(:disabled),
+:root[data-scene] .console-actions .filter-pill:not([aria-pressed="true"]):hover:not(:disabled) {
+  background: var(--well-btn-hi);
+  color: var(--fg);
 }
 
 .filter-pill-count {
@@ -3589,77 +3656,6 @@ button.fact-item:hover {
   text-transform: none;
 }
 
-.preset-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.preset-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  padding: 10px 14px 10px 12px;
-  border: 0;
-  border-radius: var(--rad-m);
-  background: var(--surface);
-  color: var(--fg);
-  text-align: left;
-  transition: background-color var(--t-fast), box-shadow var(--t-fast);
-}
-
-.preset-card:hover {
-  background: var(--surface-hover);
-}
-
-.preset-card[aria-pressed="true"] {
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent);
-}
-
-.preset-card-left {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  min-width: 0;
-}
-
-.preset-chip {
-  display: flex;
-  flex: none;
-  width: 44px;
-  height: 28px;
-  overflow: hidden;
-  border: 0;
-  border-radius: 6px;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--fg) 30%, transparent);
-}
-
-.preset-chip span {
-  flex: 1;
-}
-
-.preset-name {
-  color: var(--fg);
-  font: 600 var(--fs-m)/1.35 var(--font-sans);
-}
-
-.preset-tagline {
-  color: var(--text-2);
-  font: 450 12.5px/1.35 var(--font-sans);
-}
-
-.preset-check {
-  color: var(--accent-ink);
-  opacity: 0;
-}
-
-.preset-card[aria-pressed="true"] .preset-check {
-  opacity: 1;
-}
-
 .swatch-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3804,7 +3800,7 @@ button.fact-item:hover {
   background: var(--accent-ink);
 }
 
-:root[data-theme="duvalbr"] .dot:is(.ok, .live) {
+:root[data-scene] .dot:is(.ok, .live) {
   box-shadow: 0 0 8px currentColor;
 }
 

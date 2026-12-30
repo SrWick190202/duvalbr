@@ -1,9 +1,9 @@
 //! Theme palette and design tokens for the in-game overlays.
 //!
 //! Mirrors the launcher's CSS design tokens (`launcher/src/theme.css`,
-//! `launcher/src/ui.css`), defaulting to the **DUVALBR** theme (violet
-//! night glass with the pink and orange of a sunset) while preserving 100% compatibility with every
-//! `LARP_OVERLAY_THEME` preset (`duvalbr`, also read from `sunset`, `ember`, `obsidian`, `paper`,
+//! `launcher/src/ui.css`), defaulting to the **DUVALBR** theme (the
+//! beach at night: black glass and the amber of the street lamps) while preserving 100% compatibility with every
+//! `LARP_OVERLAY_THEME` preset (`duvalbr`, `sunset`, `morning`, `ember`, `obsidian`, `paper`,
 //! `zinc`, `chalk`, `ink`) and custom `key=#rrggbb` token overrides.
 
 use std::sync::OnceLock;
@@ -43,6 +43,14 @@ pub(crate) struct OverlayPalette {
     pub(crate) danger: [u8; 3],
 }
 
+/// The themes of the launcher that have a picture of their own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Scene {
+    Night,
+    Sunset,
+    Morning,
+}
+
 /// Linear RGB interpolation between `a` and `b` at factor `t` in `[0, 1]`.
 pub(crate) fn blend(a: [u8; 3], b: [u8; 3], t: f32) -> [u8; 3] {
     let t = t.clamp(0.0, 1.0);
@@ -76,9 +84,45 @@ pub(crate) fn luma([r, g, b]: [u8; 3]) -> f32 {
 }
 
 impl OverlayPalette {
-    /// The launcher's default theme ("duvalbr"): a violet night with the pink and orange of a sunset.
+    /// The launcher's default theme ("duvalbr"): the beach at night, soft black and the amber of the street lamps.
     pub(crate) const DUVALBR: Self = Self {
         name: "DUVALBR",
+        bg: [0x0b, 0x0b, 0x0d],
+        bg_elevated: [0x12, 0x12, 0x14],
+        surface: [0x1b, 0x1a, 0x1d],
+        surface_hover: [0x27, 0x25, 0x29],
+        border: [0x30, 0x2e, 0x33],
+        border_strong: [0x5d, 0x59, 0x60],
+        fg: [0xf8, 0xf5, 0xf0],
+        fg_muted: [0xc0, 0xbb, 0xb8],
+        fg_subtle: [0x8c, 0x87, 0x85],
+        accent: [0xff, 0xc2, 0x55],
+        ok: [0x5f, 0xe0, 0xb4],
+        warn: [0xff, 0x9f, 0x5a],
+        danger: [0xff, 0x6b, 0x72],
+    };
+
+    /// The beach in the morning ("morning"): white, turquoise, and the coral of the parasols.
+    pub(crate) const MORNING: Self = Self {
+        name: "MORNING",
+        bg: [0xed, 0xf5, 0xf5],
+        bg_elevated: [0xff, 0xff, 0xff],
+        surface: [0xe0, 0xed, 0xee],
+        surface_hover: [0xcf, 0xe2, 0xe4],
+        border: [0xc2, 0xd8, 0xda],
+        border_strong: [0x82, 0xaa, 0xb0],
+        fg: [0x0e, 0x2a, 0x32],
+        fg_muted: [0x3f, 0x5f, 0x67],
+        fg_subtle: [0x67, 0x85, 0x8b],
+        accent: [0xcf, 0x2f, 0x4b],
+        ok: [0x1b, 0x75, 0x58],
+        warn: [0x8f, 0x5d, 0x0b],
+        danger: [0xb3, 0x26, 0x1e],
+    };
+
+    /// The beach at sunset ("sunset"): a violet night with the pink and orange of the sky.
+    pub(crate) const SUNSET: Self = Self {
+        name: "SUNSET",
         bg: [0x0e, 0x08, 0x19],
         bg_elevated: [0x15, 0x0c, 0x26],
         surface: [0x1f, 0x12, 0x36],
@@ -198,7 +242,9 @@ impl OverlayPalette {
 
     pub(crate) fn from_preset(name: &str) -> Option<Self> {
         match name.trim().to_ascii_lowercase().as_str() {
-            "duvalbr" | "sunset" => Some(Self::DUVALBR),
+            "duvalbr" => Some(Self::DUVALBR),
+            "sunset" => Some(Self::SUNSET),
+            "morning" => Some(Self::MORNING),
             "ember" => Some(Self::EMBER),
             "obsidian" => Some(Self::OBSIDIAN),
             "paper" => Some(Self::PAPER),
@@ -251,8 +297,12 @@ impl OverlayPalette {
         blend(self.fg, self.fg_muted, 0.12)
     }
 
-    pub(crate) fn is_duvalbr(&self) -> bool {
-        self.name == "DUVALBR" && self.bg == Self::DUVALBR.bg && self.accent == Self::DUVALBR.accent
+    /// Which of the beaches this palette belongs to, if its colours are still the beach's own.
+    pub(crate) fn scene(&self) -> Option<Scene> {
+        [(Self::DUVALBR, Scene::Night), (Self::SUNSET, Scene::Sunset), (Self::MORNING, Scene::Morning)]
+            .into_iter()
+            .find(|(own, _)| self.name == own.name && self.bg == own.bg && self.accent == own.accent)
+            .map(|(_, scene)| scene)
     }
 
     pub(crate) fn is_light(&self) -> bool {
@@ -337,9 +387,80 @@ pub(crate) struct GlassTheme {
 impl GlassTheme {
     pub(crate) fn from_palette(p: OverlayPalette) -> Self {
         let is_light = p.is_light();
-        let is_duvalbr = p.is_duvalbr();
 
-        if is_duvalbr {
+        if p.scene() == Some(Scene::Night) {
+            // Black glass, the amber of the lamps for what is chosen, neon pink and teal beside it.
+            let amber = [0xff, 0xc2, 0x55];
+            let coral = [0xff, 0x9a, 0x5c];
+            let neon = [0xff, 0x5c, 0x94];
+            let teal = [0x7a, 0xdc, 0xe0];
+            return Self {
+                palette: p,
+                is_light: false,
+                shell_top: [0x12, 0x12, 0x15, 218],
+                shell_bottom: [0x08, 0x08, 0x0a, 226],
+                header_top: [0x0a, 0x0a, 0x0c, 120],
+                header_bottom: [0x1c, 0x1b, 0x1f, 96],
+                footer_bg: [0x08, 0x08, 0x0a, 110],
+                card_top: [0x25, 0x23, 0x28, 150],
+                card_bottom: [0x16, 0x15, 0x18, 170],
+                card_nested: [0x2d, 0x2b, 0x30, 170],
+                pill_rail_bg: [0x0c, 0x0c, 0x0e, 200],
+                pill_bg: [0x27, 0x25, 0x29, 190],
+                border_outer: [0xf4, 0xec, 0xe2, 50],
+                border_card: [0xf4, 0xec, 0xe2, 36],
+                border_focus: [0xff, 0xd0, 0x80, 148],
+                top_sheen: [0xff, 0xf6, 0xea, 52],
+                divider: [0xec, 0xe2, 0xda, 32],
+                accent_primary: amber,
+                accent_warm: p.warn,
+                accent_cool: teal,
+                active_tab_start: amber,
+                active_tab_end: coral,
+                active_tab_fg: [0x22, 0x14, 0x02],
+                horizon_stops: [
+                    (0.00, [0x3a, 0x37, 0x3d, 220]),
+                    (0.24, [0xff, 0x5c, 0x94, 245]),
+                    (0.50, [0xff, 0xe7, 0xb0, 255]),
+                    (0.76, [0xff, 0xc2, 0x55, 255]),
+                    (1.00, [0xff, 0x9a, 0x5c, 235]),
+                ],
+                glow_tl: [0xff, 0x5c, 0x94, 22],
+                glow_tr: [0xff, 0xc2, 0x55, 20],
+                glow_br: [0xff, 0xc2, 0x55, 16],
+                row_alt: [0x27, 0x25, 0x29, 48],
+                row_hover: [0xff, 0xc2, 0x55, 30],
+                row_sel_left: [0xff, 0xc2, 0x55, 46],
+                row_sel_right: [0xff, 0x5c, 0x94, 26],
+                row_sel_border: [0xff, 0xd2, 0x86, 114],
+                toggle_on_start: neon,
+                toggle_on_end: amber,
+                toggle_off_bg: [0x2a, 0x28, 0x2d, 220],
+                toggle_thumb: [0xff, 0xff, 0xff],
+                slider_track: [0x2e, 0x2c, 0x31, 230],
+                slider_fill_start: neon,
+                slider_fill_end: amber,
+                keycap_bg: [0x27, 0x25, 0x29, 215],
+                keycap_border: [0xf4, 0xec, 0xe2, 60],
+                shadow_rgb: [0x00, 0x00, 0x00],
+                shadow_alpha: 0.62,
+                metric: teal,
+                meter_track: [0x2e, 0x2c, 0x31, 200],
+                // The sky from its top to the horizon.
+                shell_night: Some([
+                    (0.00, [0x16, 0x16, 0x19, 255]),
+                    (0.55, [0x0b, 0x0b, 0x0d, 255]),
+                    (1.00, [0x26, 0x20, 0x20, 255]),
+                ]),
+                graph_stops: Some([
+                    (0.00, [0x5f, 0xe0, 0xc4, 255]),
+                    (0.55, [0xff, 0xc2, 0x55, 255]),
+                    (1.00, [0xff, 0x7a, 0x72, 255]),
+                ]),
+            };
+        }
+
+        if p.scene() == Some(Scene::Sunset) {
             // Violet night glass, pink for what is chosen, orange and teal beside it.
             let pink = [0xff, 0x7a, 0x9e];
             let orange = [0xff, 0xb0, 0x66];

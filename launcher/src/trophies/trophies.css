@@ -148,7 +148,7 @@
   aspect-ratio: 16 / 9;
   border: 1px solid var(--line-strong);
   border-radius: 10px;
-  background: linear-gradient(rgb(15 8 24 / 0.15), rgb(15 8 24 / 0.45)), url("../assets/sunset-stage.jpg") center / cover;
+  background: linear-gradient(rgb(15 8 24 / 0.15), rgb(15 8 24 / 0.45)), url("../assets/beach-night.jpg") center / cover;
   container-type: size;
 }
 

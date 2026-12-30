@@ -1,5 +1,9 @@
 # Changelog
 
+## Next version (not released)
+
+- **A look of our own, and themes to choose from:** the launcher has a new picture, drawn from nothing for DUVALBR: the beach, with its wide sand, pink parasols, the yellow lifeguard tower, the bushes and trees of the dune and the hotels behind them. It comes at night (black, the new default), at sunset and in the morning (a light theme), each with its own colors, beside the plain Obsidian, Paper and Ink. The new "Theme" button at the top changes it at once, and the panels in the game (F9, F10) follow at the next start.
+
 ## v1.0.2 (2026-12-30)
 
 - **No more "no controller" notice at the start (native version):** with a mouse and keyboard or with a controller, the game knows at once that there is something to play with. Before, it said so until the first key. With mouse and keyboard turned off and no controller, it still says it.
