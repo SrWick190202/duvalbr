@@ -121,6 +121,10 @@ const BRIGHT: u32 = 12;
 /// Somebody who wants to have what the window shows.
 pub(crate) trait Shots: Send {
     fn wants(&self, frame: u64) -> bool;
+    /// It wants the frame without the panels of ours that lie over it.
+    fn bare(&self, _frame: u64) -> bool {
+        false
+    }
     /// The card may not have come to it yet: [`Late::shot`] waits for that, and the thread that shows the frames is not to.
     fn take(&self, frame: u64, shot: Late);
 }
@@ -665,6 +669,14 @@ impl State {
                 shines: hdr::laid_as_light(chain.bright, picture_is),
             };
             self.pass.draw(&self.device, &list, n as u32, *view, canvas, picture_is, shown, &laid)?;
+            let wanted = self.shots.wants(frame);
+            let mut read = None;
+            if wanted && self.shots.bare(frame) {
+                // (The window has the panels all the same: they do not blink.)
+                barrier(&list, buffer, Use::Target, Use::CopiedFrom);
+                read = Some(read_back(&self.device, &list, buffer)?);
+                barrier(&list, buffer, Use::CopiedFrom, Use::Target);
+            }
             for pane in &panes {
                 let sheet = Sheet::of(&mut self.sheets, &self.device, pane, done);
                 let laid = sheet.and_then(|at| self.pass.lay(&self.device, &list, shown, pane, at, chain.white()));
@@ -674,13 +686,11 @@ impl State {
                 }
             }
             let mut now = Use::Target;
-            let read = if self.shots.wants(frame) {
+            if wanted && read.is_none() {
                 barrier(&list, buffer, now, Use::CopiedFrom);
                 now = Use::CopiedFrom;
-                Some(read_back(&self.device, &list, buffer)?)
-            } else {
-                None
-            };
+                read = Some(read_back(&self.device, &list, buffer)?);
+            }
             barrier(&list, buffer, now, Use::Shown);
             read
         };
@@ -1958,6 +1968,11 @@ impl Shots for Asked {
     fn wants(&self, frame: u64) -> bool {
         super::capture::look(frame);
         pictures::wanted(frame)
+    }
+
+    /// A photo of Photo Mode is of the game: the frame rate and "Photo saved" were on it.
+    fn bare(&self, frame: u64) -> bool {
+        pictures::photo(frame)
     }
 
     fn take(&self, frame: u64, shot: Late) {

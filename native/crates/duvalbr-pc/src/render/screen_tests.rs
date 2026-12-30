@@ -58,6 +58,50 @@ pub(in crate::render) fn presentation_test_gpu() -> Option<Gpu> {
     }
 }
 
+/// A photo is of the game alone; whoever wants what the window shows has the panels too, and so has the window.
+#[test]
+fn a_photo_has_the_picture_without_the_panels() {
+    #[derive(Clone, Default)]
+    struct Photos(Every, Arc<std::sync::atomic::AtomicBool>);
+    impl Shots for Photos {
+        fn wants(&self, frame: u64) -> bool {
+            self.0.wants(frame)
+        }
+        fn bare(&self, _: u64) -> bool {
+            self.1.load(std::sync::atomic::Ordering::Relaxed)
+        }
+        fn take(&self, frame: u64, shot: Late) {
+            self.0.take(frame, shot);
+        }
+    }
+    let Some(gpu) = presentation_test_gpu() else {
+        eprintln!("skipped: no D3D12 WARP device for the photo test");
+        return;
+    };
+    let textures = Arc::new(Textures::new(&gpu.device).unwrap());
+    let photos = Photos::default();
+    let over = |_| vec![Arc::new(Pane { at: [3, 1], size: [2, 2], texels: vec![0xff00_ff00; 4] })];
+    let screen = Screen::new(&gpu.device, gpu.queue.clone(), textures.clone(), Box::new(photos.clone()), hidden, over).unwrap();
+    let mut s = lock(&screen.0);
+    s.apart = || false;
+    let scene = 0x100usize;
+    let _held = texture(&gpu, &textures, scene, [16, 8], 28, |_, _| 0xff40_2010);
+    let planes = [plane(&scene, 0)];
+    for bare in [false, true, false] {
+        photos.1.store(bare, std::sync::atomic::Ordering::Relaxed);
+        assert!(s.show(&planes, None).unwrap());
+        let shots = lock(&photos.0.0);
+        let shot = shots.last().unwrap();
+        for (x, y) in (0..16).flat_map(|x| (0..8).map(move |y| (x, y))) {
+            let panel = !bare && (3..5).contains(&x) && (1..3).contains(&y);
+            assert_eq!(at(shot, x, y), if panel { 0xff00_ff00 } else { 0xff40_2010 }, "{x} {y}, a photo: {bare}");
+        }
+    }
+    assert!(s.whys.is_empty(), "{:?}", s.whys);
+    drop(s);
+    assert_eq!(gpu.complaints(), Vec::<String>::new());
+}
+
 #[test]
 fn an_unsubmitted_present_list_can_be_recorded_again_without_a_new_fence() {
     let Some(gpu) = presentation_test_gpu() else {
