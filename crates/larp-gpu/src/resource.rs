@@ -5038,6 +5038,28 @@ fn unmapped_placed_textures_go_before_their_address_is_handed_out_again() {
     assert!(!textures().objects.contains(&(third as usize)));
 }
 
+/// Whether something becomes so. Tests beside this one that ask
+/// [`evicted_held`] hold every entry on its list for a moment: what is held
+/// for good stays held.
+#[cfg(test)]
+fn soon(mut so: impl FnMut() -> bool) -> bool {
+    let began = std::time::Instant::now();
+    loop {
+        if so() {
+            return true;
+        }
+        if began.elapsed().as_secs() >= 10 {
+            return false;
+        }
+        std::thread::yield_now();
+    }
+}
+
+#[cfg(test)]
+fn ours_alone(entry: &Arc<Placed>) -> bool {
+    soon(|| Arc::strong_count(entry) == 1)
+}
+
 /// Entries never made (or whose making is not done) went round the scan
 /// for good; at the unmap they go. Only the range is looked at, and an
 /// entry a thread holds goes from the table too (W5A), living on with its
@@ -5058,7 +5080,7 @@ fn unmapped_range_takes_unmade_entries_and_held_ones() {
     let evicted = placed_unmapped_take(base + 0x1000, 0x1000);
     // The unused one to retire; the held one only out of the table.
     assert_eq!((evicted.changed.clone(), evicted.removed.len()), (vec![base + 0x1000], 1));
-    assert_eq!(Arc::strong_count(&held), 1);
+    assert!(ours_alone(&held));
     drop(evicted);
     assert_eq!(placed_keys_at(base), Some(vec![desc(4)]));
     assert_eq!(placed_keys_at(base + 0x1000), Some(Vec::new()));
@@ -5068,7 +5090,7 @@ fn unmapped_range_takes_unmade_entries_and_held_ones() {
     sweep_placed_unmapped(crate::frame::current());
     let weak = Arc::downgrade(&held);
     drop(held);
-    assert!(weak.upgrade().is_none());
+    assert!(soon(|| weak.strong_count() == 0));
     // Nothing for an empty range; the rest go with theirs.
     assert!(placed_unmapped_take(base, 0).is_empty());
     placed_unmapped(base, 0x3000);
@@ -5104,7 +5126,19 @@ fn unmap_takes_held_entries_and_refuses_their_cached_answers() {
     assert!(evicted_held(fake));
     assert!(!evicted_held(0x7ff0_beef_1000_usize as This));
     // Forgotten as it drops (with nothing to release).
-    let mut entry = Arc::into_inner(entry).unwrap();
+    let mut entry = Some(entry);
+    let mut alone = None;
+    assert!(soon(|| match Arc::try_unwrap(entry.take().unwrap()) {
+        Ok(ours) => {
+            alone = Some(ours);
+            true
+        }
+        Err(shared) => {
+            entry = Some(shared);
+            false
+        }
+    }));
+    let mut entry = alone.unwrap();
     entry.object.take();
     assert!(entry.get().is_none());
     drop(entry);
@@ -5151,8 +5185,10 @@ fn last_anchor_detaches_placed_views_and_tick_reaps_weak_pins() {
         reap_evicted_held_tick();
         assert!(EVICTED_HELD.lock().unwrap().iter().any(|w| w.upgrade().and_then(|p| p.get()) == Some(this)));
         drop(pinned);
-        reap_evicted_held_tick();
-        assert!(!EVICTED_HELD.lock().unwrap().iter().any(|w| w.upgrade().and_then(|p| p.get()) == Some(this)));
+        assert!(soon(|| {
+            reap_evicted_held_tick();
+            !EVICTED_HELD.lock().unwrap().iter().any(|w| w.upgrade().and_then(|p| p.get()) == Some(this))
+        }));
     } else {
         drop(last);
         assert!(placed_keys_at(at).is_some(), "disabled drop eviction keeps view");
