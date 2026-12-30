@@ -40,6 +40,7 @@ Measured on one PC: RTX 5070 12 GB, Ryzen 7 8700F, 32 GB, 1080p, native version.
 | | Rendered | Shown |
 |---|---|---|
 | Six places in the city, no generated frames | 31 to 39 FPS | the same |
+| A minute in the city, frame generation 2× (v1.0.1) | 33 to 38 FPS | 68 to 78 FPS |
 | Street full of people, frame generation 2× | 32 to 36 FPS | 66 to 73 FPS |
 | The same street, 3× | 29 to 31 FPS | 88 to 93 FPS |
 
@@ -47,7 +48,7 @@ Measured on one PC: RTX 5070 12 GB, Ryzen 7 8700F, 32 GB, 1080p, native version.
 
 ## What works
 
-As of v1.0.0, on the PC above:
+As of v1.0.1, on the PC above:
 
 | Part | Status |
 |---|---|
@@ -55,7 +56,9 @@ As of v1.0.0, on the PC above:
 | DLSS, Ray Reconstruction, neural rendering, frame generation 2× to 4× | Works, measured in the game |
 | F10 panel, launcher, updates page | Works |
 | Drill, photo mode, Esc, menu tabs, weapon wheel with the mouse | Played in an earlier build, not again in this one |
-| Shorter waits for late shaders | New. Passes its tests, not yet seen at work in play |
+| DLSS 5 Style (natural, standard, cinematic) | New. Works, checked on the card with pictures of the game |
+| Eight guards against crashes of the game | New. Checked against the game's program, not over long play |
+| Memory that comes back to the card first, shorter waits for late shaders | New. Played for a few minutes only |
 | Classic version | Passes its tests, except four of the old shader cache's. Not played in this version |
 | Radeon and Arc | Experimental. Automatic tests only |
 | 4K at native resolution on 12 GB | Too slow to play |

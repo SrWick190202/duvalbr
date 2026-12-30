@@ -4,6 +4,34 @@ What was measured, on which PC, and what was not tried. The frame rates are of t
 
 [How it behaves and why](docs/TECHNICAL_REPORT.md) · [Changes](CHANGELOG.md)
 
+## v1.0.1
+
+The same PC and game build, native version, December 29, 2026 (local time).
+
+| What | Result |
+| --- | --- |
+| The guards against crashes | A build with them was played for ten minutes in the city without a crash. Whether each guard was needed there is not known |
+| Memory that comes back first, shorter waits for glass and lights | A build with them was played for under three minutes, loading included, without a stop after loading. **Too short to prove either change** |
+| DLSS 5 Style | On the card, without the game: three styles on three pictures of it. Natural against standard: contrast 42.9 to 40.7, 27.9 to 24.9 and 28.2 to 27.5; color 13.2 to 11.0, 17.4 to 13.3 and 84.1 to 82.5 (scale of 0 to 255). A style changed while the model runs gives the same picture as a start with it |
+| This version as a whole, in the game | **Not played before it was published** |
+| Automatic tests of the native version | 2,488 pass, 3 fail, 146 are not run by themselves. Two are the ones described under v1.0.0, of the shader compiler's version and of the driver's two copies. The third counts on another thread having begun within 2 ms; it failed once, with both suites running side by side, and passed 15 of 15 times after that |
+| Automatic tests of the classic version | Graphics 3,739, system 940, game 96 and mods 30 pass. The same four of the old shader cache's fail as in v1.0.0 |
+| Automatic tests of the launcher | 484 pass, 0 fail, 10 are not run by themselves; 16 of its interface pass |
+| Microsoft Defender | Finds nothing in the package. It still took the small program that one of our tests writes for malware (`Wacatac.C!ml`), so that test runs only when asked for |
+| Any Radeon or Arc card | **Not tried** |
+
+### A minute in the city
+
+The build before the DLSS 5 Style, played by hand at 1920 × 1080: DLAA, Ray Reconstruction, neural rendering, ray tracing in hardware, DLSS Frame Generation 2×. 65 seconds, from the end of loading until the map was opened.
+
+| | |
+| --- | --- |
+| Rendered | 36.6 FPS on average, 33.3 in the slowest five seconds |
+| Shown, with the generated frames | 68 to 78 FPS |
+| Slowest frame | 49 ms |
+
+One short run, with no measured route: it cannot be held against the 30.9 FPS of v1.0.0 below, which was longer and went through other streets.
+
 ## v1.0.0
 
 One PC: Windows 11, Ryzen 7 8700F, 32 GB of memory, GeForce RTX 5070 with 12 GB (driver 621.47), a 1080p screen. Game build 1.0.2.1, native version, December 29, 2026.

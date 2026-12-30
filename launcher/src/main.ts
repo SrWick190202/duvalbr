@@ -5958,7 +5958,7 @@ function renderUpdatesInner(): string {
         <label class="switch"><input type="checkbox" data-option="allowDevUpdates" aria-label="Test versions"${config.launch.allowDevUpdates ? ' checked' : ''}><span class="switch-track"></span></label>
       </div>
       ${link(icons.kofi, 'Buy me a coffee', 'DUVALBR is free. If you enjoy it, a coffee helps to keep it going.', 'coffee', 'Buy a coffee', true)}
-      ${link(icons.console, 'GitHub', 'Versions, source code and news of the project.', 'github', 'Open GitHub')}
+      ${link(icons.console, '<span data-no-i18n>GitHub · SrWick190202</span>', 'Versions, source code and news of the project.', 'github', 'Open GitHub')}
     </section>`
 }
 
