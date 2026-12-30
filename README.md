@@ -116,7 +116,7 @@ You also need a processor with AVX2, 16 GB of memory (32 GB is better), an SSD a
 3. Install what the **Runtimes** page lists.
 4. Coming from another port of this family? **PC Setup** brings over saves, settings, mods and prepared shaders, and changes nothing in the old folder.
 
-The first start prepares the shaders, which takes from a few minutes to half an hour. Later starts are quick. Windows may warn that the publisher is unknown: the program is not signed. You can compare the zip with `SHA256SUMS.txt` or build it yourself.
+The first start prepares the shaders, which takes from a few minutes to half an hour. Later starts reuse compatible shaders. Windows may still show an unknown publisher. When a release includes a `.sig` file, [verify the archive signature](docs/SIGNATURES.md) before extracting it.
 
 More: [recommended settings](docs/RECOMMENDED_CONFIG.md) · [mods](docs/mods.md) · [how it behaves](docs/TECHNICAL_REPORT.md) · [roadmap](docs/ROADMAP.md)
 
@@ -133,6 +133,8 @@ O DUVALBR roda no Windows a versão de Xbox Series do GTA VI, com launcher próp
 3. Instale o que a página **Runtimes** listar.
 
 Você precisa ter a sua própria cópia do jogo: aqui não há nenhum arquivo dele. A primeira abertura prepara os shaders e demora; as próximas são rápidas. Ainda não testamos em placas Radeon e Arc. **O único download oficial é o desta página.** O código é livre, mas versões modificadas precisam de outro nome e outro logo, e têm que manter os créditos.
+
+Quando a versão incluir um arquivo `.sig`, [confira a assinatura de SrWick190202](docs/SIGNATURES.md) antes de extrair o ZIP. O Windows ainda pode mostrar “editor desconhecido”.
 
 Achou um problema? Use *Relatar um problema* no launcher e abra uma issue aqui.
 

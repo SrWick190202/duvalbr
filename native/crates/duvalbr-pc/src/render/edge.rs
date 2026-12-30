@@ -1,3 +1,4 @@
+// Original DUVALBR changes © 2026 SrWick190202. See ATTRIBUTION.md, section 7(b).
 //! How much the card really holds (`docs/PC_RENDER.md`, "What the card really holds").
 //!
 //! Windows gives a budget, and it is not kept: on a card of 12 GB with 10.5 GiB promised, memory went out of the card from 8.7 GiB on. All programs

@@ -1,3 +1,4 @@
+// Original DUVALBR changes © 2026 SrWick190202. See ATTRIBUTION.md, section 7(b).
 //! The textures the game draws into and computes, as ordinary textures of the card (`docs/PC_RENDER.md`, "Textures").
 //!
 //! A texture object of the title that is a target, a depth texture or one shaders write gets a texture of its own here, made from the

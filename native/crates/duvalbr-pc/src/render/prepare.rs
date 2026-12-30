@@ -301,7 +301,7 @@ pub(super) fn gone_from(folder: &Path, all: bool) -> std::io::Result<usize> {
         match name {
             // (Whoever has it looked at again may have Windows' half repaired again, too: [`super::finished::Mark`].)
             _ if numbered("ready-") || numbered("repaired-") => Some(0),
-            compiled::LIST if all => Some(1),
+            compiled::LIST | compiled::REFS if all => Some(1),
             _ if all && (name == compiled::CODE || name == broken::FILE || numbered("finished-") || numbered("stale-")) => Some(2),
             _ => None,
         }

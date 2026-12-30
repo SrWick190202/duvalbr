@@ -942,6 +942,21 @@ fn collect_retired_shaders(
     Ok(())
 }
 
+// DUVALBR changes © 2026 SrWick190202. See ATTRIBUTION.md, section 7(b).
+// The native preparation stamps include D3D12Core's modification time. Leave
+// unchanged inputs in place, including their timestamps and file identity.
+fn already_installed(path: &Path, bytes: &[u8]) -> bool {
+    let Ok(mut file) = File::open(path) else { return false };
+    if !file.metadata().is_ok_and(|m| m.is_file() && m.len() == bytes.len() as u64) {
+        return false;
+    }
+    let mut buf = [0u8; 16 * 1024];
+    bytes.chunks(buf.len()).all(|part| {
+        let block = &mut buf[..part.len()];
+        file.read_exact(block).is_ok() && block == part
+    })
+}
+
 /// Extract validated payload entries from `archive_file` into `install_dir`.
 /// Returns any new `duvalbr-launcher.exe` bytes separately so the caller can perform
 /// self-replacement only after every non-launcher file (including `duvalbr.exe`) succeeds.
@@ -951,6 +966,7 @@ fn apply_archive(archive_file: File, install_dir: &Path) -> Result<(Option<Vec<u
     let mut entries: Vec<(PathBuf, Vec<u8>)> = Vec::new();
     let mut launcher_bytes: Option<Vec<u8>> = None;
     let mut installed_duvalbr_exe = false;
+    let mut seen = std::collections::HashSet::new();
 
     for i in 0..archive.len() {
         let mut member = archive.by_index(i).context("Reading ZIP entry")?;
@@ -982,6 +998,7 @@ fn apply_archive(archive_file: File, install_dir: &Path) -> Result<(Option<Vec<u
             "Archive member {} exceeded size limit",
             rel.display()
         );
+        ensure!(seen.insert(rel.as_os_str().to_ascii_lowercase()), "Duplicate update destination");
         if rel == Path::new("duvalbr-launcher.exe") {
             launcher_bytes = Some(bytes);
         } else {
@@ -1009,14 +1026,15 @@ fn apply_archive(archive_file: File, install_dir: &Path) -> Result<(Option<Vec<u
     // Track shipped shader-replace/ files so retired .dxil/.views files left over from
     // older releases are pruned once the new release is written.
     let mut new_shader_files = std::collections::HashSet::new();
-    let mut destinations = Vec::new();
     for (rel, bytes) in &entries {
-        destinations.push(rel.clone());
         if let Ok(inner) = rel.strip_prefix("shader-replace") {
             ensure!(!bytes.is_empty(), "Empty shader file {}", inner.display());
             new_shader_files.insert(inner.as_os_str().to_ascii_lowercase());
         }
     }
+    // Keep the full inventory above for retirement and sidecar validation.
+    entries.retain(|(rel, bytes)| !already_installed(&install_dir.join(rel), bytes));
+    let mut destinations: Vec<_> = entries.iter().map(|(rel, _)| rel.clone()).collect();
     let retained = destinations.len();
     if !new_shader_files.is_empty() {
         for name in &new_shader_files {
@@ -1525,6 +1543,38 @@ mod tests {
         assert_eq!(installed_build_id(&exe), None);
         fs::write(&exe, "MZ...DUVALBR-BUILD-ID:0.2.0-dev;").unwrap();
         assert_eq!(installed_build_id(&exe), None);
+    }
+
+    #[test]
+    fn identical_shader_inputs_keep_their_dates_and_stay_out_of_rollback() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let zip = root.join("test.zip");
+        let mut archive = zip::ZipWriter::new(File::create(&zip).unwrap());
+        let keep = ["native/D3D12/D3D12Core.dll", "shader-replace/0123456789abcdef.pixel.dxil"];
+        let changed = "shader-replace/0123456789abcdef.pixel.cbvs";
+        let stamp = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_700_000_000);
+        for name in keep.into_iter().chain([changed]) {
+            let path = root.join(name);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            let mut bytes = vec![42; 16385];
+            fs::write(&path, &bytes).unwrap();
+            File::options().write(true).open(&path).unwrap().set_modified(stamp).unwrap();
+            if name == changed { bytes[16384] += 1; }
+            archive.start_file(name, SimpleFileOptions::default()).unwrap();
+            archive.write_all(&bytes).unwrap();
+        }
+        drop(archive.finish().unwrap());
+        apply_archive(File::open(zip).unwrap(), root).unwrap();
+        let journal: Journal = serde_json::from_slice(&fs::read(root.join(JOURNAL).join("index.json")).unwrap()).unwrap();
+        assert_eq!(journal.files.len(), 1);
+        assert_eq!(journal.files[0].0, Path::new(changed));
+        for name in keep {
+            assert_eq!(fs::metadata(root.join(name)).unwrap().modified().unwrap(), stamp);
+        }
+        assert_eq!(fs::read(root.join(changed)).unwrap()[16384], 43);
+        recover(root, None).unwrap();
+        assert_eq!(fs::read(root.join(changed)).unwrap()[16384], 42);
     }
 
     #[test]

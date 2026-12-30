@@ -1,3 +1,4 @@
+// Original DUVALBR changes © 2026 SrWick190202. See ATTRIBUTION.md, section 7(b).
 //! What Windows has moved out of the card's memory.
 //!
 //! When programs briefly want more of the card than it has, Windows puts some of it into ordinary memory, where the card reads it over the bus,

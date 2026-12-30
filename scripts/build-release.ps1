@@ -28,6 +28,9 @@ holds hashes of the game's programs and states, none of the programs. Defaults t
 .PARAMETER BuildId
 Explicit build ID (<commit12>-<yyyyMMddHHmmss>) to stamp in build mode or require in -SkipBuild mode.
 When omitted, build mode generates a fresh UTC timestamp and -SkipBuild accepts any ID matching HEAD.
+.PARAMETER SigningKey
+Local SSH key for signing the portable zip and checksums. Defaults to DUVALBR_SIGNING_KEY.
+The private key remains outside the checkout and package.
 .PARAMETER SkipBuild
 Packages existing builds. All must carry a build ID of the current commit, from the same run
 of this script.
@@ -45,6 +48,7 @@ param(
     [ValidateSet('fat', 'thin')][string]$Lto = 'fat',
     [string]$PipelineList = $env:DUVALBR_NATIVE_LIST,
     [string]$BuildId = '',
+    [string]$SigningKey = $env:DUVALBR_SIGNING_KEY,
     [switch]$SkipBuild,
     [switch]$SkipInstaller,
     [switch]$AllowDirty,
@@ -690,6 +694,18 @@ try {
     $sums = Join-Path $stage 'SHA256SUMS.txt'
     Set-Content -LiteralPath $sums -Value $sumLines -Encoding ascii
 
+    # Original DUVALBR changes (c) 2026 SrWick190202. See ATTRIBUTION.md, section 7(b).
+    # Verify both detached signatures before replacing any previous output.
+    if ($SigningKey) {
+        if ($AllowDirty) { throw 'Sign only a clean release.' }
+        foreach ($file in @($zip, $sums)) {
+            & (Join-Path $PSScriptRoot 'sign-release.ps1') -File $file -SigningKey $SigningKey
+        }
+    } elseif ((Test-Path -LiteralPath (Join-Path $dist "$zipName.sig")) -or
+              (Test-Path -LiteralPath (Join-Path $dist 'SHA256SUMS.txt.sig'))) {
+        throw 'Use the signing key or a separate output directory to preserve the signed release.'
+    }
+
     if (Test-Path -LiteralPath $release) { [IO.Directory]::Move($release, $backup) }
     try {
         # A locked old installer must stop a portable-only release before the new
@@ -705,6 +721,11 @@ try {
         Move-Item -LiteralPath $setup -Destination (Join-Path $dist $setupName) -Force
     }
     Move-Item -LiteralPath $sums -Destination (Join-Path $dist 'SHA256SUMS.txt') -Force
+    if ($SigningKey) {
+        foreach ($name in @("$zipName.sig", 'SHA256SUMS.txt.sig')) {
+            Move-Item -LiteralPath (Join-Path $stage $name) -Destination (Join-Path $dist $name) -Force
+        }
+    }
 } finally {
     $preserveBackup = (Test-Path -LiteralPath $backup) -and -not (Test-Path -LiteralPath $release)
     if ($preserveBackup) {

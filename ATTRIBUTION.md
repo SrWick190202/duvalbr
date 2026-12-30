@@ -2,6 +2,16 @@
 
 ## DUVALBR
 
+### DUVALBR attribution under GPLv3 section 7(b)
+
+**Original DUVALBR changes © 2026 SrWick190202.**
+
+For original contributions owned by SrWick190202 in files that point to this section, anyone distributing those contributions, including in a modified version, must preserve the author attribution above in that material or in the Appropriate Legal Notices of the work containing it. This additional term under GPLv3 section 7(b) applies only to those contributions. All upstream notices and licenses remain in effect.
+
+Ao distribuir as contribuições originais de SrWick190202 nos arquivos que indicam esta seção, inclusive em versões modificadas, mantenha o crédito acima no material ou nos avisos legais da obra que o inclui. A exigência vale apenas para as contribuições de titularidade de SrWick190202.
+
+### Contributors and upstream work
+
 DUVALBR is a modified version of **Tequila v0.8.2** (`recompdev/tequila`, commit `dc9231d`, GPL-3.0-or-later) by **recompdev** and **Xmarc**. Changes from 2026-12-29 on are by **SrWick190202**: the mouse and keyboard additions (safe drill, photo mode, Esc, menu tabs, weapon wheel), the launcher's layout, logo and scenery, the colours of the in-game panels, the names of the program and its parts, and the Portuguese (Brazil) texts.
 
 **Suspect** by **DKSuspect** (`DKSus17/Suspect`, v3.1.1, GPL-3.0-or-later) and its native version, a modified **Darner**: the pieces for Radeon cards in `native/crates/duvalbr-pc/src` came to DUVALBR by way of it, changed here. They were made by others:

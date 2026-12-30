@@ -1,3 +1,4 @@
+// Original DUVALBR changes © 2026 SrWick190202. See ATTRIBUTION.md, section 7(b).
 //! The screen: what the engine shows goes into the buffer its window shows next (`docs/PC_RENDER.md`, "Present").
 //!
 //! The engine presents its picture and, in most modes, a second one over it: the interface, in a size of its own, its colours multiplied by how

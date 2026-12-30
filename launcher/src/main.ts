@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
+import { rtx40Note } from './rtx-support'
 import { listen } from '@tauri-apps/api/event'
 import { getCurrentWebview } from '@tauri-apps/api/webview'
 import { getCurrentWindow } from '@tauri-apps/api/window'
@@ -1812,7 +1813,7 @@ function renderQuickGraphicsInner(): string {
             ? 'AMD FSR inserts 1 generated frame (2×) on any GPU.'
             : mfg
               ? nativeMfgTexts[mfg]
-              : 'Inserts generated frames between rendered ones.',
+              : rtx40Note(hardware?.gpu ?? '', 'frame_generation', getLanguage()) || 'Inserts generated frames between rendered ones.',
         renderSegmentedHtml('setting', 'frame_generation', fg, frameGenerationOptions()) +
           renderSegmentedHtml('setting', 'frame_generator', gen, segmentedTitleControls.frame_generator, fgOff),
       )}
@@ -2016,6 +2017,7 @@ function keepAudioDeviceName(id: string): string {
 }
 
 function renderTitleSettingRow(def: Definition): string {
+  const gpuNote = rtx40Note(hardware?.gpu ?? '', def.key, getLanguage())
   const isRes = def.launchOnly && def.key === 'resolution'
   const current = isRes ? config.launch.resolution : settingValue(def.key)
   const modified = isRes ? isLaunchModified('resolution') : isTitleModified(def.key)
@@ -2087,9 +2089,11 @@ function renderTitleSettingRow(def: Definition): string {
         <div class="setting-label-row">
           <label class="setting-label" for="${id}">${esc(def.label)}</label>
           ${def.key === 'path_tracing' ? '<span class="exp-badge">Experimental Path Tracing</span>' : ''}
+          ${gpuNote && def.key === 'neural_rendering' ? '<span class="exp-badge">Experimental</span>' : ''}
           <span class="mod-dot" title="Modified from default"></span>
         </div>
         <p class="setting-desc">${esc(desc)}</p>
+        ${gpuNote ? `<p class="setting-desc" data-no-i18n>${esc(gpuNote)}</p>` : ''}
       </div>
       <div class="${cellClass}">
         <button type="button" class="btn sm icon-only ghost revert-btn"

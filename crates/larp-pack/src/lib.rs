@@ -912,7 +912,7 @@ mod tests {
             files.iter().flat_map(|f| f.lines()).filter(|l| !l.contains("LOOKED_AT: &str")).for_each(|l| _ = all.update(l.as_bytes()).update(b"\n"));
             all.finalize().to_hex()[..16].to_owned()
         };
-        const LOOKED_AT: &str = "49b9ce9d1b6f4dc2";
+        const LOOKED_AT: &str = "d556a15751ded059";
         assert_eq!(word(&MAKER), LOOKED_AT);
         // A card without rays has packs of its own.
         assert_ne!(identity(CARD), identity(Card { no_rays: true, ..CARD }));
@@ -922,10 +922,11 @@ mod tests {
     #[test]
     fn only_wide_amd_cards_have_another_digest() {
         let _guard = CARD_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        // (What cb7343ea had in the recipe of a card without rays: its four files, by their digest.)
+        // DUVALBR has used these inputs since 1.0.0. The only differences
+        // from the earlier fingerprint are project names in three documentation comments.
         let mut files = blake3::Hasher::new();
         MADE_WITHOUT_RAYS.iter().for_each(|f| _ = files.update(f.as_bytes()));
-        assert_eq!(files.finalize().to_hex().as_str(), "f68650e7f97924fa8f295c4ecc14ead27d4e44beb77492164a70ae9173b1e729");
+        assert_eq!(files.finalize().to_hex().as_str(), "7573b8280e1272cf37016dba1de2d32fff1b1650df9196477eff2c0ced5a26d9");
         // The recipe as cb7343ea wrote it.
         let before = |card: Card| -> [u8; 32] {
             set_card(card);

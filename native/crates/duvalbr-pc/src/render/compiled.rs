@@ -117,11 +117,10 @@ pub(crate) struct Compiled {
     counts: Arc<Counts>,
 }
 
-enum Sink {
-    Direct(SyncSender<(Name, Vec<u8>)>),
-    Batched(SyncSender<Pending>, Arc<Budget>),
+struct Sink {
+    send: SyncSender<Pending>,
+    budget: Option<Arc<Budget>>,
 }
-
 #[derive(Default)]
 struct Budget {
     bytes: Mutex<usize>,
@@ -150,8 +149,8 @@ impl Drop for Permit {
 struct Pending {
     name: Name,
     blob: Vec<u8>,
-    sum: u64,
-    _permit: Permit,
+    sum: Option<u64>,
+    _permit: Option<Permit>,
 }
 
 /// A replacement can arrive before the previous blob of the same name has been written.
@@ -304,37 +303,142 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
+// DUVALBR changes © 2026 SrWick190202. See ATTRIBUTION.md, section 7(b).
+// Keep the original, contiguous list readable by earlier releases. A new
+// name can point to an existing main entry. No reference may replace a
+// main entry, even after a rollback or a driver refusing a cached blob.
+pub(super) const REFS: &str = "pipelines.refs";
+const SLOTS: usize = 4096;
+struct Sharing {
+    refs: Option<File>,
+    end: u64,
+    // Bounded hints for the writer only. No per-frame work, no retained blobs.
+    recent: Vec<Option<(Name, Place)>>,
+    // Only the separate preparation process indexes distant matches as well.
+    older: Option<Map<u64, (Name, Place)>>,
+}
+
+fn reference(name: Name, owner: Name, place: Place) -> [u8; ENTRY] {
+    let mut row = entry(owner, place);
+    let owner_sum: [u8; 8] = row[40..].try_into().unwrap();
+    row[..16].copy_from_slice(&name.to_le_bytes());
+    row[16..32].copy_from_slice(&owner.to_le_bytes());
+    row[32..40].copy_from_slice(&owner_sum);
+    let all = sum(&row[..40]);
+    row[40..].copy_from_slice(&all.to_le_bytes());
+    row
+}
+
+impl Sharing {
+    fn load(&mut self, file: File, head: &[u8; HEAD], reset: bool, known: &mut Map<Name, Place>) -> std::io::Result<()> {
+        let len = file.metadata()?.len();
+        let mut have = [0; HEAD];
+        if !reset && len >= HEAD as u64 {
+            read_all(&file, &mut have, 0)?;
+        }
+        if reset || len < HEAD as u64 || have != *head {
+            file.set_len(0)?;
+            write_all(&file, head, 0)?;
+        } else {
+            let mut buf = vec![0; ENTRY * 1024];
+            'scan: while len - self.end >= ENTRY as u64 {
+                let n = (len - self.end).min(buf.len() as u64) as usize;
+                read_all(&file, &mut buf[..n], self.end)?;
+                for row in buf[..n].as_chunks::<ENTRY>().0 {
+                    if read_entry(row).is_none() { break 'scan; }
+                    let name = Name::from_le_bytes(row[..16].try_into().unwrap());
+                    let owner = Name::from_le_bytes(row[16..32].try_into().unwrap());
+                    if let Some(&place) = known.get(&owner)
+                        && *row == reference(name, owner, place)
+                    {
+                        known.entry(name).or_insert(place);
+                    }
+                    self.end += ENTRY as u64;
+                }
+            }
+            if self.end != len { file.set_len(self.end)?; }
+        }
+        self.refs = Some(file);
+        Ok(())
+    }
+
+    fn remember(&mut self, name: Name, place: Place) {
+        let slot = &mut self.recent[place.sum as usize % SLOTS];
+        if let Some((old, p)) = slot.replace((name, place))
+            && let Some(older) = &mut self.older
+        {
+            older.insert(p.sum, (old, p));
+        }
+    }
+
+    // A matching sum is only a hint. Compare the bytes in the current batch
+    // or on disk, without allocating another copy of a large pipeline.
+    fn identical(&self, code: &File, end: u64, batch: &[u8], blob: &[u8], checksum: u64) -> Option<(Name, Place)> {
+        let (owner, p) = self.recent[checksum as usize % SLOTS]
+            .filter(|(_, p)| p.sum == checksum)
+            .or_else(|| self.older.as_ref()?.get(&checksum).copied())?;
+        if p.sum != checksum || p.len != blob.len() as u64 { return None; }
+        if p.at >= end {
+            let start = (p.at - end) as usize;
+            if batch.get(start..start.checked_add(blob.len())?)? != blob { return None; }
+        } else {
+            let mut scratch = [0u8; 16384];
+            let mut at = p.at;
+            for chunk in blob.chunks(scratch.len()) {
+                let b = &mut scratch[..chunk.len()];
+                read_all(code, b, at).ok()?;
+                if b != chunk { return None; }
+                at += chunk.len() as u64;
+            }
+        }
+        Some((owner, p))
+    }
+}
+
 struct Files<'a> {
     code: &'a File,
     list: &'a File,
     end: u64,
     list_end: u64,
+    sharing: Sharing,
 }
 
 impl Files<'_> {
-    fn write_batches(&mut self, waiting: Receiver<Pending>, folder: &Path, known: &RwLock<Map<Name, Place>>, coming: &Coming, counts: &Counts) {
-        let mut code = Vec::with_capacity(BATCH_BYTES);
-        let mut list = Vec::with_capacity(ENTRY * BATCH_ENTRIES);
-        let mut places = Vec::with_capacity(BATCH_ENTRIES);
+    fn write_batches(&mut self, waiting: Receiver<Pending>, folder: &Path, known: &RwLock<Map<Name, Place>>, coming: &Coming, counts: &Counts, fast: bool) {
+        let mut code = Vec::new();
+        let mut list = Vec::new();
+        let mut refs = Vec::new();
+        let mut places = Vec::new();
         let mut next = None;
         let (mut room, mut since_check, mut intact) = (true, 16, true);
         while let Some(first) = next.take().or_else(|| waiting.recv().ok()) {
             code.clear();
             list.clear();
+            refs.clear();
             places.clear();
-            let mut add = |item: &Pending, at: u64| {
-                let place = Place { at, len: item.blob.len() as u64, sum: item.sum };
+            let mut add = |item: &Pending, batch: &[u8]| {
+                let checksum = item.sum.unwrap_or_else(|| sum(&item.blob));
+                if let Some((owner, place)) = self.sharing.identical(self.code, self.end, batch, &item.blob, checksum) {
+                    let previous = places.iter().rev().find(|&&(n, _)| n == item.name).map(|&(_, p)| p)
+                        .or_else(|| known.read().unwrap_or_else(PoisonError::into_inner).get(&item.name).copied());
+                    if previous == Some(place) || previous.is_none() && self.sharing.refs.is_some() {
+                        if previous.is_none() { refs.extend_from_slice(&reference(item.name, owner, place)); }
+                        places.push((item.name, place));
+                        return false;
+                    }
+                }
+                let place = Place { at: self.end + batch.len() as u64, len: item.blob.len() as u64, sum: checksum };
+                self.sharing.remember(item.name, place);
                 list.extend_from_slice(&entry(item.name, place));
                 places.push((item.name, place));
+                true
             };
-            add(&first, self.end);
-            let bytes = if first.blob.len() >= BATCH_BYTES {
-                // Oversize blobs go straight to disk, never grow the scratch buffer.
-                &first.blob[..]
+            let copy = add(&first, &[]);
+            let bytes = if !fast || first.blob.len() >= BATCH_BYTES {
+                // During play write directly, with no batch buffer or timer.
+                if copy { &first.blob[..] } else { &[] }
             } else {
-                code.extend_from_slice(&first.blob);
-                // Coalesce even on a fast disk. Bound the delay from the
-                // first item, never wait for a full batch, and drain on close.
+                if copy { code.extend_from_slice(&first.blob); }
                 let until = Instant::now() + Duration::from_millis(8);
                 for _ in 1..BATCH_ENTRIES {
                     let item = waiting.try_recv().ok().or_else(|| waiting.recv_timeout(until.saturating_duration_since(Instant::now())).ok());
@@ -343,8 +447,7 @@ impl Files<'_> {
                         next = Some(item);
                         break;
                     }
-                    add(&item, self.end + code.len() as u64);
-                    code.extend_from_slice(&item.blob);
+                    if add(&item, &code) { code.extend_from_slice(&item.blob); }
                 }
                 &code[..]
             };
@@ -353,25 +456,34 @@ impl Files<'_> {
                 since_check = 0;
             }
             since_check += places.len();
-            // A killed writer leaves at most an unindexed suffix of code and
-            // a partial final entry. Never publish an offset before both writes.
-            let written = intact && room && match write_all(self.code, bytes, self.end).and_then(|()| write_all(self.list, &list, self.list_end)) {
+            // Publish references last. A crash can only lose the uncommitted suffix.
+            let append = || {
+                write_all(self.code, bytes, self.end)?;
+                write_all(self.list, &list, self.list_end)?;
+                if let Some(file) = &self.sharing.refs { write_all(file, &refs, self.sharing.end)?; }
+                Ok::<_, std::io::Error>(())
+            };
+            let written = intact && room && match append() {
                 Ok(()) => true,
                 Err(why) => {
                     tracing::warn!(%why, "PC renderer: could not write a pipeline batch");
-                    // Before reusing offsets, discard any prefix of the failed
-                    // list append. Otherwise a later short write could expose it.
                     intact = self.list.set_len(self.list_end).is_ok();
+                    if let Some(file) = self.sharing.refs.take() {
+                        let _ = file.set_len(self.sharing.end);
+                    }
                     false
                 }
             };
             if written {
                 self.end += bytes.len() as u64;
                 self.list_end += list.len() as u64;
+                self.sharing.end += refs.len() as u64;
                 known.write().unwrap_or_else(PoisonError::into_inner).extend(places.iter().copied());
                 counts.written.fetch_add(places.len() as u64, Relaxed);
                 counts.bytes.fetch_add(bytes.len() as u64, Relaxed);
             } else {
+                self.sharing.recent.fill(None);
+                if let Some(older) = &mut self.sharing.older { older.clear(); }
                 counts.not_written.fetch_add(places.len() as u64, Relaxed);
             }
             coming.finish(places.iter().map(|&(name, _)| name));
@@ -404,7 +516,8 @@ impl Compiled {
             }
         };
         // An I/O error is not evidence of a different driver. Leave both files alone in that case.
-        if [matches(&code)?, matches(&list)?] != [true; 2] {
+        let reset = [matches(&code)?, matches(&list)?] != [true; 2];
+        if reset {
             for f in [&code, &list] {
                 f.set_len(0).and_then(|()| write_all(f, &head, 0)).map_err(of)?;
             }
@@ -416,6 +529,10 @@ impl Compiled {
         // Pre-size for the whole index, but bound speculative allocation for a damaged or sparse list.
         let capacity = count.min(code_len - end).min(1 << 20) as usize;
         let mut known = Map::with_capacity_and_hasher(capacity, Default::default());
+        let mut sharing = Sharing {
+            refs: None, end: HEAD as u64, recent: vec![None; SLOTS],
+            older: (fast || super::prepare::only_compiles().is_some()).then(Map::default),
+        };
         let mut entries = vec![0; count.min(READ_ENTRIES as u64) as usize * ENTRY];
         'scan: while list_len.saturating_sub(list_end) >= ENTRY as u64 {
             let bytes = (list_len - list_end).min(entries.len() as u64) as usize;
@@ -426,6 +543,7 @@ impl Compiled {
                 if p.at != end || p.len == 0 || p.len > code_len.saturating_sub(end) {
                     break 'scan;
                 }
+                sharing.remember(name, p);
                 known.insert(name, p);
                 end += p.len;
                 list_end += ENTRY as u64;
@@ -434,7 +552,13 @@ impl Compiled {
         if (list_end, end) != (list_len, code_len) {
             tracing::warn!("PC renderer: incomplete pipeline cache in {}, keeping {} whole entries", folder.display(), (list_end - HEAD as u64) / ENTRY as u64);
         }
-        code.set_len(end).and_then(|()| list.set_len(list_end)).map_err(of)?;
+        if end != code_len { code.set_len(end).map_err(of)?; }
+        if list_end != list_len { list.set_len(list_end).map_err(of)?; }
+        if let Ok(refs) = file(REFS)
+            && let Err(why) = sharing.load(refs, &head, reset, &mut known)
+        {
+            tracing::warn!(%why, "PC renderer: using standalone pipeline entries");
+        }
         let prefix = if end >= 4096 && end <= isize::MAX as u64 && super::dlss_inputs::says("LARP_PC_COMPILED_MMAP") {
             Prefix::map(&code, end).inspect_err(|why| {
                 tracing::warn!(%why, "PC renderer: could not map the pipeline cache, using file reads");
@@ -446,39 +570,15 @@ impl Compiled {
         let (code, known, counts) = (Arc::new(code), Arc::new(RwLock::new(known)), Arc::<Counts>::default());
         let coming = Arc::new(Coming::new(fast));
         let thread = std::thread::Builder::new().name("pipelines kept".into());
-        let (to_write, writer) = if fast {
-            let (send, waiting) = sync_channel(FAST_WAITING);
+        let (send, waiting) = sync_channel(if fast { FAST_WAITING } else { WAITING });
+        let to_write = Sink { send, budget: fast.then(Arc::default) };
+        let writer = {
             let (code, known, coming, counts) = (code.clone(), known.clone(), coming.clone(), counts.clone());
             let folder = folder.to_owned();
-            let write = move || {
-                let mut files = Files { code: &code, list: &list, end, list_end };
-                files.write_batches(waiting, &folder, &known, &coming, &counts);
-            };
-            (Sink::Batched(send, Arc::default()), thread.spawn(write))
-        } else {
-            let (send, waiting) = sync_channel::<(Name, Vec<u8>)>(WAITING);
-            let (code, known, coming, counts) = (code.clone(), known.clone(), coming.clone(), counts.clone());
-            let folder = folder.to_owned();
-            let write = move || {
-                let mut room = true;
-                for (n, (name, blob)) in waiting.into_iter().enumerate() {
-                    if n % 16 == 0 {
-                        room = roomy(&folder);
-                    }
-                    let place = Place { at: end, len: blob.len() as u64, sum: sum(&blob) };
-                    if room && write_all(&code, &blob, end).and_then(|()| write_all(&list, &entry(name, place), list_end)).is_ok() {
-                        (end, list_end) = (end + place.len, list_end + ENTRY as u64);
-                        known.write().unwrap_or_else(|e| e.into_inner()).insert(name, place);
-                        counts.written.fetch_add(1, Relaxed);
-                        counts.bytes.fetch_add(place.len, Relaxed);
-                    } else {
-                        // (No room, most likely. The next one goes to the same place.)
-                        counts.not_written.fetch_add(1, Relaxed);
-                    }
-                    coming.end(name);
-                }
-            };
-            (Sink::Direct(send), thread.spawn(write))
+            thread.spawn(move || {
+                let mut files = Files { code: &code, list: &list, end, list_end, sharing };
+                files.write_batches(waiting, &folder, &known, &coming, &counts, fast);
+            })
         };
         let writer = writer.map_err(|e| format!("a thread for pipelines: {e}"))?;
         let shared_reads = super::dlss_inputs::says("LARP_PC_PSO_SHARED_READS");
@@ -535,11 +635,10 @@ impl Compiled {
         }
         self.coming.begin(name);
         let sent = match &self.to_write {
-            Some(Sink::Direct(send)) => send.send((name, blob)).is_ok(),
-            Some(Sink::Batched(send, budget)) => {
-                let checksum = sum(&blob);
-                let permit = budget.reserve(blob.capacity());
-                send.send(Pending { name, blob, sum: checksum, _permit: permit }).is_ok()
+            Some(sink) => {
+                let checksum = sink.budget.as_ref().map(|_| sum(&blob));
+                let permit = sink.budget.as_ref().map(|budget| budget.reserve(blob.capacity()));
+                sink.send.send(Pending { name, blob, sum: checksum, _permit: permit }).is_ok()
             }
             None => false,
         };
@@ -651,6 +750,62 @@ pub(super) mod tests {
             File::create(at.join(CODE)).unwrap();
             std::fs::remove_dir_all(&at).unwrap();
         }
+    }
+
+    #[test]
+    fn identical_blobs_share_one_copy_and_old_readers_keep_a_contiguous_pair() {
+        for fast in [true, false] {
+            let at = folder(if fast { "refs-batch" } else { "refs-direct" });
+            let open = || Compiled::open_with(&at, [4; HEAD], fast).unwrap();
+            let bytes = blob(3, 33_000);
+            let size = |file: &str| std::fs::metadata(at.join(file)).unwrap().len();
+            {
+                let cache = open();
+                for key in [1, 2, 1, 3, 2] { cache.put(key, bytes.clone()); }
+            }
+            assert_eq!(size(CODE), (HEAD + bytes.len()) as u64);
+            assert_eq!(size(LIST), (HEAD + ENTRY) as u64);
+            assert_eq!(size(REFS), (HEAD + 2 * ENTRY) as u64);
+            {
+                let cache = open();
+                for key in 1..=3 { assert_eq!(cache.get(key).as_ref(), Some(&bytes)); }
+                cache.put(4, bytes.clone());
+                cache.put(2, vec![8; 123]);
+            }
+            assert_eq!(size(CODE), (HEAD + bytes.len() + 123) as u64);
+            // A torn reference cannot discard a successful replacement or its original.
+            let whole = size(REFS);
+            OpenOptions::new().write(true).open(at.join(REFS)).unwrap().set_len(whole - 1).unwrap();
+            {
+                let cache = open();
+                assert_eq!(cache.get(4), None);
+                assert_eq!(cache.get(2), Some(vec![8; 123]));
+                assert_eq!(cache.get(3).as_ref(), Some(&bytes));
+                assert_eq!(size(REFS), whole - ENTRY as u64);
+            }
+            std::fs::remove_file(at.join(REFS)).unwrap();
+            assert_eq!(open().len(), 2);
+            assert_eq!(Compiled::open_with(&at, [5; HEAD], fast).unwrap().len(), 0);
+            std::fs::remove_dir_all(at).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_matching_checksum_never_reuses_damaged_bytes() {
+        let at = folder("refs-damaged");
+        let open = || Compiled::open_with(&at, [7; HEAD], true).unwrap();
+        let good = blob(1, 65_537);
+        open().put(1, good.clone());
+        let file = OpenOptions::new().write(true).open(at.join(CODE)).unwrap();
+        write_all(&file, &[good[65_536] ^ 1], HEAD as u64 + 65_536).unwrap();
+        drop(file);
+        open().put(2, good.clone());
+        {
+            let cache = open();
+            assert!(cache.get(1).is_none());
+            assert_eq!(cache.get(2), Some(good));
+        }
+        std::fs::remove_dir_all(at).unwrap();
     }
 
     #[test]

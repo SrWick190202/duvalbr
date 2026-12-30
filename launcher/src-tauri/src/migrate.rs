@@ -806,6 +806,17 @@ fn is_compatible_native_pipelines(src_cache: &Path, dst_install: Option<&Path>) 
     Some((bin_len.saturating_add(list_len), pc_dir))
 }
 
+// Original DUVALBR changes © 2026 SrWick190202. See ATTRIBUTION.md, section 7(b).
+// Older caches have only the original pair. Import a reference index only
+// when it belongs to that pair. The renderer checks every record on open.
+fn compatible_refs(dir: &Path) -> Option<(PathBuf, u64)> {
+    let path = dir.join("pipelines.refs");
+    let size = fs::symlink_metadata(&path).ok()?;
+    if !size.is_file() || size.len() <= NATIVE_PIPELINE_HEAD_LEN as u64 { return None; }
+    let head = read_exact_head::<NATIVE_PIPELINE_HEAD_LEN>(&path)?;
+    (head == read_exact_head(&dir.join("pipelines.list"))?).then_some((path, size.len()))
+}
+
 // Classic uses 32-byte content keys split into a two-digit bucket and a
 // 62-digit file. The runtime validates the key, translator identity and digest.
 // `open`: also look into each one. A cache holds hundreds of thousands, and to
@@ -889,7 +900,11 @@ fn inspect_compatible_shaders(
         parts.push(format!("Native pack ({})", format_bytes_short(pack_bytes)));
     }
     if !same_cache_dir && src_cache.is_dir() {
-        if let Some((pso_bytes, _)) = is_compatible_native_pipelines(src_cache, dst_install) {
+        if let Some((mut pso_bytes, dir)) = is_compatible_native_pipelines(src_cache, dst_install) {
+            if let Some((_, size)) = compatible_refs(&dir) {
+                files += 1;
+                pso_bytes = pso_bytes.saturating_add(size);
+            }
             files += 2;
             bytes = bytes.saturating_add(pso_bytes);
             parts.push(format!("Native pipelines ({})", format_bytes_short(pso_bytes)));
@@ -1203,7 +1218,7 @@ fn backup_duvalbr_for_duvalbr_import(
                     copy_import_file(&src, &backup_dir.join("native").join(name))?;
                 }
             }
-            for name in ["pipelines.bin", "pipelines.list"] {
+            for name in ["pipelines.bin", "pipelines.list", "pipelines.refs"] {
                 let src = crate::native::pipelines(dst_cache).join(name);
                 if src.is_file() {
                     let to = crate::native::pipelines(&backup_dir.join("cache"));
@@ -1414,7 +1429,9 @@ pub fn import_from_duvalbr(
         }
         if !same_cache_dir && src_cache_dir.is_dir() {
             if let Some((_, pc_dir)) = is_compatible_native_pipelines(&src_cache_dir, Some(&dst_install_dir)) {
-                shader_copied += copy_shader_files(&pipeline_pair(&pc_dir), &crate::native::pipelines(&dst_cache_dir))?.0;
+                let mut files = pipeline_pair(&pc_dir).to_vec();
+                if let Some((refs, _)) = compatible_refs(&pc_dir) { files.push(refs); }
+                shader_copied += copy_shader_files(&files, &crate::native::pipelines(&dst_cache_dir))?.0;
             }
             // Content-addressed Classic entries can be merged without replacing
             // anything already cached here. Never copy temp files or markers.
@@ -1975,6 +1992,12 @@ mod tests {
         assert!(!compatible());
         fs::write(&bin, data).unwrap();
         assert!(compatible());
+        let refs = pc.join("pipelines.refs");
+        assert!(compatible_refs(&pc).is_none());
+        fs::write(&refs, data).unwrap();
+        assert_eq!(compatible_refs(&pc), Some((refs.clone(), data.len() as u64)));
+        fs::write(&refs, [0; NATIVE_PIPELINE_HEAD_LEN + 1]).unwrap();
+        assert!(compatible_refs(&pc).is_none());
         let mut dll = [0; 0x100];
         dll[..2].copy_from_slice(b"MZ");
         dll[0x3c] = 0x40;

@@ -80,8 +80,11 @@ pub struct NativeProgress {
 const PLAY_PACE: Duration = Duration::from_millis(500);
 /// The same for the short jobs, whose progress is watched.
 const JOB_PACE: Duration = Duration::from_millis(60);
-/// So many lines are kept for a page that is not shown: as many as it keeps itself (`MAX_LOG_LINES` in src/main.ts).
-const HELD_LINES: usize = 8000;
+// Original DUVALBR changes © 2026 SrWick190202. See ATTRIBUTION.md, section 7(b).
+// The complete history remains on disk. Bound only the hidden console's queue.
+const HELD_LINES: usize = 1024;
+const HELD_BYTES: usize = 512 * 1024;
+const BACKGROUND_LOG_PACE: Duration = Duration::from_secs(10);
 /// While the native game's log says nothing new, how often its folder is looked through for the log of a game that began
 /// anew.
 const OTHER_LOG_PACE: Duration = Duration::from_secs(5);
@@ -105,20 +108,30 @@ impl Line {
 
 /// The last lines the page has not been given yet.
 #[derive(Default)]
-struct Held(VecDeque<Line>);
+struct Held {
+    queue: VecDeque<Line>,
+    bytes: usize,
+}
 
 impl Held {
     fn add(&mut self, lines: Vec<Line>) {
-        self.0.extend(lines);
-        let over = self.0.len().saturating_sub(HELD_LINES);
-        self.0.drain(..over);
+        for line in lines {
+            let bytes = line.text.capacity();
+            if bytes > HELD_BYTES { continue; }
+            while self.queue.len() >= HELD_LINES || self.bytes + bytes > HELD_BYTES {
+                let Some(first) = self.queue.pop_front() else { break };
+                self.bytes -= first.text.capacity();
+            }
+            self.bytes += bytes;
+            self.queue.push_back(line);
+        }
     }
 
     fn take(&mut self) -> Vec<Line> {
-        std::mem::take(&mut self.0).into()
+        self.bytes = 0;
+        std::mem::take(&mut self.queue).into()
     }
 }
-
 #[derive(Default)]
 struct Active {
     kind: Option<Kind>,
@@ -1297,19 +1310,30 @@ struct Tail {
     file: Option<File>,
     at: u64,
     rest: Vec<u8>,
+    checked: Option<Instant>,
     /// When the folder was last looked through for another log.
     looked: Option<Instant>,
 }
 
 impl Tail {
     fn of(first: &Path) -> Self {
-        Self { first: first.to_owned(), path: first.to_owned(), file: None, at: 0, rest: Vec::new(), looked: None }
+        Self { first: first.to_owned(), path: first.to_owned(), file: None, at: 0, rest: Vec::new(), checked: None, looked: None }
     }
 
     /// All there is, also in the log of a game that began anew.
     fn lines(&mut self) -> Vec<Line> {
         self.looked = None;
         self.lines_in_play()
+    }
+
+    // Only the native game has its own complete log. While the launcher is
+    // behind it, batch the mirror writes without slowing the process watcher.
+    fn due(&mut self, background: bool, now: Instant) -> bool {
+        if background && self.checked.is_some_and(|at| now.duration_since(at) < BACKGROUND_LOG_PACE) {
+            return false;
+        }
+        self.checked = Some(now);
+        true
     }
 
     /// The same, but another log is looked for only every [`OTHER_LOG_PACE`].
@@ -1334,19 +1358,23 @@ impl Tail {
             self.file = File::open(&self.path).ok();
         }
         let Some(mut file) = self.file.as_ref() else { return Vec::new() };
-        let mut new = Vec::new();
-        let read = file.seek(SeekFrom::Start(self.at)).and_then(|_| file.take(1 << 20).read_to_end(&mut new));
-        if read.is_err() {
+        let before = self.rest.len();
+        let read = file.seek(SeekFrom::Start(self.at)).and_then(|_| file.take(1 << 20).read_to_end(&mut self.rest));
+        let Ok(read) = read else {
+            self.rest.truncate(before);
             self.file = None;
-        }
-        self.at += read.unwrap_or(0) as u64;
-        self.rest.extend(new);
-        let Some(end) = self.rest.iter().rposition(|&b| b == b'\n') else { return Vec::new() };
-        let whole: Vec<u8> = self.rest.drain(..=end).collect();
-        String::from_utf8_lossy(&whole)
+            return Vec::new();
+        };
+        self.at += read as u64;
+        let Some(last) = self.rest[before..].iter().rposition(|&b| b == b'\n') else { return Vec::new() };
+        let end = before + last + 1;
+        let lines = String::from_utf8_lossy(&self.rest[..end])
             .lines()
             .map(|text| Line::new("stdout", text.trim_end()))
-            .collect()
+            .collect();
+        self.rest.drain(..end);
+        if self.rest.capacity() > 256 * 1024 { self.rest.shrink_to(32 * 1024); }
+        lines
     }
 }
 
@@ -1459,18 +1487,23 @@ impl Output {
             // (One write for all of them: the file has no buffer.)
             let _ = self.log.write_all(log_text(&lines).as_bytes());
         }
-        self.held.add(lines);
-        self.show();
-    }
-
-    /// Gives the page the lines it lacks: at once, or, while a game runs, when the launcher is in front. Each batch
-    /// wakes the page, which nobody sees behind a game.
-    fn show(&mut self) {
-        if !self.held.0.is_empty() && (!self.playing || foreground::is_ours()) {
-            let _ = self.app.emit("process-log", self.held.take());
+        if lines.is_empty() && self.held.queue.is_empty() { return; }
+        if self.playing && !foreground::is_ours() {
+            self.held.add(lines);
+        } else {
+            if !self.held.queue.is_empty() {
+                let _ = self.app.emit("process-log", self.held.take());
+            }
+            if !lines.is_empty() { let _ = self.app.emit("process-log", lines); }
         }
     }
 
+    fn native_lines(&mut self, follow: &mut Follow) {
+        let background = self.playing && follow.ended.is_none() && !foreground::is_ours();
+        if follow.tail.due(background, Instant::now()) {
+            self.lines(follow.read());
+        }
+    }
     fn note(&mut self, text: impl Into<String>) {
         self.lines(vec![Line::new("launcher", text)]);
     }
@@ -1928,7 +1961,7 @@ impl Runner {
                     (last, follow.ended) = (Some(ended), Some(ended));
                     break;
                 }
-                output.lines(follow.read());
+                output.native_lines(&mut follow);
                 thread::sleep(PLAY_PACE);
             }
             // It may have started itself again: the new one waits for the end of this one.
@@ -2028,7 +2061,7 @@ impl Runner {
                 self.look(follow, child_pid, output);
                 // (Both write to one console: the game's lines come as they are written.)
                 if !follow.classic {
-                    output.lines(follow.read());
+                    output.native_lines(follow);
                 }
             }
             if exit.is_none() {
@@ -2587,6 +2620,20 @@ mod tests {
             let there = native.contains(&format!("\"{}\"", def.key));
             assert_eq!(noted, !there, "{}: noted in controls.ts {noted}, in native's table {there}", def.key);
         }
+    }
+
+    #[test]
+    fn hidden_launcher_batches_native_io_and_wakes_immediately_for_the_console() {
+        let mut tail = Tail::of(Path::new("not-opened.log"));
+        let start = Instant::now();
+        assert_eq!((0..120).filter(|i| tail.due(true, start + PLAY_PACE * *i)).count(), 6);
+        assert!(tail.due(false, start + Duration::from_secs(59)));
+        let mut held = Held::default();
+        held.add((0..16).map(|_| Line::new("stdout", "a".repeat(HELD_BYTES / 4))).collect());
+        held.add(vec![Line::new("stdout", "x".repeat(HELD_BYTES + 1)), Line::new("stdout", "last")]);
+        assert!(held.bytes <= HELD_BYTES);
+        assert_eq!(held.take().last().unwrap().text, "last");
+        assert_eq!(held.bytes, 0);
     }
 
     #[test]

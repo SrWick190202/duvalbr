@@ -1,6 +1,6 @@
 //! `larp_shader::sources` (part of what identifies the translator, and so
 //! of every kept translation's key) holds every source of the crate but the
-//! data entries of the rules by hash and the files only tests compile, each
+//! data entries, the separately keyed reflection rules and test-only files, each
 //! exactly once.
 //!
 //! Here, not in `src/`: `lib.rs` is among the sources, and a test added to
@@ -13,6 +13,24 @@ use std::path::{Path, PathBuf};
 /// data-entries file: its hash keys its own programs, not the translator's.
 const DATA_ENTRIES: &str = "// The entries of ";
 const ONE_ENTRY: &str = "// One entry of ";
+
+// These five programs have a versioned key of their own. Pin the file here so
+// an edit requires reviewing RR_RAW_TAG without invalidating other programs.
+const REFLECTION_RULES: &str = "emit/by_hash/rr_raw.rs";
+
+#[test]
+fn reflection_rules_are_versioned_per_program() {
+    let rules = include_str!("../src/emit/by_hash/rr_raw.rs").replace("\r\n", "\n");
+    assert_eq!(
+        blake3::hash(rules.as_bytes()).to_hex().as_str(),
+        "29aabf47def410899ddd7de358b9406c366f398cc7000f38e31651807ab7d496",
+        "review RR_RAW_TAG and the five affected programs before updating the fingerprint"
+    );
+    let parent = include_str!("../src/emit/by_hash.rs");
+    assert!(larp_shader::sources().contains(&parent));
+    assert!(parent.contains("any |= raw_sites::feed_rr_raw(h, &mut f);"));
+    assert!(rules.contains("f.u64(RR_RAW_TAG);"));
+}
 
 fn is_data_entries(text: &str) -> bool {
     let mut lines = text.lines();
@@ -88,7 +106,9 @@ fn sources_holds_every_source_but_the_data_entries_once() {
             .replace('\\', "/");
         let text = std::fs::read_to_string(&path).unwrap();
         let in_sources = listed.contains(text.as_str());
-        if is_data_entries(&text) {
+        if name == REFLECTION_RULES {
+            assert!(!in_sources, "{name} has its own per-program key");
+        } else if is_data_entries(&text) {
             assert!(
                 !in_sources,
                 "{name}: data entries are not the translator's sources"
