@@ -178,8 +178,15 @@ pub(crate) fn set_beside(on: bool) {
     }
 }
 
+/// By the player's wish, or because memory went out of the card a short time ago ([`super::edge`]).
 pub(crate) fn beside() -> bool {
-    BESIDE.load(Relaxed)
+    BESIDE.load(Relaxed) || super::edge::careful()
+}
+
+/// `used` as caches and textures of the files go by it: memory counts as short where the card is full, which is before what Windows says
+/// ([`super::edge`]). What the picture is made with never goes by this.
+pub(super) fn counted(used: u64, room: u64, fg: bool) -> u64 {
+    super::edge::counted(used, room, headroom(room, fg))
 }
 
 /// Of so many bytes that there are, those the game may have.

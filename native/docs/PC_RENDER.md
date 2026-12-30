@@ -1128,6 +1128,30 @@ may make the same one at once; the first in stays), and each of the engine's sha
 ### Proving our programs
 
 About 160 of the title's programs run in a form we wrote anew (`shaders/replace`). The pack holds the title's own beside them (form 82), and
+### What the card really holds
+
+`edge.rs`. The budget Windows gives is not kept. On an RTX 5070 (11,943 MiB) with 10.5 GiB promised, memory of a program that does nothing else began to go
+out of the card at 8.7 GiB: all programs together never had more than 10.2 to 10.4 GiB there. A gigabyte outside made its frame of 31 ms one of 117. In play
+it was the same: half the frames were gone with 9.7 GiB in use of "10.8", and stayed gone in a room with next to nothing in it.
+
+* **What is made while the card is full lies outside**, for three seconds and more, whatever its priority: 768 MiB made with the highest one did, and so did
+  those with none. With as much put away before, all of it lay on the card at once (39 to 43 ms a frame for 107 to 112).
+* **It comes back by itself** some five seconds after there is room. Nothing else brought it back sooner.
+
+So the renderer goes by what the card has altogether. Four times a second `strayed.rs` reads what all programs have on it and what this one has there (Windows'
+counters; 10 us). What Direct3D counts as ours and is not there is outside, to the megabyte. The older counter, which said how much more of the PC's
+memory was in use for the card, showed 2.8 GiB for a minute after each start with nothing missing: now both have to say it. When more goes out than before, the
+card is full: 96 MiB less than all programs have then is what it holds, and what others have of it is taken off that. If more fits later, that counts at once.
+Before anything went out, a card of 10 GB and more is taken to be full an eighth below its size (1280 MiB at the least), as in PengVIn's `residency.rs`; a
+smaller one has the limits above.
+
+* At that line memory counts as short for what is only kept (`limit::counted`): empty heaps, textures nobody shows, what stands in for depth textures. The
+  effects of the picture do not go by it.
+* When 128 MiB and more were outside for two seconds, textures of the files go beside the card, as with `LARP_RRB=1`, until all else has room, and for a
+  minute after the last time. The card only samples those; what Windows chose were often targets and structures for rays. They come back with 512 MiB of room.
+
+`LARP_PC_VRAM_EDGE=0`: Windows' budget and the older counter alone. The log's line about the card's memory ends with "it holds N of ours".
+
 ### Whose memory it is
 
 `render/ledger.rs`. Windows says how much of the card's memory the game has, and each part of ours how much it asked for. The upscaler's library makes
@@ -1251,6 +1275,7 @@ Milliseconds for the draws of a frame by day, without their pixels (RTX 4080), a
 | `LARP_PC_STATIC_ANISO=0` | the anisotropic samplers in programs (ground and other surfaces) keep the engine's 2 to 8 samples instead of 16. They keep them too where `LARP_ANISO` is not 16 |
 | `LARP_PC_RENDER_WORLD_WAIT_MS=<n>` | how long the draws of the world's own passes wait for pipelines, all of a picture's together, once the world is drawn: 4 ms unless set, 1000 at the most; `off`: as long as all others |
 | `LARP_PC_RENDER_WORLD_WAIT_BLENDED=0` | glass, smoke and lights of the world wait for their pipelines as long as it takes |
+| `LARP_PC_VRAM_EDGE=0` | the card's memory counts as full where Windows' budget says so, not where the card was seen to be full |
 | `LARP_PC_RECOVERY_FIRST=0` | textures that move out of memory Windows took from the card wait behind the moves that only close holes |
 | `LARP_PC_RENDER_WAIT=0` | a draw whose pipeline is not made yet is left out instead of waiting up to 60 s |
 | `LARP_PC_RENDER_RAYS=0` | no structures for rays are built: all are empty |

@@ -1119,8 +1119,9 @@ impl Card {
             self.short.store(false, Relaxed);
             return (None, Pressure::Normal);
         }
-        let (room, used) = (limit::of(info.Budget), info.CurrentUsage);
         let fg = card::fg_reserve();
+        let room = limit::of(info.Budget);
+        let used = limit::counted(info.CurrentUsage, room, fg);
         let (pressure, short) = Pressure::sample(room, used, self.short.load(Relaxed), fg);
         self.budget_bytes.store(room, Relaxed);
         self.headroom.store(if room == 0 { u64::MAX } else { room.saturating_sub(used) }, Relaxed);

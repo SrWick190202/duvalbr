@@ -194,7 +194,7 @@ pub(super) fn look() {
     let fg = *RAISE.get_or_init(|| super::dlss_inputs::says("LARP_PC_FG_VRAM_RESERVE"))
         && super::generate::wanted().is_ok_and(|count| count != 0);
     FG_RESERVE.store(fg, Relaxed);
-    let early = memory.is_some_and(|[used, room]| trim_short(TRIM_EARLY.load(Relaxed), used, room, fg, adaptive_trim()));
+    let early = memory.is_some_and(|[used, room]| trim_short(TRIM_EARLY.load(Relaxed), super::limit::counted(used, room, fg), room, fg, adaptive_trim()));
     TRIM_EARLY.store(early, Relaxed);
     IS_SHORT.store(short, Relaxed);
     let [used, room] = memory.filter(|_| !refused).unwrap_or_default();
@@ -273,7 +273,11 @@ pub(super) fn groups() -> Option<[[u64; 2]; 2]> {
 pub(super) fn memory_line([used, room, beside]: [u64; 3]) -> String {
     let strayed = super::strayed::bytes();
     let moved = if strayed < super::strayed::WORTH_A_WORD { String::new() } else { format!(" ({} MiB of the card's moved out by Windows)", strayed >> 20) };
-    format!("{} of {} MiB on the card, {} beside it{moved}", used >> 20, room >> 20, beside >> 20)
+    let holds = match super::edge::bytes() {
+        0 => String::new(),
+        edge => format!("; it holds {} of ours{}", edge >> 20, if super::edge::careful() { ", textures make room" } else { "" }),
+    };
+    format!("{} of {} MiB on the card, {} beside it{moved}{holds}", used >> 20, room >> 20, beside >> 20)
 }
 
 /// How the card is while the game stands still: its device's end with the exact code, if it is gone, else its memory. This asks the driver, and one that

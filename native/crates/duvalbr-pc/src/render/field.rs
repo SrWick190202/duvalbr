@@ -101,7 +101,7 @@ fn tight(memory: Option<[u64; 2]>) -> bool {
 
 pub(super) fn pressure_trim() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| super::dlss_inputs::says("LARP_PC_FIELD_PRESSURE_TRIM")) && tight(card::memory_used())
+    *ON.get_or_init(|| super::dlss_inputs::says("LARP_PC_FIELD_PRESSURE_TRIM")) && tight(card::memory_used().map(|[used, room]| [super::limit::counted(used, room, card::fg_reserve()), room]))
 }
 
 /// A failed request owns no pieces, so none can register an empty block when
