@@ -121,7 +121,41 @@ const BRIGHT: u32 = 12;
 /// Somebody who wants to have what the window shows.
 pub(crate) trait Shots: Send {
     fn wants(&self, frame: u64) -> bool;
-    fn take(&self, frame: u64, shot: Shot);
+    /// The card may not have come to it yet: [`Late::shot`] waits for that, and the thread that shows the frames is not to.
+    fn take(&self, frame: u64, shot: Late);
+}
+
+/// A picture of the window that was given to the card.
+pub(crate) struct Late {
+    size: [u32; 2],
+    format: DXGI_FORMAT,
+    pitch: usize,
+    white: f32,
+    bytes: ID3D12Resource,
+    /// It is there when the fence has come to the number.
+    fence: ID3D12Fence,
+    until: u64,
+}
+
+// SAFETY: D3D12's fences and buffers are free-threaded.
+unsafe impl Send for Late {}
+
+impl Late {
+    pub(crate) fn shot(self) -> Result<Shot, String> {
+        reached(&self.fence, self.until)?;
+        Ok(Shot { size: self.size, format: self.format, pitch: self.pitch, rows: mapped(&self.bytes)?, white: self.white })
+    }
+}
+
+/// Until `fence` has come to `n`.
+fn reached(fence: &ID3D12Fence, n: u64) -> Result<(), String> {
+    // SAFETY: a fence of ours. (Without an event the call itself waits.)
+    unsafe {
+        if fence.GetCompletedValue() < n {
+            fence.SetEventOnCompletion(n, Default::default()).map_err(err("a present"))?;
+        }
+    }
+    Ok(())
 }
 
 /// What the window showed.
@@ -680,9 +714,11 @@ impl State {
         let number = if ended.is_some() { tickhold::last() } else { tickhold::sent(&self.queue, sent) };
         self.sheets.sent(self.air.n);
         if let Some((bytes, footprint)) = read {
-            self.air.settle([Some(&self.queue), self.presents.as_ref(), self.beside.as_ref(), self.ends.as_ref()])?;
-            let shot = Shot { size, format: shown, pitch: footprint.RowPitch as usize, rows: mapped(&bytes)?, white: chain.white() };
-            self.shots.take(frame, shot);
+            let flight = &mut self.air.all[n];
+            // (Whoever asked may drop it before the card came to it.)
+            flight.keeps.push(Box::new(bytes.clone()));
+            let (until, fence) = (flight.until, self.air.fences[flight.by as usize].clone());
+            self.shots.take(frame, Late { size, format: shown, pitch: footprint.RowPitch as usize, white: chain.white(), bytes, fence, until });
         }
         if let Some(through) = &mut chain.streamline {
             through.asks(told.as_mut());
@@ -1135,14 +1171,7 @@ impl Air {
 
     /// Until the card has come to `n`.
     fn wait(&self, n: u64, by: By) -> Result<(), String> {
-        let fence = &self.fences[by as usize];
-        // SAFETY: a fence of ours. (Without an event the call itself waits.)
-        unsafe {
-            if fence.GetCompletedValue() < n {
-                fence.SetEventOnCompletion(n, Default::default()).map_err(err("a present"))?;
-            }
-        }
-        Ok(())
+        reached(&self.fences[by as usize], n)
     }
 
     /// Until the card is through with all, the last present as well: it comes after its list, and has the window's buffer until it is done.
@@ -1931,9 +1960,10 @@ impl Shots for Asked {
         pictures::wanted(frame)
     }
 
-    fn take(&self, frame: u64, shot: Shot) {
+    fn take(&self, frame: u64, shot: Late) {
         let bend = pictures::photo(frame);
-        pictures::give(frame, move || Self::texels(&shot, bend));
+        // (On a thread of its own, which waits for the card as well: a photo held the game for a whole frame before.)
+        pictures::give(frame, move || Self::texels(&shot.shot()?, bend));
     }
 }
 
@@ -2055,7 +2085,7 @@ fn chain_setup_warms_the_first_panel_and_format_changes_before_any_overlay() {
     struct NoShots;
     impl Shots for NoShots {
         fn wants(&self, _: u64) -> bool { false }
-        fn take(&self, _: u64, _: Shot) { unreachable!() }
+        fn take(&self, _: u64, _: Late) { unreachable!() }
     }
     fn hidden([w, h]: [u32; 2]) -> Option<usize> {
         // SAFETY: a hidden window of a system class on this test thread.

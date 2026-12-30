@@ -23,8 +23,8 @@ impl Shots for Every {
     fn wants(&self, _: u64) -> bool {
         true
     }
-    fn take(&self, _: u64, shot: Shot) {
-        lock(&self.0).push(shot);
+    fn take(&self, _: u64, shot: Late) {
+        lock(&self.0).push(shot.shot().unwrap());
     }
 }
 
@@ -34,7 +34,7 @@ impl Shots for Never {
     fn wants(&self, _: u64) -> bool {
         false
     }
-    fn take(&self, _: u64, _: Shot) {
+    fn take(&self, _: u64, _: Late) {
         unreachable!()
     }
 }
