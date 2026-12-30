@@ -1,3 +1,4 @@
+// Original DUVALBR changes © 2026 SrWick190202. See ATTRIBUTION.md, section 7(b).
 //! Puts the renderer together and in the engine's place (`docs/PC_RENDER.md`, "Switches").
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -118,21 +119,27 @@ pub(super) fn known(places: &Places) -> Vec<PathBuf> {
     vec![places.programs.with_extension("pipelines"), prepare::own_list(places), places.pipelines.join("created-pipelines.bin")]
 }
 
-/// What the driver made of pipelines in earlier runs, and what those drew with. Without a folder, or if somebody else is at its files, the renderer
-/// does without: all is compiled at its first use.
-/// And whether all of it is to be compiled anew.
+/// Preparation needs a writer so it can report what was saved.
 pub(super) fn kept(device: &ID3D12Device, queue: &ID3D12CommandQueue, folder: Option<&Path>, windows_cache: bool) -> (Option<Compiled>, Option<Drawn>, Vec<Wanted>, bool) {
+    kept_with(device, queue, folder, windows_cache, Compiled::open)
+}
+
+fn kept_with(
+    device: &ID3D12Device, queue: &ID3D12CommandQueue, folder: Option<&Path>, windows_cache: bool,
+    open_cache: fn(&Path, [u8; compiled::HEAD]) -> Result<Compiled, String>,
+) -> (Option<Compiled>, Option<Drawn>, Vec<Wanted>, bool) {
     let Some(folder) = folder else { return (None, None, Vec::new(), false) };
     let say = |why: String| tracing::warn!(why, "PC renderer: pipelines are not kept");
     // The sampler check can already load a cached compute pipeline.
     let off = driver::configure_cache(device, windows_cache);
     let open = || {
-        let all = Compiled::open(folder, compiled::card(device)?)?;
+        let all = open_cache(folder, compiled::card(device)?)?;
         Ok::<_, String>((sampler_places::hold(device, queue, folder)?, all))
     };
     let mut anew = false;
     let compiled = open().and_then(|(held, all)| {
         let Held::Rebuild(why) = held else { return Ok(all) };
+        if !all.writable() { return Err(why); }
         tracing::warn!(why, "PC renderer: the kept pipelines are compiled anew");
         anew = true;
         drop(all);
@@ -174,7 +181,7 @@ pub unsafe fn install(base: usize, places: &Places) -> Result<(), String> {
     let began = Instant::now();
     let (came, windows_cache) = prepare::before_play(&device, places);
     let checked = Instant::now();
-    let (compiled, drawn, before, anew) = kept(&device, graphics, folder.as_deref(), windows_cache);
+    let (compiled, drawn, before, anew) = kept_with(&device, graphics, folder.as_deref(), windows_cache, Compiled::for_play);
     // What was prepared is gone if it had to be thrown away just now.
     let prepared = came == prepare::Came::Whole && !anew;
     let opened = Instant::now();

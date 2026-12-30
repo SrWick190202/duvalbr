@@ -67,6 +67,37 @@ const BURST: i64 = 64 << 20;
 const COMFORT: i64 = 128 << 20;
 const RETURN_WAIT: Duration = Duration::from_secs(1);
 
+/// Adapted from PengVIn's residency history. A DXGI sample already charges local
+/// heaps to the process. Add them back before comparing demand across samples so
+/// a successful eviction does not look like a drop in the rest of the scene's load.
+/// Only voluntary returns that would grow the local allocation use this window.
+#[derive(Default)]
+struct ReturnWindow {
+    samples: [Option<(Instant, i64)>; 10],
+    cursor: usize,
+}
+
+impl ReturnWindow {
+    fn observe(&mut self, now: Instant, left: i64, local: u64) -> i64 {
+        if left == i64::MAX {
+            self.samples.fill(None);
+            return left;
+        }
+        let local = local.min(i64::MAX as u64) as i64;
+        let capacity = left.saturating_add(local);
+        self.samples[self.cursor] = Some((now, capacity));
+        self.cursor = (self.cursor + 1) % self.samples.len();
+        // Only a current deficit may initiate a spill. An earlier dip can delay a
+        // return, never turn it into an outward transfer.
+        if left < 0 { return left; }
+        let window = TIDY * self.samples.len() as u32;
+        self.samples.iter().flatten()
+            .filter(|(at, _)| now.saturating_duration_since(*at) < window)
+            .map(|(_, available)| available.saturating_sub(local).max(0))
+            .fold(left, i64::min)
+    }
+}
+
 fn return_fits(left: i64, heap: u64, outside: u64) -> bool {
     let guard = (heap / 2).max(4 << 20);
     left != i64::MAX && left >= heap as i64 + guard as i64 && outside == 0
@@ -262,6 +293,7 @@ struct Heaps {
     compacted: [Option<Instant>; 2],
     rebounded: [Option<Instant>; 2],
     room_since: [Option<Instant>; 2],
+    returns: ReturnWindow,
 }
 
 impl Heaps {
@@ -684,6 +716,7 @@ pub(super) fn empties() {
 enum Move {
     Fragment,
     OnlyFree,
+    Spill,
     Turn,
     Return,
 }
@@ -692,6 +725,7 @@ enum Move {
 enum Destination {
     Any,
     OnlyFree,
+    Spill,
     Local,
 }
 
@@ -819,7 +853,13 @@ impl Card {
             let mut heaps = lock(&self.heaps);
             let first = if self.options.heap_search && since.is_none() { heaps.start(kind, bytes) } else { 0 };
             // (What is free on the card costs nothing more. What is beside it is for when no more is to be had there.)
-            let full = to == Destination::Any && limit::beside() && self.left.load(Relaxed) < size as i64;
+            let full = match to {
+                Destination::Any => limit::beside() && self.left.load(Relaxed) < size as i64,
+                Destination::Spill if limit::beside() && self.left.load(Relaxed) < 0 => true,
+                Destination::Spill => return Ok(None),
+                Destination::Local if self.left.load(Relaxed) < 0 || super::strayed::bytes() != 0 => return Ok(None),
+                _ => false,
+            };
             for beside in [false, true].into_iter().take(1 + usize::from(full)) {
                 for (n, h) in heaps.all[kind].iter_mut().enumerate().skip(first) {
                     if let Some(h) = h
@@ -863,10 +903,13 @@ impl Card {
         // Only check the shared GPU budget when an automatic spill needs a new heap.
         // Existing holes and the player's explicit placement policy keep their fast paths.
         let fits = || if super::edge::careful() { limit::room_for_tiles(size) } else { limit::ordinary_has(size) };
-        let ordinary = (full && fits()).then(|| make(limit::ordinary()).ok().flatten()).flatten();
+        let allowed = || to != Destination::Spill || (limit::beside() && self.left.load(Relaxed) < 0);
+        let ordinary = (full && fits() && allowed()).then(|| make(limit::ordinary()).ok().flatten()).flatten();
         let beside = ordinary.is_some();
         let heap = match ordinary {
             Some(heap) => Some(heap),
+            // A voluntary transfer must never replace a local heap with another new one.
+            None if to == Destination::Spill => return Ok(None),
             None => {
                 let of_the_card = || make(D3D12_HEAP_PROPERTIES { Type: D3D12_HEAP_TYPE_DEFAULT, ..Default::default() });
                 let heap = card::again(of_the_card, || {
@@ -945,7 +988,12 @@ impl Card {
         let (mut moves, mut priority, mut busy) = (Vec::new(), Vec::new(), false);
         let paced = self.options.pace && !self.urgent();
         let mut books = lock(&self.heaps);
-        let calm = [0, 1].map(|kind| paced && books.calm(kind, Instant::now()));
+        let now = Instant::now();
+        let calm = [0, 1].map(|kind| paced && books.calm(kind, now));
+        let left = self.left.load(Relaxed);
+        let outside = super::strayed::bytes();
+        let local = books.all.iter().flatten().flatten().filter(|h| !h.beside).map(|h| h.bytes).sum();
+        let stable = books.returns.observe(now, left, local);
         let Heaps { all: kinds, room_since, .. } = &mut *books;
         for (kind, heaps) in kinds.iter_mut().enumerate() {
             let (mut all, mut free, mut closing) = (0, 0, 0);
@@ -978,9 +1026,7 @@ impl Card {
                 busy |= closing > 0;
                 continue;
             }
-            let left = self.left.load(Relaxed);
-            let outside = super::strayed::bytes();
-            let turn = turns(limit::beside(), left, HEAP[kind], outside, &mut room_since[kind], Instant::now());
+            let turn = turns(limit::beside(), stable, HEAP[kind], outside, &mut room_since[kind], now);
             if closing == 0
                 && let Some(from) = turn
                 && (from || limit::ordinary_has(HEAP[kind]))
@@ -989,13 +1035,13 @@ impl Card {
                 h.closing = Some(Instant::now());
                 let queue = if super::dlss_inputs::vram_trim() { &mut priority } else { &mut moves };
                 room_since[kind] = None;
-                let action = if from { Move::Return } else { Move::Turn };
+                let action = if from { Move::Return } else { Move::Spill };
                 queue.extend(h.of.values().map(|t| (t.clone(), action)));
                 continue;
             }
             // Even with no room for a new heap, an entire source may fit in a single existing hole.
             // OnlyFree rechecks placement at copy time and can never grow the local allocation.
-            if closing == 0 && turn.is_none() && (0..i64::MAX).contains(&left) && free > 0
+            if closing == 0 && turn.is_none() && outside == 0 && (0..i64::MAX).contains(&left) && free > 0
                 && let Some(hole) = heaps.iter().flatten().filter(|h| !h.beside).map(|h| h.stretches.longest).max()
                 && let Some(h) = heaps.iter_mut().flatten().filter(|h| h.beside && rested(h) && h.used <= hole).min_by_key(|h| h.used)
             {
@@ -1003,7 +1049,11 @@ impl Card {
                 priority.extend(h.of.values().map(|t| (t.clone(), Move::OnlyFree)));
                 continue;
             }
-            if (defer && !severe_holes(all, free)) || closing >= if short && !calm[kind] { 3 } else { 1 } || !fragmented(all, free, HEAP[kind], short, compact && !calm[kind]) {
+            let closing_limit = if short && !calm[kind] { 3 } else { 1 };
+            if ((defer || calm[kind]) && !severe_holes(all, free))
+                || closing >= closing_limit
+                || !fragmented(all, free, HEAP[kind], short, compact && !calm[kind])
+            {
                 continue;
             }
             // (Some is lost where the others have it in short stretches.)
@@ -1149,6 +1199,7 @@ impl Card {
                 tracing::warn!("PC renderer: lost the files' VRAM budget: {why}");
             }
             self.headroom.store(u64::MAX, Relaxed);
+            self.left.store(i64::MAX, Relaxed);
             self.short.store(false, Relaxed);
             return (None, Pressure::Normal);
         }
@@ -2046,18 +2097,26 @@ impl Worker {
             let p = old.place;
             let to = match kind {
                 Move::Return => Destination::Local,
-                Move::OnlyFree => Destination::OnlyFree,
-                _ => Destination::Any,
+                Move::Spill => Destination::Spill,
+                Move::OnlyFree | Move::Fragment => Destination::OnlyFree,
+                Move::Turn => Destination::Any,
             };
             // A previous miss may have reopened the source. An old view may also refer to a texture that has moved on.
-            if (to != Destination::Any || (kind == Move::Fragment && super::dlss_inputs::vram_trim()))
-                && !lock(&card.heaps).all[p.kind][p.heap].as_ref().is_some_and(|h| h.closing.is_some() && (kind != Move::Return || h.beside)) {
-                continue;
+            if to != Destination::Any {
+                let mut heaps = lock(&card.heaps);
+                let Some(h) = &mut heaps.all[p.kind][p.heap] else { continue };
+                if h.closing.is_none() || (kind == Move::Return && !h.beside) || (kind == Move::Spill && h.beside) {
+                    continue;
+                }
+                if h.beside && (card.left.load(Relaxed) < 0 || super::strayed::bytes() != 0) {
+                    h.closing = None;
+                    continue;
+                }
             }
             // (Those left out above cost nothing.)
             self.move_pace.count += 1;
             self.move_pace.bytes += p.bytes;
-            if let Some(new) = t.make(to, since) {
+            if let Some(new) = t.make(to, if kind == Move::Turn { since } else { None }) {
                 held.push(old);
                 moves.push((t, new));
             } else if to != Destination::Any && let Some(h) = &mut lock(&card.heaps).all[p.kind][p.heap] {
@@ -3439,6 +3498,49 @@ mod tests {
         assert_eq!(step(3400, -1, 0, 0), Some(false));
         assert_eq!(step(3500, 160, 1, 0), Some(true));
         assert!(!return_fits(i64::MAX, HEAP[0], 0));
+    }
+
+    #[test]
+    fn a_brief_budget_recovery_does_not_trigger_a_round_trip() {
+        let start = Instant::now();
+        let mut window = ReturnWindow::default();
+        let mut room = None;
+        let mut step = |ms, left: i64, local: u64| {
+            let now = start + Duration::from_millis(ms);
+            let stable = window.observe(now, left << 20, local << 20);
+            turns(true, stable, HEAP[1], 0, &mut room, now)
+        };
+        assert_eq!(step(0, -16, 512), Some(false));
+        assert_eq!(step(250, 192, 512), None);
+        assert_eq!(step(500, 4, 512), None);
+        assert_eq!(step(750, 192, 512), None);
+        assert_eq!(step(1000, -32, 512), Some(false));
+        // Freeing 128 MiB of local file heaps leaves 96 MiB even at peak scene load.
+        assert_eq!(step(1250, 96, 384), None);
+        assert_eq!(step(2250, 96, 384), Some(true));
+        assert_eq!(step(2500, 256, 512), None);
+        assert_eq!(step(4750, 256, 512), Some(true));
+    }
+
+    #[test]
+    fn obsolete_spill_and_fragment_moves_cannot_create_another_local_heap() {
+        let Some(gpu) = Gpu::get() else { return };
+        for action in [Move::Spill, Move::Fragment] {
+            let card = Card::new(&gpu.device).unwrap();
+            let key = described(3, 64, 64, 1, 1, 28);
+            let tex = Tex::new(&card, &key, &tiles::layout(&key).unwrap(), 0);
+            let old = tex.there().unwrap();
+            let p = old.place;
+            let before = card.usage();
+            lock(&card.heaps).all[p.kind][p.heap].as_mut().unwrap().closing = Some(Instant::now());
+            lock(&card.moves).push_back((Arc::downgrade(&tex), action));
+            card.left.store(COMFORT, Relaxed);
+            Worker::default().moves(&card);
+            assert!(Arc::ptr_eq(&old, &tex.there().unwrap()));
+            assert_eq!(card.usage(), before);
+            assert!(lock(&card.heaps).all[p.kind][p.heap].as_ref().unwrap().closing.is_none());
+            assert_eq!(card.counts.failed.load(Relaxed), 0);
+        }
     }
 
     #[test]

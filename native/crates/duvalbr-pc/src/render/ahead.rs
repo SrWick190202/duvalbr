@@ -1,3 +1,4 @@
+// Original DUVALBR changes © 2026 SrWick190202. See ATTRIBUTION.md, section 7(b).
 //! Pipelines made before they are drawn with (`docs/PC_RENDER.md`, "Pipelines before play").
 //!
 //! The engine creates every pipeline it has while it starts, some 84,000, and draws with a few thousand of them. Which, it says when it
@@ -42,6 +43,19 @@ type Set<T> = HashSet<T, BuildHasherDefault<Sum>>;
 /// GPL-3.0-or-later; the names are our own.)
 pub(super) const OFTEN: &[u8] = include_bytes!("../often.bin");
 
+/// Disk hits that stalled a first draw for 150–509 ms in a 1.0.3 drive. The 27
+/// program combinations had 28 actual states. Use the existing full identifiers
+/// in decreasing wait order, never all the variants of a program.
+const SLOW_DRAWS: &[Name] = &[
+    0xeca7314de857ac022d86e994f4977b1c, 0xcd2388327fe710f7c4bea97792a821cc, 0x88f7e4794e52515078d5b1f6e34f86dc, 0xff32344eb7815eea4a3fc88cf503fa05,
+    0xc1be21dde65141b886f971a05baebaa2, 0x6844060c636c6fb18b07fd08b359e512, 0xccb22008313f0fe5500afe3fd41e0020, 0x9ea2c6d614846c27e132697ada4d3d74,
+    0x58358523c5e98e90e1a830fdd345455b, 0x8d7c285c77464efed9859c5bad3cc1b2, 0xd829e377019e0e8713d1edac9ede2fc6, 0x3d080159a97c05bc9190c7d37ac70b24,
+    0x1db0b6cb38c3f838a9f0aa1a8af72643, 0xbc8aa8757e992ba918aa1911245e4cb5, 0x2fa9671175cf84fef72392d44e868043, 0x8e769e2c8878b95cfb7cd70a11376bd8,
+    0x2b110312a08398631d52587989201137, 0x13e4b017b2a8f34101425ca9c331ae6e, 0x6a1d5abb28e262c0b8179c9871b8a9c1, 0xe8b5cd9ae21bd301bad8a119621d0875,
+    0xf485ca4eb722ebf2aee11e8547c7c107, 0x43259ca246aa06bcc5ee9d3f089079da, 0xd20c0486f03de7af32dbde35ef745012, 0xf524b0f03208b149c4bdaa041fcad4b5,
+    0x328975dfa073d77d5d4df49c598dedbc, 0xb7463f256169434601f9a2b0b3d599ec, 0xb2d87e5252271948fc2cdaeb8511738a, 0x16e7a439e9d6d87385632d8669b8c512,
+];
+
 /// Slow first draws on drives in 0.8.1 and 0.8.2-rc3. These are in the engine's catalog, outside met.bin.
 /// Reports identify programs, not render states. Match whole descriptions from this pack only.
 fn driving(of: &Pipeline, guard: bool) -> bool {
@@ -83,9 +97,12 @@ fn frequent<'a>(names: &[u8], all: impl IntoIterator<Item = &'a Pipeline>, drawn
 
 fn frequent_split<'a>(names: &[u8], all: impl IntoIterator<Item = &'a Pipeline>, drawn: &[Wanted], pace: bool, guard: bool) -> (Vec<Wanted>, Vec<Wanted>) {
     let names = names.as_chunks::<16>().0;
-    let mut place = Map::with_capacity_and_hasher(names.len(), Default::default());
+    let slow = if pace && guard { SLOW_DRAWS } else { &[] };
     let met = if pace { created::met() } else { &[] };
-    place.extend(names.iter().enumerate().map(|(i, n)| (Name::from_le_bytes(*n), met.len() + i)));
+    let early = met.len() + slow.len();
+    let mut place = Map::with_capacity_and_hasher(names.len() + early, Default::default());
+    place.extend(names.iter().enumerate().map(|(i, n)| (Name::from_le_bytes(*n), early + i)));
+    place.extend(slow.iter().enumerate().map(|(i, &key)| (key, met.len() + i)));
     place.extend(met.iter().enumerate().map(|(i, of)| (name_of(of, false), i)));
     // The scan visits both forms of tens of thousands of descriptions. Only matches need owned storage.
     let mut bytes = Vec::with_capacity(1024);
@@ -115,7 +132,7 @@ fn frequent_split<'a>(names: &[u8], all: impl IntoIterator<Item = &'a Pipeline>,
             if pace && !quad && driving(of, guard) && drives.insert(key) {
                 found.push((0, true, (of.clone(), quad)));
             } else if let Some(i) = listed {
-                found.push((i + 1, i < met.len(), (of.clone(), quad)));
+                found.push((i + 1, i < early, (of.clone(), quad)));
             }
         }
     }
@@ -961,6 +978,30 @@ mod tests {
         assert_eq!(keys(true, true), [vec![whole, name_of(&variant, false)], vec![]]);
         assert_eq!(keys(true, false), [vec![], vec![whole]]);
         assert_eq!(keys(false, true), keys(true, false));
+    }
+
+    #[test]
+    #[ignore = "needs the engine catalog (DUVALBR_TEST_LIST)"]
+    fn slow_draws_match_the_catalog_once_and_yield_to_own_draws() {
+        let all = created::pipelines(&created::real()).unwrap();
+        let slow: HashSet<_> = SLOW_DRAWS.iter().copied().collect();
+        assert_eq!(slow.len(), SLOW_DRAWS.len());
+        let matching: Vec<_> = all.iter().filter(|of| slow.contains(&name_of(of, false))).collect();
+        let own = [(matching[0].clone(), false)];
+        let first = name_of(&own[0].0, false);
+        let names: Vec<_> = SLOW_DRAWS.iter().flat_map(|n| n.to_le_bytes()).collect();
+        let expected: Vec<_> = SLOW_DRAWS.iter().copied().filter(|&key| key != first).collect();
+        let keys = |list: &[Wanted]| list.iter().map(|(p, q)| name_of(p, *q)).collect::<Vec<_>>();
+        for (pace, guard) in [(true, true), (true, false), (false, true)] {
+            let (priority, others) = frequent_split(&names, matching.iter().copied().cycle().take(matching.len() * 2), &own, pace, guard);
+            if pace && guard {
+                assert_eq!(keys(&priority), expected);
+                assert!(others.is_empty());
+            } else {
+                assert!(priority.is_empty());
+                assert_eq!(keys(&others), expected);
+            }
+        }
     }
 
     #[test]

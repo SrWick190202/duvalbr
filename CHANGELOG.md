@@ -2,6 +2,9 @@
 
 ## v1.0.3 (not released yet)
 
+- **Texture transfers.** The native renderer checks recent memory use before returning textures to the card. It cancels obsolete transfers and pauses routine compaction when a heap had to be recreated. The image settings and texture levels stay unchanged.
+- **First draws.** The existing startup queue prioritizes 28 more pipeline states from a recorded drive. If another program prevents writing the cache, gameplay can still read complete, compatible entries. New entries can be saved again on the next writable start.
+
 - **Smaller updates.** The launcher leaves identical files in place, including shader files and Direct3D. During preparation, the native renderer can share byte-identical pipeline data between names. Existing caches remain readable. Changes to the driver or rendering inputs may still require preparation.
 - **Less background work.** The hidden launcher reads the native log less often and limits the memory used by its console. The game keeps its full log.
 - **RTX 40 guidance.** The launcher explains 2× DLSS Frame Generation and labels the optional, unsigned openNR path for DLSS 5 as experimental. No settings change automatically.

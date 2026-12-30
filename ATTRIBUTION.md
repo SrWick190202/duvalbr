@@ -22,6 +22,10 @@ DUVALBR is a modified version of **Tequila v0.8.2** (`recompdev/tequila`, commit
 
 The icon rail of the launcher took its idea from Suspect's launcher; the icons were drawn for DUVALBR.
 
+The read-only fallback for a locked pipeline cache follows the approach in **Suspect Native** 3.2.1 (`DKSus17/Suspect`, GPL-3.0-or-later). DUVALBR uses its own index reader, shared data references and Direct3D sampler checks.
+
+The recent memory budget in `native/crates/duvalbr-pc/src/render/files_card.rs` adapts the residency policy in **PengVIn** 0.3.3 (`868b0c8`, `crates/pengvin-vk/src/residency.rs`, Radicle `rad:z2K8fticzSEZb5PF9YDFk2GHY3V3b`, GPL-3.0-or-later). The Windows implementation uses DXGI and a fixed time window for texture returns.
+
 Fonts of the launcher: **Archivo** (Omnibus-Type) and **Unbounded** (NaN), both SIL Open Font License 1.1, in `launcher/src/fonts`. The letters of the logo were drawn from **Yellowtail** (Astigmatic, Apache License 2.0).
 
 ### The name and the logo

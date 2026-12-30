@@ -1,3 +1,4 @@
+// Original DUVALBR changes © 2026 SrWick190202. See ATTRIBUTION.md, section 7(b).
 //! What the card's compiler made of pipelines, on disk (`docs/PC_RENDER.md`, "Pipelines before play").
 //!
 //! The compiler takes a fifth of a second for programs it has not seen, for some several seconds; given what came of them the last time it
@@ -330,13 +331,14 @@ fn reference(name: Name, owner: Name, place: Place) -> [u8; ENTRY] {
 }
 
 impl Sharing {
-    fn load(&mut self, file: File, head: &[u8; HEAD], reset: bool, known: &mut Map<Name, Place>) -> std::io::Result<()> {
+    fn load(&mut self, file: File, head: &[u8; HEAD], reset: bool, writable: bool, known: &mut Map<Name, Place>) -> std::io::Result<()> {
         let len = file.metadata()?.len();
         let mut have = [0; HEAD];
         if !reset && len >= HEAD as u64 {
             read_all(&file, &mut have, 0)?;
         }
         if reset || len < HEAD as u64 || have != *head {
+            if !writable { return Ok(()); }
             file.set_len(0)?;
             write_all(&file, head, 0)?;
         } else {
@@ -356,9 +358,9 @@ impl Sharing {
                     self.end += ENTRY as u64;
                 }
             }
-            if self.end != len { file.set_len(self.end)?; }
+            if writable && self.end != len { file.set_len(self.end)?; }
         }
-        self.refs = Some(file);
+        if writable { self.refs = Some(file); }
         Ok(())
     }
 
@@ -498,6 +500,20 @@ impl Compiled {
     }
 
     fn open_with(folder: &Path, head: [u8; HEAD], fast: bool) -> Result<Compiled, String> {
+        Self::open_files(folder, head, fast, false)
+    }
+
+    /// Only gameplay can use an existing index without a writer. Standalone preparation
+    /// must still fail if it cannot persist the missing entries.
+    pub(super) fn for_play(folder: &Path, head: [u8; HEAD]) -> Result<Compiled, String> {
+        Self::open_files(folder, head, super::prepare::fast(), true)
+    }
+
+    pub(super) fn writable(&self) -> bool {
+        self.to_write.is_some()
+    }
+
+    fn open_files(folder: &Path, head: [u8; HEAD], fast: bool, allow_reader: bool) -> Result<Compiled, String> {
         std::fs::create_dir_all(folder).map_err(|e| format!("{}: {e}", folder.display()))?;
         let patience = Patience::of(Duration::from_secs(2));
         let file = |name: &str| {
@@ -505,7 +521,17 @@ impl Compiled {
             let open = || OpenOptions::new().read(true).write(true).create(true).truncate(false).share_mode(SHARE_READ).open(&path);
             patience.with(open).map_err(|e| format!("{}: {e}", path.display()))
         };
-        let (code, list) = (file(CODE)?, file(LIST)?);
+        let read = |name: &str| File::open(folder.join(name)).map_err(|e| format!("{name}: {e}"));
+        let pair = file(CODE).and_then(|code| file(LIST).map(|list| (code, list)));
+        let (code, list, writable) = match pair {
+            Ok((code, list)) => (code, list, true),
+            Err(why) if allow_reader => {
+                let pair = read(CODE).and_then(|code| read(LIST).map(|list| (code, list)));
+                let (code, list) = pair.map_err(|e| format!("{why}, reading also failed: {e}"))?;
+                (code, list, false)
+            }
+            Err(why) => return Err(why),
+        };
         let of = |e: std::io::Error| format!("the kept pipelines in {}: {e}", folder.display());
         let matches = |f: &File| {
             let mut have = [0; HEAD];
@@ -518,6 +544,7 @@ impl Compiled {
         // An I/O error is not evidence of a different driver. Leave both files alone in that case.
         let reset = [matches(&code)?, matches(&list)?] != [true; 2];
         if reset {
+            if !writable { return Err("read-only pipeline cache is incomplete or belongs to another driver".into()); }
             for f in [&code, &list] {
                 f.set_len(0).and_then(|()| write_all(f, &head, 0)).map_err(of)?;
             }
@@ -525,13 +552,14 @@ impl Compiled {
         let code_len = code.metadata().map_err(of)?.len();
         let list_len = list.metadata().map_err(of)?.len();
         let (mut list_end, mut end) = (HEAD as u64, HEAD as u64);
+        if code_len < end || list_len < list_end { return Err("pipeline cache changed while opening".into()); }
         let count = (list_len - list_end) / ENTRY as u64;
         // Pre-size for the whole index, but bound speculative allocation for a damaged or sparse list.
         let capacity = count.min(code_len - end).min(1 << 20) as usize;
         let mut known = Map::with_capacity_and_hasher(capacity, Default::default());
         let mut sharing = Sharing {
-            refs: None, end: HEAD as u64, recent: vec![None; SLOTS],
-            older: (fast || super::prepare::only_compiles().is_some()).then(Map::default),
+            refs: None, end: HEAD as u64, recent: vec![None; if writable { SLOTS } else { 0 }],
+            older: (writable && (fast || super::prepare::only_compiles().is_some())).then(Map::default),
         };
         let mut entries = vec![0; count.min(READ_ENTRIES as u64) as usize * ENTRY];
         'scan: while list_len.saturating_sub(list_end) >= ENTRY as u64 {
@@ -543,7 +571,7 @@ impl Compiled {
                 if p.at != end || p.len == 0 || p.len > code_len.saturating_sub(end) {
                     break 'scan;
                 }
-                sharing.remember(name, p);
+                if writable { sharing.remember(name, p); }
                 known.insert(name, p);
                 end += p.len;
                 list_end += ENTRY as u64;
@@ -552,12 +580,25 @@ impl Compiled {
         if (list_end, end) != (list_len, code_len) {
             tracing::warn!("PC renderer: incomplete pipeline cache in {}, keeping {} whole entries", folder.display(), (list_end - HEAD as u64) / ENTRY as u64);
         }
-        if end != code_len { code.set_len(end).map_err(of)?; }
-        if list_end != list_len { list.set_len(list_end).map_err(of)?; }
-        if let Ok(refs) = file(REFS)
-            && let Err(why) = sharing.load(refs, &head, reset, &mut known)
+        if writable && end != code_len { code.set_len(end).map_err(of)?; }
+        if writable && list_end != list_len { list.set_len(list_end).map_err(of)?; }
+        let refs = if writable { file(REFS).ok() } else { None };
+        let append_refs = refs.is_some();
+        if let Some(refs) = refs.or_else(|| read(REFS).ok())
+            && let Err(why) = sharing.load(refs, &head, reset, append_refs, &mut known)
         {
             tracing::warn!(%why, "PC renderer: using standalone pipeline entries");
+        }
+        let shared_reads = super::dlss_inputs::says("LARP_PC_PSO_SHARED_READS");
+        if !writable {
+            // A shared reader cannot pin an immutable view. Check the pair again after the
+            // scan, then use checked file reads for every requested blob.
+            if !matches(&code)? || !matches(&list)? { return Err("pipeline cache changed while reading".into()); }
+            tracing::info!("PC renderer: using {} cached pipelines read-only for this session", known.len());
+            return Ok(Compiled {
+                prefix: None, code: Arc::new(code), known: Arc::new(RwLock::new(known)), shared_reads,
+                coming: Arc::new(Coming::new(fast)), to_write: None, writer: None, counts: Arc::default(),
+            });
         }
         let prefix = if end >= 4096 && end <= isize::MAX as u64 && super::dlss_inputs::says("LARP_PC_COMPILED_MMAP") {
             Prefix::map(&code, end).inspect_err(|why| {
@@ -581,7 +622,6 @@ impl Compiled {
             })
         };
         let writer = writer.map_err(|e| format!("a thread for pipelines: {e}"))?;
-        let shared_reads = super::dlss_inputs::says("LARP_PC_PSO_SHARED_READS");
         Ok(Compiled { prefix, code, known, shared_reads, coming, to_write: Some(to_write), writer: Some(writer), counts })
     }
 
@@ -788,6 +828,48 @@ pub(super) mod tests {
             assert_eq!(Compiled::open_with(&at, [5; HEAD], fast).unwrap().len(), 0);
             std::fs::remove_dir_all(at).unwrap();
         }
+    }
+
+    #[test]
+    fn a_shared_reader_reuses_whole_blobs_and_aliases_without_repairing_files() {
+        let at = folder("compiled-locked");
+        let head = [5; HEAD];
+        let bytes = blob(9, 8192);
+        {
+            let cache = Compiled::open(&at, head).unwrap();
+            cache.put(11, bytes.clone());
+            cache.put(12, bytes.clone());
+        }
+        let files = [CODE, LIST, REFS];
+        for name in files {
+            let file = OpenOptions::new().write(true).open(at.join(name)).unwrap();
+            let end = file.metadata().unwrap().len();
+            write_all(&file, &[42; 7], end).unwrap();
+        }
+        let snapshot = || files.map(|name| std::fs::read(at.join(name)).unwrap());
+        let before = snapshot();
+        let locked = OpenOptions::new().read(true).share_mode(SHARE_READ).open(at.join(LIST)).unwrap();
+        let reader = Compiled::for_play(&at, head).unwrap();
+        assert!(!reader.writable() && reader.writer.is_none() && reader.prefix.is_none());
+        assert_eq!(reader.len(), 2);
+        for n in [11, 12] { assert_eq!(reader.get(n).as_ref(), Some(&bytes)); }
+        reader.put(13, bytes.clone());
+        assert!(!reader.has(13));
+        assert_eq!(reader.not_written(), 1);
+        drop(reader);
+        assert!(Compiled::for_play(&at, [6; HEAD]).is_err());
+        assert_eq!(snapshot(), before);
+        drop(locked);
+        let writer = Compiled::for_play(&at, head).unwrap();
+        assert!(writer.writable() && writer.get(12) == Some(bytes));
+        drop(writer);
+        for (a, b) in before.iter().zip(snapshot()) { assert_eq!(a.len(), b.len() + 7); }
+        let refs = OpenOptions::new().read(true).share_mode(SHARE_READ).open(at.join(REFS)).unwrap();
+        let writer = Compiled::for_play(&at, head).unwrap();
+        assert!(writer.writable() && writer.has(12));
+        drop(writer);
+        drop(refs);
+        std::fs::remove_dir_all(at).unwrap();
     }
 
     #[test]

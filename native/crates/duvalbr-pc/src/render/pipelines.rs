@@ -1,3 +1,4 @@
+// Original DUVALBR changes © 2026 SrWick190202. See ATTRIBUTION.md, section 7(b).
 //! The engine's pipelines as pipelines of the card.
 //!
 //! [`Pipelines::get`] answers at once: what to set for a draw (the plan, the root signature) follows from the programs' binding data and
@@ -2057,7 +2058,7 @@ impl Recipe {
 
     fn compile(&self, device: &ID3D12Device2, first: &[u8], pixel: Option<&[u8]>, compiled: &Compiled, name: Name) -> Result<ID3D12PipelineState, String> {
         let state = self.make_of(device, first, pixel, None)?;
-        if let Some(blob) = blob(&state) {
+        if compiled.writable() && let Some(blob) = blob(&state) {
             compiled.put(name, blob);
         }
         Ok(state)

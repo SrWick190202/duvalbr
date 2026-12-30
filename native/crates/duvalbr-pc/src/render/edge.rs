@@ -27,7 +27,8 @@ const GUARD: u64 = 96 * MIB;
 /// With so much outside for so long, textures of the files make room for the rest.
 const HARMS: u64 = 128 * MIB;
 const HARMS_MS: u64 = 2_000;
-/// A new spill during this time can be handled without waiting another two seconds.
+/// A relapse still needs a sustained reading. A single sample can cover one allocation.
+const RELAPSE_MS: u64 = 1_000;
 const CAREFUL_MS: u64 = 60_000;
 
 /// One look: bytes that all programs have on the card and that this one has there, what Direct3D counts as this one's, and how much more of the PC's
@@ -51,7 +52,8 @@ pub(super) struct Edge {
     usual: Option<i64>,
     outside: u64,
     since: Option<u64>,
-    careful: Option<u64>,
+    last_harm: Option<u64>,
+    active: bool,
 }
 
 /// What a look says.
@@ -63,23 +65,20 @@ pub(super) struct Says {
     pub(super) careful: bool,
 }
 
-impl Says {
-    /// Remember recent pressure, but do not keep pushing textures into system RAM on
-    /// a clear card. In a 12 GB run those heaps grew from 904 to 1,700 MiB after recovery.
-    fn needs_room(self) -> bool {
-        self.careful && self.outside >= OUTSIDE
-    }
-}
-
 impl Edge {
     pub(super) fn of(card: u64) -> Edge {
         let whole = if card >= LARGE { card - (card / 8).max(1280 * MIB) } else { card };
-        Edge { card, whole, seen: false, usual: None, outside: 0, since: None, careful: None }
+        Edge { card, whole, seen: false, usual: None, outside: 0, since: None, last_harm: None, active: false }
+    }
+
+    fn recent(&self, now: u64) -> bool {
+        self.last_harm.is_some_and(|at| now.saturating_sub(at) < CAREFUL_MS)
     }
 
     /// The next pair of valid readings must establish sustained pressure again.
     pub(super) fn missed(&mut self) {
         self.since = None;
+        self.active = false;
     }
 
     pub(super) fn look(&mut self, now: u64, l: Look) -> Says {
@@ -96,6 +95,7 @@ impl Edge {
             // All of it lies on the card: so much it holds.
             self.whole = self.whole.max(l.all).min(self.card);
             self.since = None;
+            self.active = false;
         } else {
             if outside >= self.outside + MORE && l.all >= self.card / 2 {
                 self.whole = l.all.saturating_sub(GUARD);
@@ -103,12 +103,17 @@ impl Edge {
             }
             // Both counters agree these bytes are outside. Priority hints cannot tell us which
             // resources moved. Subtracting all low-priority targets hid sustained spills.
+            // Separate entry and exit. Crossing 64 MiB repeatedly used to reverse the
+            // placement policy even when the next sample was already clear.
             if outside >= HARMS {
-                if now.saturating_sub(*self.since.get_or_insert(now)) >= HARMS_MS {
-                    self.careful = Some(now);
+                let wait = if self.recent(now) { RELAPSE_MS } else { HARMS_MS };
+                if self.active || now.saturating_sub(*self.since.get_or_insert(now)) >= wait {
+                    self.last_harm = Some(now);
+                    self.active = true;
                 }
             } else {
                 self.since = None;
+                self.active &= self.recent(now);
             }
         }
         self.outside = outside;
@@ -117,7 +122,7 @@ impl Edge {
         Says {
             edge: if known { self.whole.saturating_sub(others).max(1) } else { 0 },
             outside: if outside < OUTSIDE { 0 } else { outside },
-            careful: self.careful.is_some_and(|at| now.saturating_sub(at) < CAREFUL_MS),
+            careful: self.active,
         }
     }
 }
@@ -133,7 +138,7 @@ pub(super) fn on() -> bool {
 
 pub(super) fn publish(says: Says) {
     EDGE.store(says.edge, Relaxed);
-    let needs_room = says.needs_room();
+    let needs_room = says.careful;
     if CAREFUL.swap(needs_room, Relaxed) != needs_room {
         tracing::info!(
             "PC renderer: the card is full with {} MiB of ours: textures of the files {}",
@@ -141,6 +146,11 @@ pub(super) fn publish(says: Says) {
             if needs_room { "make room for what is drawn into and for rays" } else { "come back to it as there is room" }
         );
     }
+}
+
+/// Losing a counter interrupts automatic moves without forgetting the learned capacity.
+pub(super) fn suspend() {
+    CAREFUL.store(false, Relaxed);
 }
 
 /// So many bytes of ours the card holds (0: nobody knows).
@@ -237,30 +247,41 @@ mod tests {
     }
 
     #[test]
-    fn it_is_careful_for_a_minute_after_harm_and_not_for_a_moment() {
+    fn it_remembers_harm_for_a_minute_without_spilling_on_a_clear_card() {
         let mut e = Edge::of(CARD);
         e.look(0, look(9000, 7608, 7600));
         assert!(!e.look(1000, look(10_300, 8900, 9200)).careful);
         assert!(!e.look(2500, look(10_300, 8900, 9200)).careful);
         assert!(e.look(3000, look(10_300, 8900, 9200)).careful);
-        assert!(e.look(4000, look(9000, 7608, 7600)).careful && e.look(62_999, look(9000, 7608, 7600)).careful);
-        assert!(!e.look(63_000, look(9000, 7608, 7600)).careful);
+        assert!(!e.look(4000, look(9000, 7608, 7600)).careful);
+        assert!(e.recent(62_999) && !e.recent(63_000));
+        assert!(!e.look(63_000, look(10_300, 8900, 9200)).careful);
+        assert!(!e.look(64_000, look(10_300, 8900, 9200)).careful);
+        assert!(e.look(65_000, look(10_300, 8900, 9200)).careful);
     }
 
     #[test]
-    fn a_clear_card_stops_automatic_spill_but_a_relapse_can_act_immediately() {
+    fn brief_relapses_do_not_restart_transfers() {
         let mut e = Edge::of(CARD);
         let clear = look(9000, 7600, 7600);
         let spill = look(10_300, 8900, 9200);
         e.look(0, clear);
-        assert!(!e.look(250, spill).needs_room());
-        assert!(e.look(2250, spill).needs_room());
-        let restored = e.look(2500, clear);
-        assert!(restored.careful && !restored.needs_room());
-        assert!(!e.look(2750, look(10_300, 8900, 8963)).needs_room());
-        assert!(e.look(3000, spill).needs_room());
-        assert!(!e.look(3250, clear).needs_room());
-        assert!(!e.look(62_250, spill).needs_room());
+        assert!(!e.look(250, spill).careful);
+        assert!(e.look(2250, spill).careful);
+        let low = look(10_300, 8900, 8964);
+        assert!(e.look(2500, low).careful);
+        assert!(!e.look(2750, look(10_300, 8900, 8963)).careful);
+        for i in 0..40 {
+            let sample = [spill, low, spill, clear][i % 4];
+            assert!(!e.look(3000 + i as u64 * 250, sample).careful);
+        }
+        assert!(!e.look(13_000, spill).careful);
+        assert!(!e.look(13_750, spill).careful);
+        assert!(e.look(14_000, spill).careful);
+        assert!(!e.look(14_250, clear).careful);
+        assert!(!e.look(14_500, spill).careful);
+        e.missed();
+        assert!(!e.look(15_500, spill).careful);
     }
 
     /// The 12 GB run had 455 MiB outside while over 700 MiB had low priority.

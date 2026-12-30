@@ -478,6 +478,11 @@ stuttered for half a minute. So, as other games of the PC do it, everything is c
   pipeline at the most. They begin with the card, the driver's version and the build of Direct3D (the program's own, `D3D12\D3D12Core.dll`; what
   one build kept another refuses, Windows' own too): with another one both begin anew. The name of a blob is made of the
   pipeline's description, its root signature and the digests of both programs, so a changed program makes only its own pipelines compile again.
+  During play a write lock can leave the pair readable. In that case the renderer checks both headers, reads the complete portion of the index
+  and verifies each blob on use. It can follow valid entries in `pipelines.refs` without mapping, repairing, or appending to the locked files.
+  A failed sampler check cannot trigger deletion in this mode. Standalone preparation still requires a writer.
+  Under the existing startup limits, 28 full pipeline identifiers observed on a 1.0.3 drive receive priority after local draws.
+  Only matches in the current catalog are eligible. The cache keys and file format stay the same.
   A blob the driver refuses is counted and made anew. From disk a pipeline takes about a millisecond, but only if its other half is there, too:
 * **The other half is with Windows.** The blob has the first half of the compiler's work, five sixths of it. The code the card runs is the second. The driver
   gives that to Windows, which keeps it in a folder that belongs to the path of the program (`D3DSCache\<number>` in the user's `AppData\Local`), and
@@ -1155,11 +1160,16 @@ smaller one has the limits above.
 * At that line memory counts as short for what is only kept (`limit::counted`): empty heaps, textures nobody shows, what stands in for depth textures. The
   effects of the picture do not go by it.
 * When both counters show at least 128 MiB outside for two seconds, the worker can place file textures in system memory to make room for render targets
-  and ray tracing. Missing readings interrupt the two-second check. Automatic displacement stops when the counters clear. For one minute after the
-  last sustained spill, another confirmed displacement of at least 64 MiB can trigger the policy immediately. Manual placement remains independent.
+  and ray tracing. Missing readings interrupt the check. Automatic transfers stop below 64 MiB. For one minute after the last sustained spill,
+  another displacement of at least 128 MiB must last one second to restart transfers. Manual placement remains independent.
   Before adding a heap automatically, the worker checks for 2 GiB of available RAM and commit and 512 MiB of shared GPU budget remaining after allocation.
   The log reports both the capacity of those heaps and the bytes occupied in them.
-* **Returning file textures.** The worker can use an existing local hole without growing the allocation. With no reported Windows spill it can also
+* **Returning file textures.** The worker can use an existing local hole without growing the allocation when Windows reports no displacement. For
+  new local heaps, the last ten maintenance samples cover up to 2.5 seconds. The worker adds the current local file heaps back to each sample
+  before finding the lowest recent capacity and subtracts the current allocation from that capacity. A brief dip can delay a return, never cause a spill.
+  Compaction can only fill existing holes. Routine compaction pauses for ten seconds after a quick reallocation unless memory is urgent or
+  fragmentation is severe. A queued spill checks the current policy again and cannot allocate a replacement local heap.
+  With no reported Windows spill the worker can also
   start a return after a second of sufficient room above the spill reserve. A 4 MiB heap needs 8 MiB available and a 32 MiB heap needs 48 MiB.
   With 128 MiB beyond the heap size it can start immediately. The worker checks again before growing. A failed placement leaves the original in place.
   Copies retain the format, dimensions and mip levels. The original stays alive until the copy finishes. When Windows has restored all the displaced bytes,

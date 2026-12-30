@@ -50,6 +50,7 @@ fn watch(luid: LUID) {
         let Some(([shared, ours, all], [counted, _, beside])) = counter.as_ref().and_then(Counter::read).zip(card::memory()) else {
             if let Some(full) = &mut full {
                 full.missed();
+                edge::suspend();
             }
             continue;
         };
@@ -61,6 +62,7 @@ fn watch(luid: LUID) {
                 strayed = says.outside;
             } else {
                 full.missed();
+                edge::suspend();
             }
         }
         BYTES.store(strayed, Relaxed);
