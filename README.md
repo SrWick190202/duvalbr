@@ -12,6 +12,37 @@ A free, open-source port layer that runs the Xbox Series version of GTA VI on Wi
 
 DUVALBR is a modified version of an existing GPL port, changed by SrWick190202 from December 29, 2026 on. The people whose work it stands on are named in [ATTRIBUTION.md](ATTRIBUTION.md). They neither made nor endorse this version, so please report problems here and not to them.
 
+## In the game
+
+Played with v1.0.2 on an RTX 5070 at 1080p, native version, with frame generation 2×.
+
+https://github.com/user-attachments/assets/a9805de8-82c7-4364-a069-9a7eee82e1ee
+
+Pictures from the game's own photo mode, with the FPS panel left on. Four of them are cropped at the bottom.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/gallery/motorcycle-against-the-sun.jpg" alt="The green motorcycle against the sun, towers behind it"></td>
+<td width="50%"><img src="docs/images/gallery/jet-ski-and-the-skyline.jpg" alt="A jet ski on the sea, the hotels of the beach behind it"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/gallery/by-the-sea.jpg" alt="Close portrait at the edge of the sea"></td>
+<td width="50%"><img src="docs/images/gallery/motorcycle-close-up.jpg" alt="The motorcycle from close up, with mud on its side"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/gallery/on-the-street.jpg" alt="Two people on a street in the sun"></td>
+<td width="50%"><img src="docs/images/gallery/jet-ski-close-up.jpg" alt="The jet ski from close up"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/gallery/on-the-beach.jpg" alt="On the beach, with the jet ski on the sand"></td>
+<td width="50%"><img src="docs/images/gallery/jet-ski-at-sea.jpg" alt="The jet ski on open water"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/gallery/in-the-shade.jpg" alt="In the shade of a stone wall, the street in the sun behind"></td>
+<td width="50%"><img src="docs/images/gallery/portrait.jpg" alt="Portrait in the shade"></td>
+</tr>
+</table>
+
 ## What is different here
 
 **Mouse and keyboard that fit the game**
