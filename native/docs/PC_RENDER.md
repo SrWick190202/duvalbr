@@ -451,7 +451,8 @@ sides such a change costs the card 2.6 us, with the use named 0.5 us, whatever e
 what differs. A draw waits for a pipeline that is not made yet, up to a minute (`LARP_PC_RENDER_WAIT=0` leaves it out instead): the engine draws
 many things once and keeps the result, and a draw that is left out is missing for good. The world's own passes are another matter: they are drawn anew in
 every picture. Once the world is there, their draws wait 4 ms at the most, all of a picture's together (`LARP_PC_RENDER_WORLD_WAIT_MS=<n>`, `off`: like
-all others), and are left out until the pipeline is there; what fades is drawn whole meanwhile, if that form is there. Before, one pipeline the driver
+all others), and are left out until the pipeline is there; so do things with a mesh program that blend over the world without writing its depth
+(`LARP_PC_RENDER_WORLD_WAIT_BLENDED=0`: not those); what fades is drawn whole meanwhile, if that form is there. Before, one pipeline the driver
 had to finish held the whole game for up to 1.1 s (nine such in six minutes of a fight in the city, 12-29). Where the driver has been at one pipeline for more than half a
 minute, no draw waits for that one any more: it may never be done with it, and every frame would wait for it again. What cannot be drawn is counted
 by reason, and the first of each reason is logged.
@@ -1244,6 +1245,8 @@ Milliseconds for the draws of a frame by day, without their pixels (RTX 4080), a
 | `LARP_ANISO=<0 to 16>`, `LARP_ANISO_ALL=0` | Slanted surfaces use 16 samples by default, including trilinear samplers. Set `LARP_ANISO_ALL=0` to restrict this to anisotropic samplers or `LARP_ANISO_16=0` to use the engine's settings. |
 | `LARP_PC_STATIC_ANISO=0` | the anisotropic samplers in programs (ground and other surfaces) keep the engine's 2 to 8 samples instead of 16. They keep them too where `LARP_ANISO` is not 16 |
 | `LARP_PC_RENDER_WORLD_WAIT_MS=<n>` | how long the draws of the world's own passes wait for pipelines, all of a picture's together, once the world is drawn: 4 ms unless set, 1000 at the most; `off`: as long as all others |
+| `LARP_PC_RENDER_WORLD_WAIT_BLENDED=0` | glass, smoke and lights of the world wait for their pipelines as long as it takes |
+| `LARP_PC_RECOVERY_FIRST=0` | textures that move out of memory Windows took from the card wait behind the moves that only close holes |
 | `LARP_PC_RENDER_WAIT=0` | a draw whose pipeline is not made yet is left out instead of waiting up to 60 s |
 | `LARP_PC_RENDER_RAYS=0` | no structures for rays are built: all are empty |
 | `LARP_PC_RENDER_OVERLAP=0` | Ray Reconstruction and what follows it in a frame run on the engine's queue, not beside the next frame; `says`: the log has all that stands in the way |

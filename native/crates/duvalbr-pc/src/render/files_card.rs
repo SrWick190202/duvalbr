@@ -949,7 +949,10 @@ impl Card {
                 {
                     h.closing = Some(Instant::now());
                     closing = 1;
-                    moves.extend(h.of.values().map(|t| (t.clone(), Move::Turn)));
+                    // (Ahead of what may wait: behind one move for the holes' sake, put off while textures keep coming, none of these went for minutes,
+                    // and what Windows had moved out stayed there. 12-29, twice over three minutes in the city.)
+                    let queue = if recovery_first() { &mut priority } else { &mut moves };
+                    queue.extend(h.of.values().map(|t| (t.clone(), Move::Turn)));
                 }
                 busy |= closing > 0;
                 continue;
@@ -2320,6 +2323,31 @@ mod tests {
         assert_eq!(gpu.complaints(), Vec::<String>::new());
     }
 
+    /// While textures keep coming, moves for the holes' sake are put off. Those that bring back what Windows took are not, whatever was queued first.
+    #[test]
+    fn a_move_put_off_does_not_hold_the_recovery() {
+        let Some(gpu) = Gpu::get() else { return };
+        if !recovery_first() {
+            return;
+        }
+        let key = described(3, 64, 64, 1, 1, 28);
+        let layout = tiles::layout(&key).unwrap();
+        for pace in [true, false] {
+            let card = paced_card(&gpu, pace);
+            let [waits, tex] = [(); 2].map(|_| Tex::new(&card, &key, &layout, 0));
+            assert!(waits.there().is_some() && tex.there().is_some());
+            lock(&card.moves).push_back((Arc::downgrade(&waits), Move::Fragment));
+            lock(&card.back).0 = Back::Moving(Instant::now(), OUTSIDE);
+            card.choose(false, true);
+            let some = || if pace { card.paced_moves(true, &mut MovePace::default()) } else { card.next_moves(true) };
+            let came = some();
+            assert!(came.iter().any(|(t, kind)| *kind == Move::Turn && Arc::ptr_eq(t, &tex)), "pace {pace}");
+            assert!(came.iter().all(|(_, kind)| *kind == Move::Turn));
+            assert!(some().is_empty() && lock(&card.moves).len() == 1, "what may wait still does");
+        }
+        assert_eq!(gpu.complaints(), Vec::<String>::new());
+    }
+
     #[test]
     fn shared_cast_lists_match_every_family() {
         for format in 0..=130 {
@@ -3528,6 +3556,12 @@ mod tests {
         assert!(fetch_back_step(moving, 0, outside, room - HEAP[1] + 1, room, false).is_some_and(|(s, left)| matches!(s, Back::No) && left == outside));
         assert!(fetch_back_step(moving, 0, outside, room - (2 << 30), room, true).is_none());
     }
+}
+
+/// `LARP_PC_RECOVERY_FIRST=0`: textures that move out of memory Windows took away wait behind the moves that only close holes, as before.
+fn recovery_first() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| super::dlss_inputs::vram_trim() && super::dlss_inputs::says("LARP_PC_RECOVERY_FIRST"))
 }
 
 fn fetch_back_step(now: Back, stayed: u64, outside: u64, used: u64, room: u64, beside: bool) -> Option<(Back, u64)> {

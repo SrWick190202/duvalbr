@@ -404,7 +404,22 @@ pub(super) fn may_fade(p: &Pipeline) -> bool {
 /// Whether the engine draws it anew in every frame: what is on the screen of the world, and its depth before that. A draw like that may be missing from a
 /// few pictures; shadows, atlases and tables are drawn once and kept, and what is missing there is missing for good.
 pub(super) fn every_frame(p: &Pipeline) -> bool {
-    kind(p).is_some_and(|k| of_the_world(&k) || (!k.1 && k.2.is_empty() && k.3 == WORLD_DEPTH))
+    kind(p).is_some_and(|k| of_the_world(&k) || (!k.1 && k.2.is_empty() && k.3 == WORLD_DEPTH) || (see_through(p, &k) && waits_little_for_see_through()))
+}
+
+/// Glass, smoke and lights: things of the world that blend with what is behind them, tested against the world's depth and not written to it. (One of them
+/// held the whole game for 774 ms, another for 199, in eleven minutes of the city, 12-29.) Only things with a mesh program: what fills the screen has
+/// none, and without it a whole picture would be wrong.
+fn see_through<T: AsRef<[i32]>>(p: &Pipeline, (mesh, pixel, targets, depth): &Kind<T>) -> bool {
+    *mesh && *pixel && *depth == WORLD_DEPTH && !targets.as_ref().is_empty() && p.graphics.as_ref().is_some_and(|g| {
+        g.depth.DepthEnable.as_bool() && g.depth.DepthWriteMask.0 == 0 && g.blend.RenderTarget.iter().take(targets.as_ref().len()).any(|t| t.BlendEnable.as_bool())
+    })
+}
+
+/// `LARP_PC_RENDER_WORLD_WAIT_BLENDED=0`: what is seen through waits for its pipeline as long as it takes, as before.
+fn waits_little_for_see_through() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| super::dlss_inputs::says("LARP_PC_RENDER_WORLD_WAIT_BLENDED"))
 }
 
 type Kind<T> = (bool, bool, T, i32);
@@ -848,6 +863,62 @@ mod tests {
         kinds.sort_by_key(|(_, n)| std::cmp::Reverse((n[4], n[0])));
         println!("(mesh, pixel, targets, depth): listed, with a program for the mask, of four samples, drawn whole, drawn with the mask");
         kinds.iter().for_each(|(k, n)| println!("{k:?}: {n:?}"));
+    }
+
+    #[test]
+    fn what_is_seen_through_waits_no_longer_than_the_world() {
+        let glass = || {
+            let mut p = Pipeline { compute: None, mesh: Some(1), pixel: Some(2), graphics: Some(created::plain()), ..Pipeline::compute(0, 0) };
+            let g = p.graphics.as_mut().unwrap();
+            (g.targets.NumRenderTargets, g.targets.RTFormats[0].0, g.depth_format.0) = (1, 26, WORLD_DEPTH);
+            (g.depth.DepthEnable, g.depth.DepthWriteMask.0) = (true.into(), 0);
+            g.blend.RenderTarget[0].BlendEnable = true.into();
+            p
+        };
+        let seen = |p: &Pipeline| see_through(p, &kind(p).unwrap());
+        assert!(seen(&glass()) && every_frame(&glass()));
+        let but = |change: fn(&mut Pipeline)| {
+            let mut p = glass();
+            change(&mut p);
+            seen(&p)
+        };
+        // What fills the screen; a shadow; an atlas; what is solid; what writes the depth.
+        assert!(!but(|p| (p.mesh, p.vertex) = (None, Some(1))));
+        assert!(!but(|p| p.graphics.as_mut().unwrap().depth_format.0 = 55));
+        assert!(!but(|p| p.graphics.as_mut().unwrap().depth.DepthEnable = false.into()));
+        assert!(!but(|p| p.graphics.as_mut().unwrap().blend.RenderTarget[0].BlendEnable = false.into()));
+        assert!(!but(|p| p.graphics.as_mut().unwrap().depth.DepthWriteMask.0 = 1));
+        assert!(!but(|p| p.graphics.as_mut().unwrap().targets.NumRenderTargets = 0));
+    }
+
+    /// Every kind of pass a run drew in (`DUVALBR_TEST_KEPT`): how many pipelines, how many of them blend, how many write depth, and those whose pixel
+    /// program is one of `DUVALBR_TEST_PIXELS` (hashes with commas between).
+    #[test]
+    #[ignore = "needs the lists a run of the game kept"]
+    fn what_passes_a_run_drew_in() {
+        let folder = std::path::PathBuf::from(std::env::var("DUVALBR_TEST_KEPT").expect("the folder of a run"));
+        let file = std::fs::read(folder.join(FILE)).expect("the list of a run");
+        let asked: HashSet<u64> = std::env::var("DUVALBR_TEST_PIXELS").unwrap_or_default().split(',').filter_map(|h| u64::from_str_radix(h.trim(), 16).ok()).collect();
+        let mut kinds = HashMap::<_, ([usize; 3], Vec<String>)>::new();
+        for ((p, quad), _) in Said::of(&file).met {
+            let (Some(k), Some(g)) = (kind(&p), p.graphics.as_ref()) else { continue };
+            let blends = g.blend.RenderTarget.iter().any(|t| t.BlendEnable.as_bool());
+            let writes = g.depth.DepthEnable.as_bool() && g.depth.DepthWriteMask.0 != 0;
+            let (n, named) = kinds.entry(k).or_default();
+            n[0] += 1;
+            n[1] += usize::from(blends);
+            n[2] += usize::from(writes);
+            if p.pixel.is_some_and(|h| asked.contains(&h)) {
+                named.push(format!("{:016x}+{:016x} quad {quad} blends {blends} writes {writes}", p.mesh.or(p.vertex).unwrap_or(0), p.pixel.unwrap_or(0)));
+            }
+        }
+        let mut kinds: Vec<_> = kinds.into_iter().collect();
+        kinds.sort_by_key(|(_, (n, _))| std::cmp::Reverse(n[0]));
+        println!("(mesh, pixel, targets, depth): pipelines, of them blending, writing depth");
+        for (k, (n, named)) in &kinds {
+            println!("{k:?}: {n:?}");
+            named.iter().for_each(|w| println!("    {w}"));
+        }
     }
 
     #[test]

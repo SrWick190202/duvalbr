@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Memory comes back to the card (native version):** when Windows moves part of the card's memory out, the game's textures move back as soon as there is room. In busy places that could stand still for minutes behind work that was allowed to wait, and the picture stayed slow. It goes first now (`LARP_PC_RECOVERY_FIRST=0`: as before).
+- **Fewer stops for glass, smoke and lights (native version):** they wait 4 ms at the most for a program the driver still has to finish, like the rest of the world, and show as soon as it is ready. One had held the game for 0.8 seconds (`LARP_PC_RENDER_WORLD_WAIT_BLENDED=0`: as before).
 - **Fewer crashes (native version):** eight faults of the game's own that could close it or leave it frozen are guarded: two objects touching while one of them is taken away, something hanging on an object that breaks, legs and feet of a character without a physical body, hair, cloth and chains whose memory moved, an area cleared while it is being filled (also on fast travel), an interior still loading, and two small pools of jobs that ran empty in busy places. Found and corrected by PengVIn; each can be turned off by its own variable. They have been tested against the game's program, not yet over long play.
 
 ## v1.0.0 (2026-12-29): first release of DUVALBR
