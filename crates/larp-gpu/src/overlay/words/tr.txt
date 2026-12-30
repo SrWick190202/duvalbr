@@ -27,6 +27,7 @@ Controls	Kontroller
 Crowd density	Kalabalık yoğunluğu
 D-Pad Down	Aşağı yön tuşu
 D-Pad Left	Sol yön tuşu
+DLSS 5 Style	DLSS 5 stili
 DLSS sharpener	DLSS keskinleştirici
 Damage models	Hasar modelleri
 Dark screen edges	Ekran kenarlarını karart
@@ -92,6 +93,7 @@ Hide	Gizle
 High-detail vehicles	Yüksek detaylı araçlar
 Hold for Quick Navigation. Press Space while holding to cycle cameras.	Hızlı gezinme için basılı tutun. Bırakmadan Space tuşuna basarak kamerayı değiştirin.
 Horn	Korna
+How DLSS 5 draws the picture. Natural has deeper blacks and richer color, Standard is flatter, Cinematic is the softest.	DLSS 5’in görüntüyü nasıl çizdiği. Doğal daha derin siyahlar ve daha canlı renkler verir, Standart daha düzdür, Sinematik en yumuşağıdır.
 How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.	HDR'de gölgelerin ne kadar koyu olduğu. Düşük değer daha derin siyah verir. Oyunun varsayılanı 50.
 How solid the F9 overlay's background is. Lower lets more of the game show through.	F9 katmanının arka planının ne kadar opak olduğu. Düşük değer oyunu daha çok gösterir.
 Imposter quality	Uzak nesne görsellerinin kalitesi
@@ -254,6 +256,7 @@ Windows default	Windows varsayılanı
 adapter	bağdaştırıcı
 balanced	dengeli
 borderless	kenarlıksız
+cinematic	sinematik
 close background apps	diğer programları kapatın
 default	varsayılan
 default ({0})	varsayılan ({0})
@@ -266,6 +269,7 @@ lower DLSS mode or resolution	DLSS modunu veya çözünürlüğü düşürün
 measuring...	ölçülüyor...
 medium	orta
 native	yerel
+natural	doğal
 off	kapali
 on	açik
 performance	performans
@@ -273,6 +277,7 @@ quality	kalite
 raise cap in F10	sınırı F10'da yükseltin
 reset	yenilenir
 restart	yeniden başlat
+standard	standart
 title	oyunun ayarı
 title ({0})	oyunun ayarı ({0})
 ultra performance	ultra performans

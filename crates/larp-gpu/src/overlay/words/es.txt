@@ -26,6 +26,7 @@ Controls	Controles
 Crowd density	Densidad de peatones
 D-Pad Down	Cruceta abajo
 D-Pad Left	Cruceta izquierda
+DLSS 5 Style	Estilo de DLSS 5
 DLSS sharpener	Nitidez DLSS
 Damage models	Modelos de daños
 Dark screen edges	Bordes oscuros de la pantalla
@@ -90,6 +91,7 @@ Hide	Ocultar
 High-detail vehicles	Vehículos con alto nivel de detalle
 Hold for Quick Navigation. Press Space while holding to cycle cameras.	Mantén pulsado para abrir la navegación rápida. Sin soltar, pulsa Space para cambiar de cámara.
 Horn	Bocina
+How DLSS 5 draws the picture. Natural has deeper blacks and richer color, Standard is flatter, Cinematic is the softest.	Cómo dibuja la imagen DLSS 5. Natural tiene negros más profundos y colores más vivos, Estándar es más apagado y Cine es el más suave.
 How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.	Lo oscuras que son las sombras en HDR. Más bajo da negros más profundos. El valor del juego es 50.
 How solid the F9 overlay's background is. Lower lets more of the game show through.	Opacidad del fondo del overlay F9. Más bajo deja ver más el juego.
 Imposter quality	Calidad de los impostores
@@ -251,6 +253,7 @@ Windows default	Predeterminada de Windows
 adapter	adaptador
 balanced	equilibrado
 borderless	sin bordes
+cinematic	cine
 close background apps	cierra otros programas
 default	predeterminado
 default ({0})	predeterminado ({0})
@@ -270,6 +273,7 @@ quality	calidad
 raise cap in F10	sube el límite en F10
 reset	recarga
 restart	reinicio
+standard	estándar
 title	valor del juego
 title ({0})	valor del juego ({0})
 ultra performance	ultrarrendimiento

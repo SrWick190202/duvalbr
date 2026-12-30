@@ -18,7 +18,7 @@ const ROWS: &[(&str, &str, &str)] = &[
     (
         "style",
         "NR Style",
-        "The look variant (0 to 3) NVIDIA's model applies. Preset picks the model, Style picks how its result looks, and Intensity decides how much of it you get. DUVALBR has no names for the four; compare them standing still in a bright scene and keep the one you like. Default: 0.",
+        "The look NVIDIA's model gives the picture. Natural has deeper blacks and richer color, Standard is flatter, Cinematic is the softest. Preset picks the model, Style picks how its result looks, and Intensity decides how much of it you get. Default: Natural.",
     ),
     (
         "intensity",
@@ -62,7 +62,8 @@ pub(super) fn label(k: &str) -> String {
 }
 fn choices(k: &str) -> Vec<String> {
     match k {
-        "preset" | "style" => (0..4).map(|i| i.to_string()).collect(),
+        "preset" => (0..4).map(|i| i.to_string()).collect(),
+        "style" => STYLES.iter().map(|(name, _)| (*name).into()).collect(),
         "enabled" => vec!["Off".into(), "On".into(), "Force on".into()],
         "mask" | "ui" => vec!["Off".into(), "On".into()],
         _ => {
@@ -75,8 +76,10 @@ fn choices(k: &str) -> Vec<String> {
         }
     }
 }
+/// The names of the styles and the numbers the model has for them, in the order of settings.ini's choices.
+const STYLES: [(&str, u32); 3] = [("Natural", 1), ("Standard", 0), ("Cinematic", 2)];
 /// Rows that are options of settings.ini, which F10 has too (and NR Passes and NR Color Tone). The others are in dlss5.ini.
-const LEVELS: &[(&str, &str)] = &[("intensity", "nr_intensity"), ("tone", "nr_tone"), ("structure", "nr_structure"), ("skin", "nr_skin")];
+const LEVELS: &[(&str, &str)] = &[("style", "nr_style"), ("intensity", "nr_intensity"), ("tone", "nr_tone"), ("structure", "nr_structure"), ("skin", "nr_skin")];
 fn level(row: &str) -> Option<&'static str> {
     LEVELS.iter().find(|(of, _)| *of == row).map(|(_, key)| *key)
 }
@@ -100,7 +103,7 @@ fn get(o: Options, k: &str) -> usize {
     let level = |v: f32| (v * 20.).round() as usize;
     match k {
         "preset" => o.preset as usize,
-        "style" => o.style as usize,
+        "style" => STYLES.iter().position(|(_, n)| *n == o.style).unwrap_or(0),
         "intensity" => level(o.intensity),
         "tone" => level(o.tone),
         "structure" => level(o.structure),
@@ -124,7 +127,7 @@ fn put(o: &mut Options, k: &str, i: usize) -> bool {
     match k {
         "enabled" => {}
         "preset" => o.preset = i as u32,
-        "style" => o.style = i as u32,
+        "style" => o.style = STYLES[i].1,
         "intensity" => o.intensity = v,
         "tone" => o.tone = v,
         "structure" => o.structure = v,
@@ -165,9 +168,15 @@ fn decode(s: &str) -> Options {
     for line in s.lines() {
         if let Some((k, v)) = line.split_once('=') {
             let k = k.trim();
+            // (The style was a number here. 0 stood there whether or not the player had chosen it, so it counts as not chosen.)
+            let v = match (k, v.trim()) {
+                ("style", "1") => "Natural",
+                ("style", "2") => "Cinematic",
+                (_, v) => v,
+            };
             if let Some(i) = choices(k)
                 .iter()
-                .position(|item| item.eq_ignore_ascii_case(v.trim()))
+                .position(|item| item.eq_ignore_ascii_case(v))
             {
                 put(&mut o, k, i);
             }
@@ -234,7 +243,8 @@ fn every_neural_choice_round_trips() {
     }
     assert_eq!(choices("enabled"), vec!["Off", "On", "Force on"]);
     assert_eq!(
-        decode("skin = nan\nintensity = 500%\npreset = 99"),
+        decode("skin = nan\nintensity = 500%\npreset = 99\nstyle = 0\nstyle = 3"),
         DEFAULTS
     );
+    assert_eq!(decode("style = 2").style, 2);
 }

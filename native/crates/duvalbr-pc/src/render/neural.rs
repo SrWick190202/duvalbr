@@ -144,8 +144,8 @@ pub(crate) struct Options {
     pub(crate) ui: bool,
 }
 
-/// As DUVALBR gives them (`crates/larp-gpu/src/dlss/nr.rs`).
-pub(crate) const DEFAULTS: Options = Options { preset: 0, style: 0, intensity: 1.0, tone: 0.0, structure: 1.0, skin: -1.0, mask: true, ui: true };
+/// As DUVALBR gives them (`crates/larp-gpu/src/dlss/nr.rs`). The style is natural (1): standard (0) leaves the picture flatter and paler (`PC_RENDER.md`).
+pub(crate) const DEFAULTS: Options = Options { preset: 0, style: 1, intensity: 1.0, tone: 0.0, structure: 1.0, skin: -1.0, mask: true, ui: true };
 impl Options {
     /// The model wants them when it is made and for every picture.
     fn tell(&self, map: Map) {
@@ -171,11 +171,16 @@ pub(crate) fn ask_level(of: NrLevel, value: Option<f32>) {
     *level = value.filter(|v| v.is_finite()).map_or(usual, |v| v.clamp(least, 1.0));
 }
 
+/// The look, an option of `settings.ini` too: 0 standard, 1 natural, 2 cinematic; not chosen: as [`DEFAULTS`] has it.
+pub(crate) fn ask_style(value: Option<f64>) {
+    held(&OPTIONS).style = value.filter(|v| [0.0, 1.0, 2.0].contains(v)).map_or(DEFAULTS.style, |v| v as u32);
+}
+
 /// The others, which are F1's alone. They count from the next frame on. (With another preset the model is made anew.)
-pub(crate) fn configure(Options { preset, style, mask, ui, .. }: Options) {
+pub(crate) fn configure(Options { preset, mask, ui, .. }: Options) {
     let mut options = held(&OPTIONS);
     let before = options.preset;
-    *options = Options { preset, style, mask, ui, ..*options };
+    *options = Options { preset, mask, ui, ..*options };
     drop(options);
     if before != preset {
         EPOCH.fetch_add(1, Relaxed);

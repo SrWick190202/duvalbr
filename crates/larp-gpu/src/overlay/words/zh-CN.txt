@@ -31,6 +31,7 @@ Controls	控制
 Crowd density	行人密度
 D-Pad Down	方向键下
 D-Pad Left	方向键左
+DLSS 5 Style	DLSS 5 风格
 DLSS cleans up ray tracing. Force on: not paused at low VRAM, also for Max RT (next start). Can overfill VRAM and stutter.	DLSS 光线重建可改善光追画质。强制开启：显存不足时也不会暂停，Max RT 同样生效（下次启动时应用），但可能占满显存并导致卡顿。
 DLSS sharpener	DLSS 锐化器
 Damage models	损伤模型
@@ -110,6 +111,7 @@ Highest texture quality of vehicles.	载具的最高纹理质量。
 Highest texture quality of weapons.	武器的最高纹理质量。
 Hold for Quick Navigation. Press Space while holding to cycle cameras.	按住可打开快速导航。按住的同时按 Space 可切换镜头。
 Horn	喇叭
+How DLSS 5 draws the picture. Natural has deeper blacks and richer color, Standard is flatter, Cinematic is the softest.	DLSS 5 绘制画面的方式。自然的黑色更深、色彩更丰富，标准较平淡，电影最柔和。
 How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.	HDR 下阴影的暗度。越低黑色越深。游戏默认值为 50。
 How much DLSS 5 lightens and darkens parts of the picture. 0% leaves that to the game's own lighting.	DLSS 5 对画面局部明暗的调整幅度。设为 0% 则完全保留游戏自身的明暗表现。
 How much DLSS 5 works on fine detail such as textures, edges and hair. Lower is softer. Skin has its own row.	DLSS 5 对纹理、边缘和发丝等细节的处理强度。数值越低画面越柔和。皮肤细节由单独一项设置控制。
@@ -368,6 +370,7 @@ Yellow filter	黄色滤镜
 adapter	适配器
 balanced	平衡
 borderless	无边框
+cinematic	电影
 close background apps	关闭其他程序
 default	默认
 default ({0})	默认 ({0})
@@ -380,6 +383,7 @@ lower DLSS mode or resolution	降低 DLSS 模式或分辨率
 measuring...	测量中...
 medium	中
 native	原生
+natural	自然
 off	关
 on	开
 performance	性能
@@ -388,6 +392,7 @@ raise cap in F10	在 F10 中提高上限
 rcas	RCAS
 reset	重载
 restart	重启
+standard	标准
 title	游戏默认
 title ({0})	游戏默认 ({0})
 ultra performance	超级性能

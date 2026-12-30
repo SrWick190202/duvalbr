@@ -28,6 +28,7 @@ Controls	Điều khiển
 Crowd density	Mật độ đám đông
 D-Pad Down	D-Pad Xuống
 D-Pad Left	D-Pad Trái
+DLSS 5 Style	Phong cách DLSS 5
 DLSS sharpener	Bộ làm sắc nét DLSS
 Damage models	Mô hình hư hại
 Damage models of vehicles and objects.	Mô hình hư hại của phương tiện và vật thể.
@@ -102,6 +103,7 @@ Highest texture quality of vehicles.	Chất lượng texture cao nhất của ph
 Highest texture quality of weapons.	Chất lượng texture cao nhất của vũ khí.
 Hold for Quick Navigation. Press Space while holding to cycle cameras.	Giữ để Điều hướng nhanh. Nhấn Space khi đang giữ để chuyển camera.
 Horn	Còi xe
+How DLSS 5 draws the picture. Natural has deeper blacks and richer color, Standard is flatter, Cinematic is the softest.	Cách DLSS 5 vẽ hình ảnh. Tự nhiên có màu đen sâu hơn và màu sắc đậm hơn, Tiêu chuẩn nhạt hơn, Điện ảnh dịu nhất.
 How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.	Độ tối của bóng ở chế độ HDR. Giá trị càng thấp thì màu đen càng sâu. Mặc định của game là 50.
 How solid the F9 overlay's background is. Lower lets more of the game show through.	Độ đậm của nền lớp phủ F9. Thấp hơn thì nhìn xuyên qua thấy game rõ hơn.
 Imposter quality	Chất lượng imposter
@@ -332,6 +334,7 @@ Window mode	Chế độ cửa sổ
 adapter	bộ điều hợp
 balanced	cân bằng
 borderless	không viền
+cinematic	điện ảnh
 close background apps	đóng các chương trình khác
 default	mặc định
 default ({0})	mặc định ({0})
@@ -344,6 +347,7 @@ lower DLSS mode or resolution	hạ chế độ DLSS hoặc độ phân giải
 measuring...	đang đo...
 medium	trung bình
 native	gốc
+natural	tự nhiên
 off	tắt
 on	bật
 performance	hiệu năng
@@ -351,6 +355,7 @@ quality	chất lượng
 raise cap in F10	tăng giới hạn trong F10
 reset	tải lại
 restart	khởi động lại
+standard	tiêu chuẩn
 title	theo trò chơi
 title ({0})	theo trò chơi ({0})
 ultra performance	siêu hiệu năng

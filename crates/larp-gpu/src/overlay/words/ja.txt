@@ -29,6 +29,7 @@ Controls	操作
 Crowd density	群衆の密度
 D-Pad Down	十字キー下
 D-Pad Left	十字キー左
+DLSS 5 Style	DLSS 5 のスタイル
 DLSS sharpener	DLSS シャープナー
 Damage models	破損モデル
 Damage models of vehicles and objects.	車両や物体の破損モデル。
@@ -106,6 +107,7 @@ Highest texture quality of vehicles.	車両の最高テクスチャ品質。
 Highest texture quality of weapons.	武器の最高テクスチャ品質。
 Hold for Quick Navigation. Press Space while holding to cycle cameras.	長押しでクイックナビゲーションを開きます。そのまま Space を押すとカメラを切り替えられます。
 Horn	クラクション
+How DLSS 5 draws the picture. Natural has deeper blacks and richer color, Standard is flatter, Cinematic is the softest.	DLSS 5 の画の描き方です。ナチュラルは黒が深く色が豊か、標準は平坦、シネマは最も柔らかい画になります。
 How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.	HDRでの影の暗さ。低いほど黒が深くなります。ゲームの既定は50です。
 How solid the F9 overlay's background is. Lower lets more of the game show through.	F9オーバーレイの背景の不透明度。低いほどゲームが透けて見えます。
 Imposter quality	インポスターの品質
@@ -349,6 +351,7 @@ Windows default	Windows の既定
 adapter	アダプター
 balanced	バランス
 borderless	ボーダーレス
+cinematic	シネマ
 close background apps	他のアプリを閉じてください
 default	既定
 default ({0})	既定 ({0})
@@ -361,6 +364,7 @@ lower DLSS mode or resolution	DLSSモードか解像度を下げてください
 measuring...	測定中...
 medium	中
 native	ネイティブ
+natural	ナチュラル
 off	オフ
 on	オン
 performance	パフォーマンス
@@ -369,6 +373,7 @@ raise cap in F10	F10で上限を上げてください
 rcas	RCAS
 reset	再読込
 restart	再起動
+standard	標準
 title	ゲームの既定
 title ({0})	ゲームの既定 ({0})
 ultra performance	ウルトラパフォーマンス

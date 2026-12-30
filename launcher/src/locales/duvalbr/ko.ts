@@ -1,5 +1,11 @@
 // DUVALBR-specific launcher strings. Keys are the English source text.
 export default {
+  "DLSS 5 Style": "DLSS 5 스타일",
+  "Natural": "내추럴",
+  "Standard": "표준",
+  "Cinematic": "시네마틱",
+  "How DLSS 5 draws the picture. Natural has deeper blacks and richer color, Standard is flatter, Cinematic is the softest.": "DLSS 5가 화면을 그리는 방식입니다. 내추럴은 검은색이 더 깊고 색이 풍부하며, 표준은 더 밋밋하고, 시네마틱은 가장 부드럽습니다.",
+  "Turn on Neural Rendering to change its style.": "스타일을 바꾸려면 Neural Rendering을 켜세요.",
   "Click anywhere to skip": "클릭하여 건너뛰기",
   "Updates": "업데이트",
   "New versions of DUVALBR, and how to support the project.": "DUVALBR의 새 버전과 프로젝트를 후원하는 방법.",

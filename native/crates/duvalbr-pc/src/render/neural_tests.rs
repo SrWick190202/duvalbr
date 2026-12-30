@@ -526,20 +526,79 @@ fn every_level_of_the_menu_is_taken() {
         ask_level(of, None);
         println!("{} (from the picture / from as it was): {}", row.key, told.join(", "));
     }
+    // Another style counts at once, on the same model, and is what a model made with it gives.
+    for style in [0.0, 2.0] {
+        ask_style(Some(style));
+        let (now, anew) = (works(&feature).unwrap(), works(&make().unwrap()).unwrap());
+        println!("style {style}: {:.2} from as it was, {:.2} from a model made with it", far(&usual, &now), far(&anew, &now));
+        assert!(far(&usual, &now) > far(&anew, &now), "style {style}");
+    }
+    ask_style(None);
     assert!(far(&usual, &works(&feature).unwrap()) < 0.5, "back to as it was");
     drop(feature);
     for n in 0..4 {
-        for (what, options) in [("style", Options { style: n, ..DEFAULTS }), ("preset", Options { preset: n, ..DEFAULTS })] {
-            configure(options);
-            match make().and_then(|feature| works(&feature)) {
-                Ok(now) => println!("{what} {n}: {:.2} from as it was", far(&usual, &now)),
-                Err(said) => println!("{what} {n}: refused, {said}"),
-            }
+        configure(Options { preset: n, ..DEFAULTS });
+        match make().and_then(|feature| works(&feature)) {
+            Ok(now) => println!("preset {n}: {:.2} from as it was", far(&usual, &now)),
+            Err(said) => println!("preset {n}: refused, {said}"),
         }
     }
     configure(DEFAULTS);
     // SAFETY: a plain question.
     unsafe { gpu.device.GetDeviceRemovedReason() }.expect("the device");
+}
+
+/// What each style and level makes of a picture of the game's: `DUVALBR_NR_PICTURE`, 1920 x 1080 as rows of RGBA, and beside it the answers.
+#[test]
+#[ignore = "needs a card and a driver that have it, NVIDIA's files and a picture"]
+fn the_styles_on_a_picture_of_the_game() {
+    let gpu = Gpu::get().expect("a card");
+    println!("NGX: {:?}", super::super::dlss::prepare(&gpu.device, &folders()));
+    let &(ngx, able) = CORE.get().expect("the driver's part");
+    let size = [1920, 1080];
+    let from = std::path::PathBuf::from(std::env::var_os("DUVALBR_NR_PICTURE").expect("a picture"));
+    let texels: Vec<u32> = std::fs::read(&from).expect("a picture").as_chunks().0.iter().map(|&t| u32::from_le_bytes(t) | 0xff00_0000).collect();
+    let picture = filled(&gpu, size, PROXY, |x, y| texels[(y * size[0] + x) as usize]);
+    let out = written(&gpu.device, size, PROXY).unwrap();
+    let depth = written(&gpu.device, size, DXGI_FORMAT_R32_FLOAT).unwrap();
+    let vectors = written(&gpu.device, size, DXGI_FORMAT_R16G16_FLOAT).unwrap();
+    let said = Said { render: size, vectors_size: size, vectors_scale: [1.0; 2], jitter: [0.0; 2], reset: true, planes: [0.1, 1000.0], fov: 1.0, inverted: true, vectors_jittered: false };
+    let inputs = Inputs { copies: Arc::new(Copies { depth, vectors, of: Default::default() }), said };
+    // Mean light, its spread, the dark and the bright end (5 and 95 of 100), and how far the colors are from grey.
+    let told = |what: &str, all: &[u32]| {
+        let rgb = |t: u32| [0, 8, 16].map(|at| f64::from(t >> at & 255));
+        let n = all.len() as f64;
+        let mut light: Vec<f64> = all.iter().map(|&t| { let [r, g, b] = rgb(t); 0.2126 * r + 0.7152 * g + 0.0722 * b }).collect();
+        let mean = light.iter().sum::<f64>() / n;
+        let spread = (light.iter().map(|l| (l - mean).powi(2)).sum::<f64>() / n).sqrt();
+        let color = all.iter().map(|&t| { let c = rgb(t); c.iter().copied().fold(0.0, f64::max) - c.iter().copied().fold(255.0, f64::min) }).sum::<f64>() / n;
+        light.sort_by(f64::total_cmp);
+        println!("{what}: light {mean:.1}, contrast {spread:.1}, dark {:.0}, bright {:.0}, color {color:.1}", light[all.len() / 20], light[all.len() / 20 * 19]);
+    };
+    told("the game", &read(&gpu, &picture, size));
+    let of = [("standard", 0.0, 0.0), ("natural", 1.0, 0.0), ("cinematic", 2.0, 0.0), ("natural, tone 50", 1.0, 0.5), ("natural, tone 100", 1.0, 1.0), ("standard, tone 100", 0.0, 1.0)];
+    for (n, (what, style, tone)) in of.into_iter().enumerate() {
+        ask_style(Some(style));
+        ask_level(NrLevel::Tone, Some(tone));
+        let mut feature = Err(String::new());
+        gpu.run(|l| feature = Feature::new(ngx, None, l, size));
+        let feature = feature.map_err(|said| why_not(able, ngx, &said)).expect("the model");
+        for _ in 0..8 {
+            let mut done = Err(String::new());
+            // SAFETY: an open list; all live until it has run.
+            gpu.run(|l| unsafe {
+                turn(l, &[&out], Lie::Home, Lie::Written);
+                done = feature.evaluate(l, &picture, &out, size, &inputs, true);
+                turn(l, &[&out], Lie::Written, Lie::Home);
+            });
+            done.expect("a picture");
+        }
+        let now = read(&gpu, &out, size);
+        told(what, &now);
+        std::fs::write(from.with_extension(format!("{n}.raw")), now.iter().flat_map(|t| t.to_le_bytes()).collect::<Vec<_>>()).unwrap();
+    }
+    ask_style(None);
+    ask_level(NrLevel::Tone, None);
 }
 
 /// Darner's file called past NGX, picture after picture for `DUVALBR_NR_SECONDS` (120): without Streamline Darner's own renderer lost the card's device

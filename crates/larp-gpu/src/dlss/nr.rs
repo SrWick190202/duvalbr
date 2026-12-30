@@ -445,6 +445,15 @@ pub fn ask_level(of: Level, value: Option<f64>) {
     LEVELS[of as usize].store(value.to_bits(), Relaxed);
 }
 
+/// The look asked for, by the model's numbers.
+static STYLE: AtomicU32 = AtomicU32::new(Tuning::DEFAULT.style);
+
+/// The look from the next frame on: 0 standard, 1 natural, 2 cinematic. Not chosen, or no such one: as [`Tuning::DEFAULT`] has it.
+pub fn ask_style(value: Option<f64>) {
+    let style = value.filter(|v| [0.0, 1.0, 2.0].contains(v)).map_or(Tuning::DEFAULT.style, |v| v as u32);
+    STYLE.store(style, Relaxed);
+}
+
 /// What the model is told, at its creation and at every evaluation.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Tuning {
@@ -460,7 +469,8 @@ struct Tuning {
 impl Tuning {
     const DEFAULT: Tuning = Tuning {
         preset: 0,
-        style: 0,
+        // Natural: standard (0) leaves the picture flatter and paler.
+        style: 1,
         intensity: 1.0,
         local_structure: 1.0,
         local_tone: 0.0,
@@ -472,6 +482,7 @@ impl Tuning {
     fn asked() -> Tuning {
         let level = |of: Level| f32::from_bits(LEVELS[of as usize].load(Relaxed));
         Tuning {
+            style: STYLE.load(Relaxed),
             intensity: level(Level::Intensity),
             local_structure: level(Level::Structure),
             local_tone: level(Level::Tone),
@@ -2389,11 +2400,13 @@ mod tests {
         ] {
             ask_level(of, Some(value));
         }
-        let want = Tuning { intensity: 0.35, local_structure: 0.0, local_tone: 1.0, skin_structure: 0.5, ..Tuning::DEFAULT };
+        ask_style(Some(2.0));
+        let want = Tuning { style: 2, intensity: 0.35, local_structure: 0.0, local_tone: 1.0, skin_structure: 0.5, ..Tuning::DEFAULT };
         assert_eq!(Tuning::asked(), want);
         ask_level(Level::Skin, Some(-1.0));
         assert_eq!(Tuning::asked().skin_structure, -1.0);
         ask_level(Level::Intensity, Some(f64::NAN));
+        ask_style(Some(3.0));
         for of in [Level::Structure, Level::Tone, Level::Skin] {
             ask_level(of, None);
         }

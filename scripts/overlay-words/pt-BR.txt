@@ -563,3 +563,6 @@ pictures	Imagens
 captures	Capturas
 stereo	estéreo
 pause	pause
+natural	natural
+standard	neutro
+cinematic	cinema

@@ -79,3 +79,6 @@ GPU BOUND	GPU
 CPU BOUND	CPU
 title	domyślne gry
 title ({0})	domyślne gry ({0})
+natural	naturalny
+standard	standardowy
+cinematic	filmowy

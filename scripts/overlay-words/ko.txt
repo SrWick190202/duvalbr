@@ -79,3 +79,6 @@ GPU BOUND	GPU
 CPU BOUND	CPU
 title	게임 기본값
 title ({0})	게임 기본값 ({0})
+natural	내추럴
+standard	표준
+cinematic	시네마틱

@@ -29,6 +29,7 @@ Controls	控制
 Crowd density	行人密度
 D-Pad Down	方向鍵下
 D-Pad Left	方向鍵左
+DLSS 5 Style	DLSS 5 風格
 DLSS sharpener	DLSS 銳化器
 Damage models	損傷模型
 Damage models of vehicles and objects.	車輛和物體的損壞模型。
@@ -106,6 +107,7 @@ Highest texture quality of vehicles.	載具的最高紋理畫質。
 Highest texture quality of weapons.	武器的最高紋理畫質。
 Hold for Quick Navigation. Press Space while holding to cycle cameras.	按住可開啟快速導覽。按住的同時按 Space 可切換鏡頭。
 Horn	喇叭
+How DLSS 5 draws the picture. Natural has deeper blacks and richer color, Standard is flatter, Cinematic is the softest.	DLSS 5 繪製畫面的方式。自然的黑色更深、色彩更豐富，標準較平淡，電影最柔和。
 How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.	HDR 下陰影的暗度。越低黑色越深。遊戲預設值為 50。
 How solid the F9 overlay's background is. Lower lets more of the game show through.	F9 疊加層背景的不透明度。越低越能透出遊戲畫面。
 Imposter quality	遠景替身貼圖品質
@@ -349,6 +351,7 @@ Windows default	Windows 預設
 adapter	介面卡
 balanced	平衡
 borderless	無邊框
+cinematic	電影
 close background apps	關閉其他程式
 default	預設
 default ({0})	預設 ({0})
@@ -361,6 +364,7 @@ lower DLSS mode or resolution	降低 DLSS 模式或解析度
 measuring...	測量中...
 medium	中
 native	原生
+natural	自然
 off	關
 on	開
 performance	效能
@@ -369,6 +373,7 @@ raise cap in F10	在 F10 提高上限
 rcas	RCAS
 reset	重新載入
 restart	重新啟動
+standard	標準
 title	遊戲預設
 title ({0})	遊戲預設 ({0})
 ultra performance	超高效能

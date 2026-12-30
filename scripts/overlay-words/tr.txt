@@ -79,3 +79,6 @@ GPU BOUND	GPU
 CPU BOUND	CPU
 title	oyunun ayarı
 title ({0})	oyunun ayarı ({0})
+natural	doğal
+standard	standart
+cinematic	sinematik

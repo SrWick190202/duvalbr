@@ -970,6 +970,11 @@ The file of the same name that Darner's releases come with is refused by NGX, so
 looked for in the folders above, then in the game's folder beside `darner.exe` and in `dlss5-compat` there. The calls go through `duvalbr_nvngx.dll`, which
 the program has in it and writes beside itself. `LARP_DLSS5_DIRECT=0` leaves that file out.
 
+`nr_style` is the look the model gives the picture (`DLSSNR.Style`): `natural` (1, the default), `standard` (0) or `cinematic` (2). Measured on three
+pictures of the game with `the_styles_on_a_picture_of_the_game` (`render/neural_tests.rs`), natural against standard: the spread of light 42.9 to 40.7,
+27.9 to 24.9 and 28.2 to 27.5; the mean color 13.2 to 11.0, 17.4 to 13.3 and 84.1 to 82.5. It counts from the next frame, on the same model.
+A `style` in an older `dlss5.ini` goes over to `settings.ini`, but for 0, which stood there whether or not it had been chosen.
+
 `nr_intensity`, `nr_structure`, `nr_tone` (0% to 100% in 5% steps; default 100%, 100% and 0%) and `nr_skin` (the same, or `auto`, the
 default) are given to the model with each picture. They are in F10 with either version of the game and in the F1 **DLSS 5** tab; levels an
 older version kept in `dlss5.ini` go over to `settings.ini` at the first start.

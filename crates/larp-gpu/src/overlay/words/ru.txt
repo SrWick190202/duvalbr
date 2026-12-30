@@ -30,6 +30,7 @@ Controls	Управление
 Crowd density	Плотность пешеходов
 D-Pad Down	Крестовина вниз
 D-Pad Left	Крестовина влево
+DLSS 5 Style	Стиль DLSS 5
 DLSS sharpener	Резкость DLSS
 Damage models	Модели повреждений
 Damage models of vehicles and objects.	Модели повреждений транспорта и объектов.
@@ -107,6 +108,7 @@ Highest texture quality of vehicles.	Максимальное качество �
 Highest texture quality of weapons.	Максимальное качество текстур оружия.
 Hold for Quick Navigation. Press Space while holding to cycle cameras.	Удерживайте для быстрой навигации. Не отпуская кнопку, нажимайте Space для смены камеры.
 Horn	Сигнал
+How DLSS 5 draws the picture. Natural has deeper blacks and richer color, Standard is flatter, Cinematic is the softest.	Как DLSS 5 рисует изображение. У естественного глубже чёрный и насыщеннее цвета, стандартный более плоский, кинематографичный самый мягкий.
 How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.	Насколько тёмные тени в HDR. Меньше — глубже чёрный. По умолчанию в игре 50.
 How solid the F9 overlay's background is. Lower lets more of the game show through.	Насколько плотный фон оверлея F9. Меньше — игра сильнее просвечивает.
 Imposter quality	Качество спрайтов дальних объектов
@@ -350,6 +352,7 @@ Windows default	По умолчанию (Windows)
 adapter	адаптер
 balanced	баланс
 borderless	без рамки
+cinematic	кинематографичный
 close background apps	закройте другие программы
 default	по умолчанию
 default ({0})	по умолчанию ({0})
@@ -362,6 +365,7 @@ lower DLSS mode or resolution	понизьте режим DLSS или разре
 measuring...	измерение...
 medium	среднее
 native	нативно
+natural	естественный
 off	выкл.
 on	вкл.
 performance	производительность
@@ -370,6 +374,7 @@ raise cap in F10	поднимите лимит в F10
 rcas	RCAS
 reset	обновит
 restart	перезапуск
+standard	стандартный
 title	как в игре
 title ({0})	как в игре ({0})
 ultra performance	ультрапроизводительность

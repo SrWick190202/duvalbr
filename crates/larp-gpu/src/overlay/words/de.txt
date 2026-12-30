@@ -26,6 +26,7 @@ Controls	Steuerung
 Crowd density	Passantendichte
 D-Pad Down	Steuerkreuz unten
 D-Pad Left	Steuerkreuz links
+DLSS 5 Style	DLSS-5-Stil
 DLSS sharpener	DLSS-Schärfung
 Damage models	Schadensmodelle
 Dark screen edges	Dunkle Bildschirmränder
@@ -90,6 +91,7 @@ Hide	Ausblenden
 High-detail vehicles	Fahrzeuge mit hohem Detailgrad
 Hold for Quick Navigation. Press Space while holding to cycle cameras.	Für die Schnellnavigation gedrückt halten. Drücke dabei Space, um die Kamera zu wechseln.
 Horn	Hupe
+How DLSS 5 draws the picture. Natural has deeper blacks and richer color, Standard is flatter, Cinematic is the softest.	Wie DLSS 5 das Bild zeichnet. Natürlich hat tieferes Schwarz und kräftigere Farben, Neutral ist flacher, Filmisch am weichsten.
 How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.	Wie dunkel die Schatten in HDR werden. Niedriger ergibt tiefere Schwarztöne. Spielstandard ist 50.
 How solid the F9 overlay's background is. Lower lets more of the game show through.	Deckkraft des F9-Overlay-Hintergrunds. Niedriger lässt mehr vom Spiel durchscheinen.
 Imposter quality	Impostor-Qualität
@@ -243,6 +245,7 @@ Windows default	Windows-Standard
 adapter	Adapter
 balanced	Ausgewogen
 borderless	randlos
+cinematic	filmisch
 close background apps	Hintergrundprogramme schließen
 default	Standard
 default ({0})	Standard ({0})
@@ -255,6 +258,7 @@ lower DLSS mode or resolution	DLSS-Modus oder Auflösung senken
 measuring...	messe...
 medium	mittel
 native	nativ
+natural	natürlich
 off	aus
 on	ein
 performance	Leistung
@@ -262,6 +266,7 @@ quality	Qualität
 raise cap in F10	Limit in F10 anheben
 reset	lädt neu
 restart	Neustart
+standard	neutral
 title	spielstandard
 title ({0})	spielstandard ({0})
 ultra performance	Ultra-Leistung

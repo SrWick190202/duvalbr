@@ -27,6 +27,7 @@ Controls	التحكم
 Crowd density	كثافة الحشود
 D-Pad Down	أسفل لوحة الاتجاهات
 D-Pad Left	يسار لوحة الاتجاهات
+DLSS 5 Style	نمط DLSS 5
 DLSS sharpener	مُحسِّن الحدة DLSS
 Damage models	نماذج الضرر
 Dark screen edges	تعتيم حواف الشاشة
@@ -92,6 +93,7 @@ Hide	إخفاء
 High-detail vehicles	مركبات عالية التفاصيل
 Hold for Quick Navigation. Press Space while holding to cycle cameras.	اضغط مطولاً للتنقل السريع. أثناء ذلك، اضغط على Space للتبديل بين الكاميرات.
 Horn	البوق
+How DLSS 5 draws the picture. Natural has deeper blacks and richer color, Standard is flatter, Cinematic is the softest.	كيف يرسم DLSS 5 الصورة. الطبيعي أسوده أعمق وألوانه أغنى، والقياسي أقل تباينًا، والسينمائي هو الأنعم.
 How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.	مدى قتامة الظلال في HDR. القيم الأقل تعطي سوادًا أعمق. الافتراضي في اللعبة 50.
 How solid the F9 overlay's background is. Lower lets more of the game show through.	عتامة خلفية طبقة F9. القيم الأقل تُظهر اللعبة أكثر.
 Imposter quality	جودة الصور البديلة للمجسمات
@@ -254,6 +256,7 @@ Windows default	افتراضي Windows
 adapter	المحوّل
 balanced	متوازن
 borderless	بلا حدود
+cinematic	سينمائي
 close background apps	أغلق البرامج الأخرى
 default	افتراضي
 default ({0})	افتراضي ({0})
@@ -266,6 +269,7 @@ lower DLSS mode or resolution	اخفض وضع DLSS أو الدقة
 measuring...	جارٍ القياس...
 medium	متوسط
 native	أصلي
+natural	طبيعي
 off	معطّل
 on	مفعّل
 performance	أداء
@@ -274,6 +278,7 @@ raise cap in F10	ارفع الحد في F10
 rcas	RCAS
 reset	إعادة تحميل
 restart	إعادة تشغيل
+standard	قياسي
 title	إعداد اللعبة
 title ({0})	إعداد اللعبة ({0})
 ultra performance	أداء فائق

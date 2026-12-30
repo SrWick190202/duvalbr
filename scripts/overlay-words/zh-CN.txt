@@ -79,3 +79,6 @@ GPU BOUND	GPU
 CPU BOUND	CPU
 title	游戏默认
 title ({0})	游戏默认 ({0})
+natural	自然
+standard	标准
+cinematic	电影

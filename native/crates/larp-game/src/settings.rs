@@ -78,6 +78,8 @@ pub enum Target {
     /// The size its model works at, each side as a part of the picture's
     /// (`larp_gpu::dlss::nr::ask_scale`): 1, 0.75 or 0.5.
     NeuralRenderingScale,
+    /// The look DLSS 5's model gives the picture, by its own numbers: 0 standard, 1 natural, 2 cinematic.
+    NrStyle,
     /// How DLSS 5's model works on the picture, each 0 to 1.
     NrLevel(NrLevel),
     /// The pictures frame generation makes to each of the title's frames
@@ -254,6 +256,7 @@ impl Target {
             Target::RrPreset => Some("auto"),
             Target::NeuralRendering => Some("off"),
             Target::NeuralRenderingScale => Some("100%"),
+            Target::NrStyle => Some("natural"),
             Target::NrLevel(of) => Some(of.usual()),
             Target::Sharpener => Some("rcas"),
             Target::Reflex => Some("on"),
@@ -315,6 +318,7 @@ impl Target {
             | Target::Fsr4Int8
             | Target::NeuralRendering
             | Target::NeuralRenderingScale
+            | Target::NrStyle
             | Target::NrLevel(_)
             | Target::FrameGeneration
             | Target::FrameGenerator
@@ -837,7 +841,7 @@ pub fn anothers_value(key: &str, value: &str) -> bool {
 }
 
 /// So many of [`SETTINGS`], the first ones, are DUVALBR's; those after them only this way to run the game has.
-pub const DUVALBRS: usize = 130;
+pub const DUVALBRS: usize = 131;
 
 /// Every option, in the order of the file and the menu. Left out of the
 /// title's graphics, advanced graphics and video parts: what the layer's
@@ -1147,6 +1151,16 @@ pub const SETTINGS: &[Setting] = &[
         choices: &[c("1.0", 1.0), c("1.5", 1.5), c("1.9", 1.9), c("2.5", 2.5), c("3.0", 3.0), c("4.0", 4.0)],
         when: When::Now,
         env: Some("LARP_FRAME_WARP_MAX_DEG"),
+    },
+    Setting {
+        key: "nr_style",
+        page: Page::Picture,
+        label: "DLSS 5 Style",
+        about: "How DLSS 5 draws the picture. Natural has deeper blacks and richer color, Standard is flatter, Cinematic is the softest.",
+        target: Target::NrStyle,
+        choices: &[c("natural", 1.0), c("standard", 0.0), c("cinematic", 2.0)],
+        when: When::Now,
+        env: None,
     },
     Setting {
         key: "nr_intensity",

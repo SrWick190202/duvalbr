@@ -442,6 +442,9 @@ function getFieldDimState(key: string): DimState {
   if (key === 'neural_rendering_scale' && !isNeuralRenderingOn(settingValue('neural_rendering'))) {
     return { disabled: true, offHint: 'Turn on Neural Rendering to change its resolution.' }
   }
+  if (key === 'nr_style' && !isNeuralRenderingOn(settingValue('neural_rendering'))) {
+    return { disabled: true, offHint: 'Turn on Neural Rendering to change its style.' }
+  }
   if (key === 'frame_warp_reach' && settingValue('frame_warp') !== 'on') {
     return { disabled: true, offHint: 'Turn on Frame Warp to adjust its reach.' }
   }

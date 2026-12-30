@@ -93,6 +93,7 @@ D-Pad Right / Context Interact / Partner Menu.	D-Pad para a direita: interagir e
 D-Pad Right / Interact	D-Pad para a direita / Interagir
 D-Pad Up (Phone)	D-Pad para cima (celular)
 D-Pad Up / Cellphone.	D-Pad para cima: celular.
+DLSS 5 Style	Estilo do DLSS 5
 DLSS cleans up ray tracing. Force on: not paused at low VRAM, also for Max RT (next start). Can overfill VRAM and stutter.	O DLSS limpa o ray tracing. Forçar ligado: não pausa com pouca VRAM, nem no Max RT (próxima abertura). Pode encher a VRAM e engasgar.
 DLSS model	Modelo do DLSS
 DLSS sharpener	Nitidez do DLSS
@@ -236,6 +237,7 @@ Hold U for half LT. Add Alt (RightStickMouse) outside paired prompts or in vehic
 Hold for Quick Navigation. Press Space while holding to cycle cameras.	Segure para a navegação rápida. Aperte Espaço junto para trocar de câmera.
 Hold under NativeAim=1 for a steady 360-degree Right Stick with mouse (hotwiring/lockpicking/fishing).	Segure para usar o mouse como analógico direito (ligação direta e fechaduras).
 Horn	Buzina
+How DLSS 5 draws the picture. Natural has deeper blacks and richer color, Standard is flatter, Cinematic is the softest.	Como o DLSS 5 desenha a imagem. Natural tem preto mais fundo e cores mais vivas, Neutro é mais apagado e Cinema é o mais suave.
 How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.	Quão escuras ficam as sombras em HDR. Menor dá pretos mais profundos. O padrão do jogo é 50.
 How fast the touchpad moves and zooms the map.	A velocidade com que o touchpad move e dá zoom no mapa.
 How loud the echo of rooms and the world's loudspeakers is.	O volume do eco dos ambientes e dos alto-falantes do mundo.
@@ -703,6 +705,7 @@ bottom right	embaixo, à direita
 captures	Capturas
 card	placa
 centered	centralizado
+cinematic	cinema
 click	clicar
 close background apps	feche outros programas
 close background apps (graphics won't help)	feche outros programas (baixar os gráficos não ajuda)
@@ -773,6 +776,7 @@ safe	seguro
 screen edges	bordas da tela
 simple	simples
 stable	estável
+standard	neutro
 stereo	estéreo
 strong	forte
 swipes	gestos

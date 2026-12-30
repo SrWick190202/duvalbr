@@ -30,6 +30,7 @@ Controls	Commandes
 Crowd density	Densité de la foule
 D-Pad Down	Croix directionnelle bas
 D-Pad Left	Croix directionnelle gauche
+DLSS 5 Style	Style du DLSS 5
 DLSS sharpener	Netteté DLSS
 Damage models	Modèles de dégâts
 Damage models of vehicles and objects.	Modèles de dégâts des véhicules et des objets.
@@ -105,6 +106,7 @@ Highest texture quality of vehicles.	Qualité maximale des textures des véhicul
 Highest texture quality of weapons.	Qualité maximale des textures des armes.
 Hold for Quick Navigation. Press Space while holding to cycle cameras.	Maintenez pour ouvrir la navigation rapide. Appuyez sur Space sans relâcher pour changer de caméra.
 Horn	Klaxon
+How DLSS 5 draws the picture. Natural has deeper blacks and richer color, Standard is flatter, Cinematic is the softest.	Le rendu de l’image par le DLSS 5. Naturel a des noirs plus profonds et des couleurs plus riches, Standard est plus plat, Cinéma est le plus doux.
 How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.	Profondeur des ombres en HDR. Plus bas donne des noirs plus profonds. Valeur du jeu par défaut : 50.
 How solid the F9 overlay's background is. Lower lets more of the game show through.	Opacité du fond de l'overlay F9. Plus bas laisse mieux voir le jeu.
 Imposter quality	Qualité des imposteurs
@@ -337,6 +339,7 @@ Windows default	Par défaut (Windows)
 adapter	adaptateur
 balanced	équilibré
 borderless	sans bordure
+cinematic	cinéma
 close background apps	fermez les autres programmes
 default	par défaut
 default ({0})	par défaut ({0})
@@ -349,6 +352,7 @@ lower DLSS mode or resolution	baissez le mode DLSS ou la résolution
 measuring...	mesure...
 medium	moyen
 native	natif
+natural	naturel
 off	désactivé
 on	activé
 quality	qualité

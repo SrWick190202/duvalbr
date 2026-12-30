@@ -79,3 +79,6 @@ GPU BOUND	GPU
 CPU BOUND	CPU
 title	theo trò chơi
 title ({0})	theo trò chơi ({0})
+natural	tự nhiên
+standard	tiêu chuẩn
+cinematic	điện ảnh

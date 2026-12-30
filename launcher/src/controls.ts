@@ -752,6 +752,7 @@ export const upscalingTabFields: string[] = [
   'standalone_rtao',
   'neural_rendering',
   'neural_rendering_scale',
+  'nr_style',
   'dlssInt8',
   'dlssInt8FgEngine',
   'upscaler_sharpening',
@@ -818,6 +819,7 @@ export const friendlyDescriptions: Record<string, string> = {
   upscaler: 'Render at a lower internal resolution and reconstruct cleanly with DLSS, FSR, or XeSS.',
   upscaler_mode: 'Higher quality renders more native pixels; Performance gives more FPS. Native / DLAA renders at full resolution for the best image (needs the most VRAM; Series S draws it with DLSS up to 2560x1440).',
   neural_rendering: 'Experimental DLSS 5 lighting and detail. Requires native Windows, a current driver and an active upscaler. Install the signed RTX 50 or unsigned openNR RTX 20/30/40 package in Runtimes. Force on skips VRAM pressure, over-budget, guardrail and backoff pauses; it can overfill the card\'s memory and cause stutter. Uses more VRAM and reduces FPS.',
+  nr_style: 'How DLSS 5 draws the picture. Natural has deeper blacks and richer color, Standard is flatter, Cinematic is the softest.',
   neural_rendering_scale: 'Lower settings reduce GPU work and fine detail while keeping the display resolution unchanged.',
   frame_warp: 'Experimental camera correction just before display. Requires an RTX GPU, an upscaler and nvngx_latewarp.dll from Runtimes. Works with frame generation off or set to DLSS.',
   frame_warp_reach: 'Limits rotation per frame. Values above the default of 1.9° can smear the edges of the image.',
@@ -887,6 +889,11 @@ export const segmentedTitleControls: Record<string, SegmentedOption[]> = {
     { value: 'off', label: 'Off', matches: ['default', 'off'] },
     { value: 'on', label: 'On' },
     { value: 'force on', label: 'Force on' },
+  ],
+  nr_style: [
+    { value: 'default', label: 'Natural', matches: ['default', 'natural'] },
+    { value: 'standard', label: 'Standard' },
+    { value: 'cinematic', label: 'Cinematic' },
   ],
   neural_rendering_scale: [
     { value: 'default', label: '100%', matches: ['default', '100%'] },

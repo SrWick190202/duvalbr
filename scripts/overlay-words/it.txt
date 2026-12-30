@@ -79,3 +79,6 @@ GPU BOUND	GPU
 CPU BOUND	CPU
 title	valore del gioco
 title ({0})	valore del gioco ({0})
+natural	naturale
+standard	standard
+cinematic	cinema

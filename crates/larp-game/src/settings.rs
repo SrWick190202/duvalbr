@@ -59,6 +59,8 @@ pub enum Target {
     /// The size its model works at, each side as a part of the picture's
     /// (`larp_gpu::dlss::nr::ask_scale`): 1, 0.75, 0.5 or 0.25.
     NeuralRenderingScale,
+    /// The look DLSS 5's model gives the picture, by its own numbers: 0 standard, 1 natural, 2 cinematic.
+    NrStyle,
     /// How DLSS 5's model works on the picture, each 0 to 1.
     NrLevel(NrLevel),
     /// The pictures frame generation makes to each of the title's frames
@@ -127,6 +129,7 @@ impl Target {
             Target::BeerRr => Some("off"),
             Target::NeuralRendering => Some("off"),
             Target::NeuralRenderingScale => Some("100%"),
+            Target::NrStyle => Some("natural"),
             Target::NrLevel(of) => Some(of.usual()),
             Target::Sharpener => Some("rcas"),
             Target::Reflex => Some("on"),
@@ -165,6 +168,7 @@ impl Target {
             | Target::BeerRr
             | Target::NeuralRendering
             | Target::NeuralRenderingScale
+            | Target::NrStyle
             | Target::NrLevel(_)
             | Target::FrameGeneration
             | Target::FrameGenerator
@@ -1001,6 +1005,16 @@ pub const SETTINGS: &[Setting] = &[
         env: Some("LARP_FRAME_WARP_MAX_DEG"),
     },
     Setting {
+        key: "nr_style",
+        page: Page::Picture,
+        label: "DLSS 5 Style",
+        about: "How DLSS 5 draws the picture. Natural has deeper blacks and richer color, Standard is flatter, Cinematic is the softest.",
+        target: Target::NrStyle,
+        choices: TitleChoices::Fixed(&[c("natural", 1.0), c("standard", 0.0), c("cinematic", 2.0)]),
+        when: When::Now,
+        env: None,
+    },
+    Setting {
         key: "nr_intensity",
         page: Page::Picture,
         label: "NR Intensity",
@@ -1560,6 +1574,15 @@ mod tests {
         assert_eq!(def.target, Target::NeuralRenderingScale);
         assert_eq!(def.target.layer_default(), Some("100%"));
         assert_eq!(def.choices.all(), &[c("100%", 1.0), c("75%", 0.75), c("50%", 0.5), c("25%", 0.25)]);
+    }
+
+    #[test]
+    fn the_style_of_dlss_5_is_live_and_natural_unless_chosen() {
+        let s = SETTINGS.iter().find(|s| s.key == "nr_style").unwrap();
+        assert!(s.target == Target::NrStyle && s.when == When::Now && !s.target.in_block());
+        assert_eq!(s.choices.all(), &[c("natural", 1.0), c("standard", 0.0), c("cinematic", 2.0)]);
+        assert_eq!(s.target.layer_default(), Some("natural"));
+        assert!(lines(s.about, 74) <= 2, "{}", s.about);
     }
 
     #[test]

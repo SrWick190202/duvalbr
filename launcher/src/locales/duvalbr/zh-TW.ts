@@ -1,5 +1,11 @@
 // DUVALBR-specific launcher strings. Keys are the English source text.
 export default {
+  "DLSS 5 Style": "DLSS 5 風格",
+  "Natural": "自然",
+  "Standard": "標準",
+  "Cinematic": "電影",
+  "How DLSS 5 draws the picture. Natural has deeper blacks and richer color, Standard is flatter, Cinematic is the softest.": "DLSS 5 繪製畫面的方式。自然的黑色更深、色彩更豐富，標準較平淡，電影最柔和。",
+  "Turn on Neural Rendering to change its style.": "開啟 Neural Rendering 以變更其風格。",
   "Click anywhere to skip": "點擊任意位置跳過",
   "Updates": "更新",
   "New versions of DUVALBR, and how to support the project.": "DUVALBR 的新版本，以及如何支持本專案。",

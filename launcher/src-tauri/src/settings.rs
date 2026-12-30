@@ -736,6 +736,7 @@ const LEGACY_ALIASES: &[(&str, &str)] = &[
     ("dlss_rr", "ray_reconstruction"),
     ("fullscreen", "display_mode"),
     ("no_vignette", "vignette"),
+    ("neural_rendering_style", "nr_style"),
 ];
 
 /// Keys of theirs that neither version answers to, and that players' files were seen to have.
@@ -755,7 +756,6 @@ const LEGACY_DEAD: &[&str] = &[
     "neural_rendering_auto_mask",
     "neural_rendering_passes",
     "neural_rendering_preset",
-    "neural_rendering_style",
     "panel_key",
     "panel_position",
     "perf_overlay",

@@ -132,7 +132,7 @@ The rows players change most (each is in its own tab too), then the pinned rows 
 | --- | --- | --- |
 | Enable DLSS 5 | dlss5.ini `enabled` | nat-nr |
 | NR Preset | dlss5.ini `preset` | nat-nr |
-| NR Style | dlss5.ini `style` | nat-nr |
+| NR Style | `nr_style` | nat-nr |
 | NR Intensity | `nr_intensity` | nat-nr |
 | NR Local Tone | `nr_tone` | nat-nr |
 | NR Local Structure | `nr_structure` | nat-nr |

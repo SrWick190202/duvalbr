@@ -79,3 +79,6 @@ GPU BOUND	GPU
 CPU BOUND	CPU
 title	ゲームの既定
 title ({0})	ゲームの既定 ({0})
+natural	ナチュラル
+standard	標準
+cinematic	シネマ

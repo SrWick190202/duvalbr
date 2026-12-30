@@ -407,6 +407,7 @@ fn env_value(s: &Setting, text: &str) -> Option<f64> {
         // launch variable, nothing in the shader cache's key.
         Target::FirstPersonFov
         | Target::NeuralRenderingScale
+        | Target::NrStyle
         | Target::NrLevel(_)
         | Target::RainFix
         | Target::PerfAlerts => None,
@@ -461,6 +462,7 @@ fn ours(target: Target, value: Option<f64>) {
             larp_gpu::dlss::nr::ask(value.map(|v| v != 0.0));
         }
         Target::NeuralRenderingScale => larp_gpu::dlss::nr::ask_scale(value),
+        Target::NrStyle => larp_gpu::dlss::nr::ask_style(value),
         Target::NrLevel(of) => {
             use larp_game::settings::NrLevel;
             use larp_gpu::dlss::nr::{self, Level};
@@ -539,7 +541,7 @@ fn ours_status(def: &Setting) -> String {
         Target::Sharpening | Target::Sharpener => larp_gpu::sharpen::status(),
         Target::RayReconstruction => larp_gpu::rr::status(),
         Target::BeerRr => larp_gpu::rrraw::status(),
-        Target::NeuralRendering | Target::NeuralRenderingScale | Target::NrLevel(_) => larp_gpu::dlss::nr::status(),
+        Target::NeuralRendering | Target::NeuralRenderingScale | Target::NrStyle | Target::NrLevel(_) => larp_gpu::dlss::nr::status(),
         Target::TextureDetail => larp_gpu::cardmem::texture_drop_status(),
         Target::DisplayMode => larp_gpu::display_mode_status(),
         Target::Hdr | Target::HdrPaperWhite => larp_gpu::hdr::status(),
@@ -1026,6 +1028,7 @@ unsafe fn get(block: *const u8, target: Target) -> Option<f64> {
             | Target::BeerRr
             | Target::NeuralRendering
             | Target::NeuralRenderingScale
+            | Target::NrStyle
             | Target::NrLevel(_)
             | Target::FrameGeneration
             | Target::FrameGenerator
@@ -1075,6 +1078,7 @@ unsafe fn put(block: *mut u8, target: Target, v: f64) {
             | Target::BeerRr
             | Target::NeuralRendering
             | Target::NeuralRenderingScale
+            | Target::NrStyle
             | Target::NrLevel(_)
             | Target::FrameGeneration
             | Target::FrameGenerator

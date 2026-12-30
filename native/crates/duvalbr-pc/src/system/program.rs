@@ -747,11 +747,19 @@ mod tests {
     }
 
     #[test]
+    fn without_fastermp_the_program_is_made_as_ever() {
+        let original = small_program();
+        let [without, with] = [false, true].map(|tls| make_with_mod_tls(&original, [7; 32], "", &windows_has, tls).unwrap());
+        assert!(without.bytes == make(&original, [7; 32], "", &windows_has).unwrap().bytes);
+        assert!(with.bytes != without.bytes);
+    }
+
+    #[test]
+    #[ignore = "Microsoft Defender takes the small program it writes for malware (Wacatac.C!ml) and removes it"]
     fn only_with_fastermp_the_program_shows_where_its_thread_slot_is() {
         const GETTER: &std::ffi::CStr = c"DuvalNativeTlsSlot";
         let original = small_program();
         let [without, with] = [false, true].map(|tls| make_with_mod_tls(&original, [7; 32], "", &windows_has, tls).unwrap());
-        assert!(without.bytes == make(&original, [7; 32], "", &windows_has).unwrap().bytes);
         mapped_as_made(&without, |module| {
             // SAFETY: a name that ends in a zero.
             assert!(unsafe { GetProcAddress(module, GETTER.as_ptr().cast()) }.is_none());

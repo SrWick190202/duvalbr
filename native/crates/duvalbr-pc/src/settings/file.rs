@@ -38,6 +38,7 @@ const ALIASES: &[Alias] = &[
     ("color_filter", "yellow_filter", tint_left),
     ("overlay_opacity", "panel_opacity", panel_opacity),
     ("dlss_rr", "ray_reconstruction", ray_reconstruction),
+    ("neural_rendering_style", "nr_style", neural_style),
 ];
 
 /// Keys of other programs, seen in players' files, that nothing here answers
@@ -66,7 +67,6 @@ const OBSOLETE: &[&str] = &[
     "neural_rendering_auto_mask",
     "neural_rendering_passes",
     "neural_rendering_preset",
-    "neural_rendering_style",
     "texture_sharpness",
     "fast_simulation",
 ];
@@ -97,6 +97,16 @@ fn ray_reconstruction(theirs: &str) -> Option<&'static str> {
     match theirs.to_ascii_lowercase().as_str() {
         "0" | "off" | "false" | "no" => Some("off"),
         "1" | "on" | "true" | "yes" => Some("on"),
+        _ => None,
+    }
+}
+
+/// The look of DLSS 5, by the names or the numbers of its model.
+fn neural_style(theirs: &str) -> Option<&'static str> {
+    match theirs.to_ascii_lowercase().as_str() {
+        "0" | "standard" => Some("standard"),
+        "1" | "natural" => Some("natural"),
+        "2" | "cinematic" => Some("cinematic"),
         _ => None,
     }
 }
