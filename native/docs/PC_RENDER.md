@@ -891,6 +891,9 @@ goes on with the next frame at once, which begins with culling and geometry. No 
   that. Then the last thing in the end is the copy of what DLSS works on (`State::gathers`), and the queue beside the engine's waits for that one.
   `LARP_PC_RENDER_OVERLAP_GENERATED=0`: no end beside the next frame then.
 * **With neural rendering** it saves 1.0 ms of 38 at 4K (`LARP_PC_RENDER_OVERLAP_NEURAL=0`: no end beside the next frame then).
+* **It is not worth it everywhere.** On an RTX 5070 at 1920x1080, DLSS at its native size, neural rendering at 75%, a crowd by day: 28.92 ms a frame with it
+  and 28.23 without, 0.69 ± 0.28 lost over 33 pairs of turns (`LARP_PC_RENDER_SIDES=overlap`). Where the window is Streamline's, as it is by itself on an
+  NVIDIA card, there is no such end unless `LARP_SL_BESIDE=1` says so: the window's list with neural rendering is the last of it then.
 * **When not.** With AMD's or Intel's generated pictures, which are made on the engine's queue; while the renderer takes pictures of its lists; when the window changes; in the first
   eight pictures of Ray Reconstruction. Then the engine's queue waits for the end and goes on as before.
 
@@ -1148,7 +1151,13 @@ smaller one has the limits above.
 * At that line memory counts as short for what is only kept (`limit::counted`): empty heaps, textures nobody shows, what stands in for depth textures. The
   effects of the picture do not go by it.
 * When 128 MiB and more were outside for two seconds, textures of the files go beside the card, as with `LARP_RRB=1`, until all else has room, and for a
-  minute after the last time. The card only samples those; what Windows chose were often targets and structures for rays. They come back with 512 MiB of room.
+  minute after the last time. The card only samples those; what Windows chose were often targets and structures for rays. They come back with 128 MiB of room.
+* **What nothing drew into for long goes first.** The engine draws the shadows of lamps once and keeps them wherever the player goes: 1.8 GB more after 38
+  minutes in the city. None of it may be given up (see "Textures"), and for it the textures in front of the player lay outside, at 10 to 17 frames a second.
+  So a picture of the engine's of 1 MiB and more has a low priority when nothing drew into it for 600 frames, the lowest after 3,600, and a high one again
+  with the next use. Windows takes those out for what is needed: 640 MiB of the latter were back after 6 to 8 s (81 ms a frame, then 33). What is
+  outside by that much harms nobody and does not send textures of the files away. `LARP_PC_COOL_TEX=0`: all count the same. The log's line `textures:`
+  ends with how much counts less.
 
 `LARP_PC_VRAM_EDGE=0`: Windows' budget and the older counter alone. The log's line about the card's memory ends with "it holds N of ours".
 

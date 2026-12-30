@@ -374,6 +374,12 @@ impl Whose {
             _ => Whose::Own,
         }
     }
+
+    /// The same where the buffers are Streamline's. It shows its pictures by itself and is told of a frame in the window's list, so there is one list to a
+    /// frame, neural rendering in it, and that can be the last of the frame's end. (By what is asked for: new buffers of Streamline's take long.)
+    fn of_streamlines(apart: bool) -> Whose {
+        if apart && streamline::beside() && overlap::configured() { Whose::Ends } else { Whose::Engines }
+    }
 }
 
 /// A queue for the window that goes before the engine's.
@@ -455,9 +461,13 @@ impl State {
             (_, true) => Hands::Streamlines,
             _ => Hands::Windows,
         };
-        // Streamline's VALID_UNTIL_PRESENT tags rely on this ordering on the engine direct queue:
-        // generate::copied, the window list and Present, then the next frame's writes.
-        let wanted = Whose::is_to_be((self.apart)() && hands == Hands::Windows, request.0 > 0 || super::neural::asked());
+        // On the engine's queue Streamline's VALID_UNTIL_PRESENT tags rely on its order: generate::copied, the window's list and the present, then
+        // the next frame's writes. On the one for the end of a frame it copies what it is told of in the window's list, behind which those writes wait.
+        let wanted = match hands {
+            Hands::Windows => Whose::is_to_be((self.apart)(), request.0 > 0 || super::neural::asked()),
+            Hands::Streamlines => Whose::of_streamlines((self.apart)()),
+            Hands::Intels(_) => Whose::Engines,
+        };
         let another = |c: &Chain| c.intel.is_some() != intel || c.streamline.is_some() != proxied || c.too_many(dlss) || intel && (c.size, c.format) != (size, shown);
         // The frame's end stays beside the next frame, unless the window changes.
         let resize = |c: &Chain| (c.size, c.format) != (size, shown) || c.targets.len() != c.count as usize;
@@ -486,6 +496,7 @@ impl State {
                 window::shows(meant);
                 self.whose = wanted;
                 self.presents = if wanted == Whose::Engines { None } else { quick(&self.device, wanted) };
+                streamline::goes_beside(self.presents.is_some());
                 self.ends = overlap::queue(&self.device).filter(|q| self.presents.as_ref() != Some(q));
                 let queue = self.presents.as_ref().unwrap_or(&self.queue);
                 // Before a proxy takes the window. A failure here is not a reason to abandon Streamline.
@@ -509,6 +520,7 @@ impl State {
         }
         self.generated.worked = None;
         self.catch_up()?;
+        let whose = self.windows();
         let chain = self.chain.as_mut().ok_or("there is no window")?;
         if resize(chain) {
             let _its = lock(&turn);
@@ -522,8 +534,8 @@ impl State {
         }
         let panes = match (&mut chain.streamline, &self.sheets.growth) {
             (Some(through), Some(growth)) => {
-                // A proxy always uses the engine queue. Only complete sets of panels are published.
-                match through.panels.ready(&mut self.sheets.all, growth, self.air.done(By::Engine), || (self.over)(size)) {
+                // Only complete sets of panels are published.
+                match through.panels.ready(&mut self.sheets.all, growth, self.air.done(whose), || (self.over)(size)) {
                     Ok(panes) => panes,
                     Err(why) => {
                         // Let the normal device-lost handling report a removed device. If

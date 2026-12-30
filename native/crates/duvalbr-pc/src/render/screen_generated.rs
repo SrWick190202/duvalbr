@@ -532,8 +532,8 @@ impl State {
 
     /// Without generated pictures: neural rendering alone is done beside the engine's next frame. `false`: it is done where the frame is shown.
     fn works_beside(&mut self, of: &Engines, plain: bool, ended: &mut Option<&Submission>) -> Result<bool, String> {
-        // (Frame Warp has to turn the picture it makes, right before that is shown. Streamline's buffers belong to the engine's queue: no other goes on beside
-        // it, and what Streamline is told is recorded with the picture as it is shown.)
+        // (Frame Warp has to turn the picture it makes, right before that is shown. What Streamline is told is recorded with the picture as it is shown:
+        // there neural rendering is in the window's list, which is the last of a frame's end.)
         if plain || warp::wanted() || self.chain.as_ref().is_none_or(|c| c.intel.is_some() || c.streamline.is_some()) {
             return Ok(false);
         }

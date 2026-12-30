@@ -19,6 +19,8 @@
 //! * `LARP_NATIVE_STREAMLINE=0`: there is nothing of this.
 //! * `LARP_SL_ON_DEMAND=1`: the window's buffers are Streamline's only while DLSS's pictures are asked for ([`takes_window`]).
 //! * `LARP_SL_VALID_UNTIL_PRESENT=0`: have Streamline copy the textures when tagged.
+//! * `LARP_SL_BESIDE=1`: the window's buffers belong to the queue for the end of a frame, which runs beside the next one ([`super::overlap`]); else to
+//!   the engine's, and nothing does.
 //! * `LARP_SL_BUFFERS`: how many those are, 2 to 8 (without it 2 on an RTX 50 and 3 on all others: [`buffers_for`]).
 //! * `LARP_SL_REFLEX_MARKERS_OPT=1`: the driver goes by the markers too while nothing is generated.
 //! * `LARP_PC_FG_SAFE_RESUME=0`: use the old delay after an interruption. Failed constants or tags always disable generation.
@@ -78,9 +80,25 @@ const ONLY_VALID_NOW: u32 = 0;
 /// `eValidUntilPresent`: the textures stay available to the proxy through Present.
 const VALID_UNTIL_PRESENT: u32 = 1;
 
+/// The window's buffers belong to the queue for the end of a frame.
+static BESIDE: AtomicBool = AtomicBool::new(false);
+
+/// Whether they may ([`super::screen`]).
+pub(super) fn beside() -> bool {
+    static ON: OnceLock<bool> = OnceLock::new();
+    *ON.get_or_init(|| super::screen::on("LARP_SL_BESIDE"))
+}
+
+/// Said by the screen before they are made.
+pub(super) fn goes_beside(does: bool) {
+    BESIDE.store(does, Relaxed);
+}
+
+/// (Beside the next frame nothing stays as it is until the present: the engine's queue goes on when the window's list has run.)
 fn lifecycle() -> u32 {
     static LIFE: OnceLock<u32> = OnceLock::new();
-    *LIFE.get_or_init(|| if says("LARP_SL_VALID_UNTIL_PRESENT") { VALID_UNTIL_PRESENT } else { ONLY_VALID_NOW })
+    let asked = *LIFE.get_or_init(|| if says("LARP_SL_VALID_UNTIL_PRESENT") { VALID_UNTIL_PRESENT } else { ONLY_VALID_NOW });
+    if BESIDE.load(Relaxed) { ONLY_VALID_NOW } else { asked }
 }
 
 /// `DLSSGFlags`.
@@ -1237,7 +1255,8 @@ impl Tagged {
 /// Returns None on failure, or whether UI coverage was included for this frame.
 ///
 /// # Safety
-/// `list` is open and submitted on the presenting queue. The textures stay alive, unmodified and in COMMON through the present.
+/// `list` is open and submitted on the presenting queue. The textures stay alive, unmodified and in COMMON through the present, or through the list if
+/// the window goes with the end of a frame ([`goes_beside`]).
 pub(super) unsafe fn tag(frame: u64, list: &ID3D12GraphicsCommandList7, of: &Tags) -> Option<bool> {
     let (api, token) = api().and_then(|api| Some((api, token(api, frame)?)))?;
     if !of.fit() {

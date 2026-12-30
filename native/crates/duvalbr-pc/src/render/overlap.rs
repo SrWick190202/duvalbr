@@ -114,15 +114,14 @@ pub(super) fn wanted() -> bool {
 }
 
 /// The settings alone. The screen needs this to choose its queue, so it must not depend on that queue already being ready.
-fn configured() -> bool {
+pub(super) fn configured() -> bool {
     let (each, who) = super::generate::asked();
     let generates = each == 0 || who == super::generate::Generator::Dlss && with_generated() && super::screen::makes_beside();
     allowed() && super::rr::asked() && generates && (!super::neural::asked() || with_neural() && super::screen::makes_beside())
 }
 
 /// Should the title give up its compute queue? Recording threads are fixed before NGX even probes the driver.
-/// Keep the five-thread option open until a DLSS context and a compatible window actually exist. A Streamline
-/// window belongs to the engine queue, so it cannot pass the recorder's checks (`ready` and `watches`).
+/// Keep the five-thread option open until a DLSS context and a compatible window actually exist.
 pub(super) fn would_be() -> bool {
     static POLICY: OnceLock<bool> = OnceLock::new();
     if !*POLICY.get_or_init(|| is_on("LARP_PC_ASYNC_POLICY", true)) {
@@ -154,10 +153,10 @@ fn with_neural() -> bool {
     *ON.get_or_init(|| is_on("LARP_PC_RENDER_OVERLAP_NEURAL", true))
 }
 
-/// Lists are to say what they touch. (Where the window's buffers are Streamline's, which belong to the engine's queue, nothing runs beside it.)
+/// Lists are to say what they touch. (Where Streamline's buffers have to belong to the engine's queue, nothing runs beside it.)
 #[inline]
 pub(super) fn watches() -> bool {
-    wanted() && !super::streamline::has_window() && !super::listing::on()
+    wanted() && (super::streamline::beside() || !super::streamline::has_window()) && !super::listing::on()
 }
 
 /// A program is to read a copy that cannot be shown the way the texture is.
