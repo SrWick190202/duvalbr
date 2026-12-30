@@ -555,7 +555,7 @@ mod tests {
                 if desc.VendorId == 0x10de {
                     println!("D3D12 adapter {name} ({:04x}:{:04x})", desc.VendorId, desc.DeviceId);
                     let mut device = None;
-                    D3D12CreateDevice(&adapter, D3D_FEATURE_LEVEL_12_0, &mut device).unwrap();
+                    crate::testcard::create(&adapter, D3D_FEATURE_LEVEL_12_0, &mut device).unwrap();
                     return device.unwrap();
                 }
             }

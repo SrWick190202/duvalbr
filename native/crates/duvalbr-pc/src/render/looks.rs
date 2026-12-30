@@ -176,7 +176,16 @@ mod tests {
     #[test]
     fn a_thread_that_stands_still_keeps_its_number() {
         let (go_on, waits) = std::sync::mpsc::channel::<()>();
-        let one = std::thread::Builder::new().name("stands still".into()).spawn(move || waits.recv().is_err()).unwrap();
+        // (A thread gives itself its name, once it runs.)
+        let (named, runs) = std::sync::mpsc::channel();
+        let one = std::thread::Builder::new()
+            .name("stands still".into())
+            .spawn(move || {
+                named.send(()).unwrap();
+                waits.recv().is_err()
+            })
+            .unwrap();
+        runs.recv().unwrap();
         let mut looks = Looks::default();
         looks.list();
         let id = looks.threads.iter().find(|t| t.name() == "stands still").expect("it is among them").id();

@@ -819,7 +819,11 @@ mod tests {
         const BATCHES: usize = 4000;
         let awake = Arc::new((0..WORKERS).map(|_| AtomicU32::new(1)).collect::<Vec<_>>());
         let signaled = Arc::new((0..WORKERS).map(|_| std::sync::atomic::AtomicBool::new(false)).collect::<Vec<_>>());
+        // In its wait, having found nothing to take.
+        let parked = Arc::new((0..WORKERS).map(|_| std::sync::atomic::AtomicBool::new(false)).collect::<Vec<_>>());
         let pushed = Arc::new(AtomicUsize::new(0));
+        // What was pushed before a wake that has returned.
+        let told = Arc::new(AtomicUsize::new(0));
         let taken = Arc::new(AtomicUsize::new(0));
         let lost = Arc::new(AtomicUsize::new(0));
         let done = Arc::new(std::sync::atomic::AtomicBool::new(false));
@@ -840,10 +844,12 @@ mod tests {
         };
         let handles: Vec<_> = (0..WORKERS)
             .map(|i| {
-                let (awake, signaled, pushed, taken, lost, done) = (
+                let (awake, signaled, parked, pushed, told, taken, lost, done) = (
                     Arc::clone(&awake),
                     Arc::clone(&signaled),
+                    Arc::clone(&parked),
                     Arc::clone(&pushed),
+                    Arc::clone(&told),
                     Arc::clone(&taken),
                     Arc::clone(&lost),
                     Arc::clone(&done),
@@ -859,21 +865,31 @@ mod tests {
                             awake[i].store(1, Ordering::SeqCst);
                             continue;
                         }
-                        let mut pushed_before = None;
+                        // Work is lost when it lies there with its wake done and everybody asleep, at two looks with nothing taken
+                        // between them. (On a busy PC whoever was woken, or is about to look, may not get his turn for longer.)
+                        parked[i].store(true, Ordering::SeqCst);
+                        let forgotten = || {
+                            let t = taken.load(Ordering::SeqCst);
+                            let asleep = (0..WORKERS).all(|w| parked[w].load(Ordering::SeqCst) && awake[w].load(Ordering::SeqCst) == 0);
+                            (asleep && t < told.load(Ordering::SeqCst)).then_some(t)
+                        };
+                        let mut before = None;
                         let mut gave_up = false;
                         while awake[i].load(Ordering::SeqCst) == 0 && !done.load(Ordering::SeqCst) {
                             std::thread::park_timeout(Duration::from_millis(200));
                             if awake[i].load(Ordering::SeqCst) != 0 {
                                 break;
                             }
-                            if pushed_before.is_some_and(|p| taken.load(Ordering::SeqCst) < p) {
+                            let now = forgotten();
+                            if now.is_some() && now == before {
                                 lost.fetch_add(1, Ordering::SeqCst);
                                 awake[i].store(1, Ordering::SeqCst);
                                 gave_up = true;
                                 break;
                             }
-                            pushed_before = Some(pushed.load(Ordering::SeqCst));
+                            before = now;
                         }
+                        parked[i].store(false, Ordering::SeqCst);
                         if !gave_up && awake[i].load(Ordering::SeqCst) != 0 && !signaled_before_done(&signaled[i], &done) {
                             lost.fetch_add(1, Ordering::SeqCst);
                         }
@@ -892,6 +908,7 @@ mod tests {
                 threads[i].unpark();
             })
             .unwrap();
+            told.store(p + k, Ordering::SeqCst);
             assert!(woken as usize <= k);
             woken_total += u64::from(woken);
             if batch % 64 == 0 {

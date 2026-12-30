@@ -1043,7 +1043,7 @@ mod tests {
             let debug: ID3D12Debug = debug.expect("D3D12 debug layer");
             debug.EnableDebugLayer();
             let mut device = None;
-            D3D12CreateDevice(None, D3D_FEATURE_LEVEL_12_0, &mut device).expect("D3D12 device");
+            crate::testcard::create(None, D3D_FEATURE_LEVEL_12_0, &mut device).expect("D3D12 device");
             let device: ID3D12Device = device.expect("D3D12 device");
             let messages: ID3D12InfoQueue = device.cast().expect("debug messages");
             messages.ClearStoredMessages();

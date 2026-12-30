@@ -2616,7 +2616,7 @@ mod tests {
                 return eprintln!("no WARP adapter: skipped");
             };
             let mut device: Option<ID3D12Device> = None;
-            if D3D12CreateDevice(&adapter, D3D_FEATURE_LEVEL_11_0, &mut device).is_err() {
+            if crate::testcard::create(&adapter, D3D_FEATURE_LEVEL_11_0, &mut device).is_err() {
                 return eprintln!("no WARP device: skipped");
             }
             device.expect("device")
@@ -2823,7 +2823,7 @@ mod tests {
         use windows::Win32::Graphics::Direct3D::D3D_FEATURE_LEVEL_12_0;
         let mut device: Option<ID3D12Device> = None;
         // SAFETY: create the default device with a live output slot.
-        unsafe { D3D12CreateDevice(None, D3D_FEATURE_LEVEL_12_0, &mut device) }.expect("D3D12 device");
+        unsafe { crate::testcard::create(None, D3D_FEATURE_LEVEL_12_0, &mut device) }.expect("D3D12 device");
         let device = device.expect("device");
         let place = |bytes| {
             buffer(

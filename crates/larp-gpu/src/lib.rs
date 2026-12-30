@@ -36,6 +36,8 @@ mod byteviews;
 #[allow(dead_code)]
 pub(crate) mod card_pool;
 mod cardawake;
+#[cfg(test)]
+mod testcard;
 #[allow(dead_code)]
 pub(crate) mod copyslab;
 mod cullfirst;

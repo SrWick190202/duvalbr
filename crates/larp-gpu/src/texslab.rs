@@ -640,7 +640,7 @@ mod tests {
                 return eprintln!("no WARP adapter: skipped");
             };
             let mut device: Option<ID3D12Device> = None;
-            if D3D12CreateDevice(&adapter, D3D_FEATURE_LEVEL_11_0, &mut device).is_err() {
+            if crate::testcard::create(&adapter, D3D_FEATURE_LEVEL_11_0, &mut device).is_err() {
                 return eprintln!("no WARP device: skipped");
             }
             device.expect("device")

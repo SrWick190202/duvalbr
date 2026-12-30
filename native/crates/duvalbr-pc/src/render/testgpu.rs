@@ -47,7 +47,7 @@ impl Gpu {
                 }
             }
             let mut device: Option<ID3D12Device> = None;
-            D3D12CreateDevice(None, D3D_FEATURE_LEVEL_12_1, &mut device).ok()?;
+            crate::render::testcard::create(None, D3D_FEATURE_LEVEL_12_1, &mut device).ok()?;
             let device = device?;
             super::cvv::tried(&device);
             // (So that all that the tests record has it: `DUVALBR_TRAIL=1`.)

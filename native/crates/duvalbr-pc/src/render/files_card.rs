@@ -1473,6 +1473,11 @@ impl Card {
         Hurry(self, handle)
     }
 
+    #[cfg(test)]
+    pub(super) fn is_hurried(&self, handle: u64) -> bool {
+        lock(&self.hurried).contains(&handle)
+    }
+
     /// Sends a closed list, and says which value the fence has when it is done.
     fn execute(&self, list: &ID3D12GraphicsCommandList7) -> Result<u64, RecordError> {
         let list: ID3D12CommandList = list.cast().map_err(err("a list")).map_err(RecordError::Before)?;
@@ -2179,7 +2184,7 @@ pub(super) fn upload_test_gpu() -> Option<super::testgpu::Gpu> {
         assert_ne!(description.Flags & windows::Win32::Graphics::Dxgi::DXGI_ADAPTER_FLAG_SOFTWARE.0 as u32, 0);
         println!("synthetic upload test adapter: WARP (vendor {:04x})", description.VendorId);
         let mut device: Option<ID3D12Device> = None;
-        D3D12CreateDevice(&adapter, D3D_FEATURE_LEVEL_12_1, &mut device).ok()?;
+        crate::render::testcard::create(&adapter, D3D_FEATURE_LEVEL_12_1, &mut device).ok()?;
         let device = device?;
         let queue = device.CreateCommandQueue(&D3D12_COMMAND_QUEUE_DESC {
             Type: D3D12_COMMAND_LIST_TYPE_DIRECT,

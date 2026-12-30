@@ -795,7 +795,7 @@ mod tests {
         // texture, so it can be read back from GRAPHICS after PresentQueue writes it.
         unsafe {
             let mut made: Option<ID3D12Device> = None;
-            D3D12CreateDevice(None, D3D_FEATURE_LEVEL_12_0, &mut made).expect("D3D12 device");
+            crate::testcard::create(None, D3D_FEATURE_LEVEL_12_0, &mut made).expect("D3D12 device");
             let device = made.expect("device");
             let factory: IDXGIFactory4 = CreateDXGIFactory1().expect("DXGI factory");
             let adapter: IDXGIAdapter1 = factory.EnumAdapterByLuid(device.GetAdapterLuid()).expect("device adapter");
@@ -963,7 +963,7 @@ mod tests {
             Err(e) => panic!("CreateDXGIFactory1 failed: {e}"),
         };
         let mut device: Option<ID3D12Device> = None;
-        if let Err(e) = unsafe { D3D12CreateDevice(None, D3D_FEATURE_LEVEL_12_0, &mut device) } {
+        if let Err(e) = unsafe { crate::testcard::create(None, D3D_FEATURE_LEVEL_12_0, &mut device) } {
             if !require_gpu {
                 eprintln!("skipping (no D3D12 hardware device): {e}");
                 return;

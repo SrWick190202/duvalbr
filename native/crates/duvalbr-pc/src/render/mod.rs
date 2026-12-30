@@ -163,6 +163,8 @@ mod work;
 #[cfg(test)]
 pub(crate) mod testgpu;
 #[cfg(test)]
+pub(crate) mod testcard;
+#[cfg(test)]
 mod barriers_cost;
 #[cfg(test)]
 mod indirect_cost;

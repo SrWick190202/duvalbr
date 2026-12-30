@@ -1741,6 +1741,12 @@ impl Files {
         self.card.hurry(handle)
     }
 
+    /// Whether somebody waits for it.
+    #[cfg(test)]
+    pub(super) fn is_hurried(&self, handle: u64) -> bool {
+        self.card.is_hurried(handle)
+    }
+
     /// Waits until something is so that textures which arrive make so. Whether it is.
     pub(crate) fn wait(&self, limit: Duration, mut so: impl FnMut() -> bool) -> bool {
         let end = Instant::now() + limit;

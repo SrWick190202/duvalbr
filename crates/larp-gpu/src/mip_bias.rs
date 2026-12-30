@@ -594,7 +594,7 @@ mod tests {
                 let factory: IDXGIFactory4 = CreateDXGIFactory2(DXGI_CREATE_FACTORY_FLAGS(0))?;
                 let adapter: IDXGIAdapter = factory.EnumWarpAdapter()?;
                 let mut device = None;
-                D3D12CreateDevice(&adapter, D3D_FEATURE_LEVEL_11_0, &mut device)?;
+                crate::testcard::create(&adapter, D3D_FEATURE_LEVEL_11_0, &mut device)?;
                 Ok(device.unwrap())
             }
         };

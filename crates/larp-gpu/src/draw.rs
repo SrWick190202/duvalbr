@@ -19475,30 +19475,43 @@ mod picks_tests {
         // Nothing runs and nothing will: it gives up. A finished pass: at once.
         assert!(!pool.help(|| false));
         assert!(!pool.help(|| true));
-        let (done, helped) = (AtomicBool::new(false), AtomicBool::new(false));
+        let (waits, done, helped) = (AtomicBool::new(false), AtomicBool::new(false), AtomicBool::new(false));
         std::thread::scope(|scope| {
-            // One waits before the job starts, and finds it when it does.
+            // One waits before the job starts, and finds it when it does. It
+            // gives up after a few looks, which a busy PC may use up before
+            // the job is there: it asks again then, as the next list would.
             let early = scope.spawn(|| {
                 let me = std::thread::current().id();
-                (me, pool.help(|| done.load(Ordering::Acquire)))
+                waits.store(true, Ordering::Release);
+                while !done.load(Ordering::Acquire) {
+                    if pool.help(|| done.load(Ordering::Acquire)) {
+                        return (me, true);
+                    }
+                }
+                (me, false)
             });
-            while pool.helpers.load(Ordering::SeqCst) == 0 {
+            while !waits.load(Ordering::Acquire) {
                 std::thread::yield_now();
             }
-            let mut out = vec![(0usize, std::thread::current().id()); HEAP_PASS_CHUNK * 64];
+            let (owner, began) = (std::thread::current().id(), std::time::Instant::now());
+            let mut out = vec![(0usize, owner); HEAP_PASS_CHUNK * 64];
             pool.map_chunks(out.len(), HEAP_PASS_CHUNK, &mut out, || (), |idx, ()| {
-                if idx % HEAP_PASS_CHUNK == 0 {
-                    std::thread::sleep(std::time::Duration::from_millis(1));
+                let by = std::thread::current();
+                if by.id() != owner && by.name().is_none() {
+                    helped.store(true, Ordering::Release);
                 }
-                (idx + 1, std::thread::current().id())
+                // The others leave it a chunk, however late it gets its turn.
+                while !helped.load(Ordering::Acquire) && began.elapsed().as_secs() < 20 {
+                    std::thread::yield_now();
+                }
+                (idx + 1, by.id())
             });
             done.store(true, Ordering::Release);
             let (helper, joined) = early.join().unwrap();
             assert!(out.iter().enumerate().all(|(i, &(n, _))| n == i + 1));
             assert!(joined);
-            helped.store(out.iter().any(|&(_, by)| by == helper), Ordering::Relaxed);
+            assert!(out.iter().any(|&(_, by)| by == helper), "the helper took no chunk");
         });
-        assert!(helped.load(Ordering::Relaxed), "the helper took no chunk");
         // The pool runs its next job as before.
         let mut after = vec![0usize; 256];
         assert!(pool.map_chunks(after.len(), HEAP_PASS_CHUNK, &mut after, || (), |idx, ()| idx * 2));

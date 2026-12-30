@@ -761,7 +761,7 @@ mod tests {
         unsafe {
             let adapter = CreateDXGIFactory1::<IDXGIFactory4>().ok()?.EnumWarpAdapter::<IDXGIAdapter>().ok()?;
             let mut device: Option<ID3D12Device> = None;
-            D3D12CreateDevice(&adapter, D3D_FEATURE_LEVEL_11_0, &mut device).ok()?;
+            crate::testcard::create(&adapter, D3D_FEATURE_LEVEL_11_0, &mut device).ok()?;
             let device = device?;
             let pass = Pass::new(&device).expect("the pass");
             // (The software device's textures can lie in memory the test reads.)

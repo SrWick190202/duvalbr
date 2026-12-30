@@ -1155,7 +1155,7 @@ mod tests {
         use windows::Win32::Graphics::Direct3D::D3D_FEATURE_LEVEL_11_0;
         let mut device: Option<ID3D12Device> = None;
         // SAFETY: plain device creation on the default adapter.
-        if unsafe { D3D12CreateDevice(None, D3D_FEATURE_LEVEL_11_0, &mut device) }.is_err() {
+        if unsafe { crate::testcard::create(None, D3D_FEATURE_LEVEL_11_0, &mut device) }.is_err() {
             return;
         }
         let map = Map::parse(super::super::BUILT_IN).unwrap();
@@ -1200,7 +1200,7 @@ mod tests {
         // SAFETY: a private software adapter and a live typed out-parameter.
         unsafe {
             let adapter = CreateDXGIFactory1::<IDXGIFactory4>().ok()?.EnumWarpAdapter::<IDXGIAdapter>().ok()?;
-            D3D12CreateDevice(&adapter, D3D_FEATURE_LEVEL_11_0, &mut device).ok()?;
+            crate::testcard::create(&adapter, D3D_FEATURE_LEVEL_11_0, &mut device).ok()?;
         }
         device
     }

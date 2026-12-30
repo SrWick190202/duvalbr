@@ -231,7 +231,7 @@ fn sharpening_test_gpu() -> Option<Gpu> {
         let description = adapter.GetDesc1().ok()?;
         assert_ne!(description.Flags & DXGI_ADAPTER_FLAG_SOFTWARE.0 as u32, 0);
         let mut device: Option<ID3D12Device> = None;
-        D3D12CreateDevice(&adapter, D3D_FEATURE_LEVEL_12_1, &mut device).ok()?;
+        crate::render::testcard::create(&adapter, D3D_FEATURE_LEVEL_12_1, &mut device).ok()?;
         let device = device?;
         let queue = device.CreateCommandQueue(&D3D12_COMMAND_QUEUE_DESC { Type: D3D12_COMMAND_LIST_TYPE_DIRECT, ..Default::default() }).ok()?;
         println!("synthetic sharpening test adapter: WARP (vendor {:04x})", description.VendorId);

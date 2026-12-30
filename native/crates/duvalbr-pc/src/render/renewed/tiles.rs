@@ -231,7 +231,7 @@ fn warp() -> Gpu {
     unsafe {
         let adapter: IDXGIAdapter1 = CreateDXGIFactory1::<IDXGIFactory4>().unwrap().EnumWarpAdapter().unwrap();
         let mut device: Option<ID3D12Device> = None;
-        D3D12CreateDevice(&adapter, D3D_FEATURE_LEVEL_12_1, &mut device).unwrap();
+        crate::render::testcard::create(&adapter, D3D_FEATURE_LEVEL_12_1, &mut device).unwrap();
         let device = device.unwrap();
         let queue = device.CreateCommandQueue(&D3D12_COMMAND_QUEUE_DESC { Type: D3D12_COMMAND_LIST_TYPE_DIRECT, ..Default::default() }).unwrap();
         Gpu { device, queue }

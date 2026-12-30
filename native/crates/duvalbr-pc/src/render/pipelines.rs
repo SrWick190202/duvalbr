@@ -2813,8 +2813,9 @@ pub(crate) mod tests {
     // -------------------------------------------------------------------
 
     /// A program of the finished programs' registers, compiled here.
+    const DXC: &str = r"C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\dxc.exe";
+
     pub(crate) fn compiled(profile: &str, source: &str) -> Option<Vec<u8>> {
-        const DXC: &str = r"C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\dxc.exe";
         if !Path::new(DXC).exists() {
             eprintln!("skipped: no dxc at {DXC}");
             return None;
@@ -3423,7 +3424,8 @@ pub(crate) mod tests {
     #[test]
     fn cold_keep_hands_off_only_temporary_states_after_copying_their_blobs() {
         use super::super::compiled::{card, tests::folder};
-        let (Some(device), Some(pack)) = (device(), small_pack("cold-drops")) else { return };
+        // (Windows' software device: a card's driver writes what it measured into a blob, and no two of one state are the same.)
+        let (device, Some(pack)) = (software_device(), small_pack("cold-drops")) else { return };
         let dir = folder("cold-drops");
         let head = card(&device).unwrap();
         let mut pipelines = Pipelines::with(&device, pack, 0, Some(Compiled::open(&dir, head).unwrap())).unwrap();
@@ -3462,6 +3464,7 @@ pub(crate) mod tests {
             let name = recipe.name_with(&job.pair.first, None);
             pipelines.shared.compiled.as_ref().unwrap().get(name).unwrap()
         });
+        assert_ne!(expected[0], expected[1], "one could stand for the other");
         resume.send(()).unwrap();
         drop(pipelines);
         assert_eq!(observed.try_iter().collect::<Vec<_>>(), expected);
@@ -4072,7 +4075,31 @@ pub(crate) mod tests {
         assert_eq!(taken.iter().map(ToString::to_string).collect::<Vec<_>>(), ["sv_position0 (row 0, xyzw)"]);
         assert_eq!(QUAD_MASK_BINDINGS.word_count(), 4);
         let Some(again) = compiled("ps_6_0", include_str!("../../shaders/quad_mask.hlsl")) else { return };
-        assert!(again == QUAD_MASK_SHADER, "shaders/quad_mask.dxil is not this source's compile: make it again as its header says");
+        // (Another version of the compiler writes its own name into the file, and the hash changes with it. The bytes we embed stay as
+        // they are: pipelines players have already are kept by them.)
+        assert_eq!(read_out(&again), read_out(QUAD_MASK_SHADER), "shaders/quad_mask.dxil is not this source's compile: make it again as its header says");
+    }
+
+    /// All that dxc tells of a program, without the versions it was made with.
+    fn read_out(code: &[u8]) -> Vec<String> {
+        static N: AtomicU64 = AtomicU64::new(0);
+        let at = std::env::temp_dir().join(format!("duvalbr_read_out-{}-{}.dxil", std::process::id(), N.fetch_add(1, Ordering::Relaxed)));
+        std::fs::write(&at, code).unwrap();
+        let run = std::process::Command::new(DXC).arg("-dumpbin").arg(&at).output().unwrap();
+        let _ = std::fs::remove_file(&at);
+        assert!(run.status.success(), "dxc: {}", String::from_utf8_lossy(&run.stderr));
+        let text = String::from_utf8_lossy(&run.stdout).into_owned();
+        // Which entries hold the versions: `!llvm.ident = !{!0}`, `!dx.valver = !{!2}`.
+        let versions: Vec<String> = text
+            .lines()
+            .filter_map(|l| l.strip_prefix("!llvm.ident = !{").or_else(|| l.strip_prefix("!dx.valver = !{")))
+            .map(|l| format!("{} = ", l.trim_end().trim_end_matches('}')))
+            .collect();
+        assert_eq!(versions.len(), 2, "{text}");
+        let told: Vec<String> =
+            text.lines().filter(|l| !l.starts_with("; shader hash:") && !versions.iter().any(|v| l.starts_with(v.as_str()))).map(str::to_owned).collect();
+        assert!(told.iter().any(|l| l.contains("dx.op.discard")), "{text}");
+        told
     }
 
     // -------------------------------------------------------------------
@@ -4187,7 +4214,7 @@ pub(crate) mod tests {
     fn software_device() -> ID3D12Device {
         let mut made: Option<ID3D12Device> = None;
         // SAFETY: plain creations.
-        unsafe { D3D12CreateDevice(&factory().EnumWarpAdapter::<IDXGIAdapter1>().unwrap(), windows::Win32::Graphics::Direct3D::D3D_FEATURE_LEVEL_12_0, &mut made) }.unwrap();
+        unsafe { crate::render::testcard::create(&factory().EnumWarpAdapter::<IDXGIAdapter1>().unwrap(), windows::Win32::Graphics::Direct3D::D3D_FEATURE_LEVEL_12_0, &mut made) }.unwrap();
         made.unwrap()
     }
 

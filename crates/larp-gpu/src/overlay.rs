@@ -1989,7 +1989,7 @@ mod copy {
             let factory: IDXGIFactory4 = CreateDXGIFactory2(DXGI_CREATE_FACTORY_FLAGS(0)).unwrap();
             let Ok(adapter) = factory.EnumWarpAdapter::<IDXGIAdapter>() else { return };
             let mut device: Option<ID3D12Device> = None;
-            D3D12CreateDevice(&adapter, D3D_FEATURE_LEVEL_11_0, &mut device).unwrap();
+            crate::testcard::create(&adapter, D3D_FEATURE_LEVEL_11_0, &mut device).unwrap();
             let device = device.unwrap();
             let buffer = alloc_vram_buffer(&device, 65537).unwrap();
             assert_eq!(accounting_tags(&buffer), [true, false]);

@@ -14401,7 +14401,7 @@ mod cpu_overhaul_tests {
             let factory = CreateDXGIFactory2::<IDXGIFactory4>(DXGI_CREATE_FACTORY_FLAGS(0)).ok()?;
             let adapter: IDXGIAdapter = factory.EnumWarpAdapter().ok()?;
             let mut device: Option<ID3D12Device> = None;
-            D3D12CreateDevice(&adapter, D3D_FEATURE_LEVEL_11_0, &mut device).ok()?;
+            crate::testcard::create(&adapter, D3D_FEATURE_LEVEL_11_0, &mut device).ok()?;
             device
         }
     }

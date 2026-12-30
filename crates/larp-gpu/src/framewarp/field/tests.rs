@@ -102,7 +102,7 @@ fn nvidia_device() -> windows::core::Result<ID3D12Device> {
             let name = String::from_utf16_lossy(&desc.Description);
             eprintln!("distortion test on {}", name.trim_end_matches('\0'));
             let mut device = None;
-            D3D12CreateDevice(&adapter, D3D_FEATURE_LEVEL_12_0, &mut device)?;
+            crate::testcard::create(&adapter, D3D_FEATURE_LEVEL_12_0, &mut device)?;
             return device.ok_or_else(windows::core::Error::empty);
         }
     }

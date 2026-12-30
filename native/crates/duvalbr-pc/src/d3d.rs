@@ -37,7 +37,7 @@ pub(crate) mod tests {
         });
         let mut device: Option<ID3D12Device> = None;
         // SAFETY: a plain creation.
-        unsafe { D3D12CreateDevice(None, D3D_FEATURE_LEVEL_12_0, &mut device) }.ok()?;
+        unsafe { crate::render::testcard::create(None, D3D_FEATURE_LEVEL_12_0, &mut device) }.ok()?;
         device
     }
 

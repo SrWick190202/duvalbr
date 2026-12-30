@@ -25575,7 +25575,7 @@ mod target_views_and_card_before_tests {
                 return;
             };
             let mut device: Option<ID3D12Device> = None;
-            if D3D12CreateDevice(&adapter, D3D_FEATURE_LEVEL_11_0, &mut device).is_err() {
+            if crate::testcard::create(&adapter, D3D_FEATURE_LEVEL_11_0, &mut device).is_err() {
                 eprintln!("no WARP device: skipped");
                 return;
             }

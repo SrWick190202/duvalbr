@@ -2222,7 +2222,7 @@ fn test_device() -> ID3D12Device {
     unsafe {
         let factory = CreateDXGIFactory1::<IDXGIFactory4>().unwrap();
         let adapter = factory.EnumWarpAdapter::<IDXGIAdapter>().unwrap();
-        D3D12CreateDevice(&adapter, D3D_FEATURE_LEVEL_11_0, &mut device).unwrap();
+        crate::testcard::create(&adapter, D3D_FEATURE_LEVEL_11_0, &mut device).unwrap();
     }
     device.unwrap()
 }
@@ -2946,7 +2946,7 @@ mod native {
             let device = unsafe {
                 let factory = CreateDXGIFactory1::<IDXGIFactory4>()?;
                 let mut hardware: Option<ID3D12Device> = None;
-                if D3D12CreateDevice(None, D3D_FEATURE_LEVEL_11_0, &mut hardware).is_err() {
+                if crate::testcard::create(None, D3D_FEATURE_LEVEL_11_0, &mut hardware).is_err() {
                     hardware = None;
                 }
                 let device = hardware.unwrap_or_else(test_device);

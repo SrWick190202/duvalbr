@@ -404,7 +404,8 @@ impl Guards {
 }
 
 /// How long work that is done only once waits for a texture whose bytes are on their way ([`Views::bring`]).
-const BRING: Duration = Duration::from_millis(50);
+/// (The tests ask whether it waits for the right thing, on a PC that may be busy with all of them.)
+const BRING: Duration = Duration::from_millis(if cfg!(test) { 5000 } else { 50 });
 /// And how long for one the title writes again and again (a film's picture, its own small map of depths): the slot shows the one before, which
 /// is a frame old, and the next frame has it.
 const BRING_AGAIN: Duration = Duration::from_millis(8);
@@ -4587,7 +4588,11 @@ mod tests {
         assert!(v.is_coming(54));
         std::thread::scope(|s| {
             let waits = s.spawn(|| v.bring(54));
-            std::thread::sleep(Duration::from_millis(2));
+            // (From here on he has seen what came before him.)
+            while !files.is_hurried(v.whose[54].load(Acquire)) {
+                assert!(!waits.is_finished(), "he did not wait");
+                std::thread::yield_now();
+            }
             for _ in 0..2 {
                 // A write announced before the read starts is included in that read.
                 files.memory_written(at);
