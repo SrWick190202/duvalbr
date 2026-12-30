@@ -692,7 +692,8 @@ try {
     }
 
     $sums = Join-Path $stage 'SHA256SUMS.txt'
-    Set-Content -LiteralPath $sums -Value $sumLines -Encoding ascii
+    # Keep the signed bytes identical for Windows readers and sha256sum in Git Bash.
+    [IO.File]::WriteAllText($sums, ($sumLines -join "`n") + "`n", [Text.Encoding]::ASCII)
 
     # Original DUVALBR changes (c) 2026 SrWick190202. See ATTRIBUTION.md, section 7(b).
     # Verify both detached signatures before replacing any previous output.
