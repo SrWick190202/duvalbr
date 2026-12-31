@@ -4,6 +4,31 @@ What was measured, on which PC, and what was not tried. The frame rates are of t
 
 [How it behaves and why](docs/TECHNICAL_REPORT.md) · [Changes](CHANGELOG.md)
 
+## v1.0.3 development builds
+
+### Gameplay before the latest startup change
+
+Build `6565b52e`, Windows, RTX 5070 12 GB, Ryzen 7 8700F, 32 GB RAM, 1920 × 1080 at 180 Hz, DLSS Frame Generation 2×. The game used NVIDIA Streamline directly. In a manual session on December 31, 2026, 154 readings at roughly five-second intervals covered about 13 minutes of play. We excluded initial loading, a short transition and the exit menu. The figures are averages of the game's own counters.
+
+| Gameplay | Rendered FPS | FPS with 2× | Longest base frame |
+|---|---:|---:|---:|
+| First three minutes | 28.6 | 58.2 | 59.2 ms |
+| Full sample | 28.5 | 57.9 | 179.9 ms |
+| Last three minutes | 28.8 | 58.4 | 140.7 ms |
+| Last minute | 29.8 | 61.2 | 140.7 ms |
+
+The GPU averaged 97.1% utilization during hardware sampling. Peak memory use was 10.7 GiB across the card and 8.8 GiB locally for the game. No sustained memory displacement occurred. This session cannot establish how the build behaves under that pressure. The game reused 9,108 cached pipeline states and wrote one new state.
+
+Three frames exceeded 100 ms. They took 179.9, 134.3 and 140.7 ms, including 143.7, 107.5 and 109.7 ms respectively waiting for four cached graphics states. Their complete identifiers were missing from the initial queue.
+
+A separate scripted session of 41.7 minutes averaged 65.3 FPS during 96 short runs, moving the player between starting points. In eight comparable night runs, the previous build averaged 63.4 FPS and this one averaged 63.0 FPS. Traffic, obstacles and the camera varied. These tests do not establish a sustained FPS improvement.
+
+### Latest source
+
+The opening queue now includes the four observed states. The catalog tests covered 109,313 entries. With a full history containing zero, two or all four of those states, each was submitted once within the original 3,072-slot baseline. The change keeps existing cache keys. A repeat gameplay session with this change is still pending.
+
+On December 31, the standard suites passed 3,441 native, 4,813 classic, 490 launcher and 21 interface tests. A separate six-test run with the local catalog passed four additional tests normally skipped and repeated two standard checks. Across these runs, 8,769 distinct tests passed, zero failed and 268 remained skipped. Hardware gameplay coverage was limited to the RTX 5070.
+
 ## v1.0.2
 
 The same PC and game build, native version, December 29, 2026 (local time).

@@ -474,6 +474,12 @@ each quad of pixels is drawn by the program's own form for it (stage `Quad`).
 
 ## Pipelines before play
 
+With paced preloading and `LARP_PC_STUTTER_GUARD` enabled, known slow draws in local history go first. The opening batch takes up to
+2,048 personal entries while the catalog is scanned. Priority states missing from local history follow, then the rest of the personal list.
+This leaves 1,024 slots in the baseline startup allowance for priorities until lookup finishes. Unused slots go back to personal history.
+All three batches share one cumulative limit. The list of known waits uses full state identifiers, including the pixel mask. The scheduler
+does not change pipeline keys or create a second cache. Set `LARP_PC_STUTTER_GUARD=0` to keep the original history order.
+
 During play, the catalog worker also watches for states the engine creates as areas load. It keeps at most 24 unique hints for four seconds
 each and checks at most once every 150 ms while work is pending. It can request one whole state per check and up to 128 per session.
 This uses the existing pipeline pool, cache keys and priority system. Active draws have priority. Outstanding compilation, a frame time above

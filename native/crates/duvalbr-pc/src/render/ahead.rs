@@ -46,6 +46,8 @@ pub(super) const OFTEN: &[u8] = include_bytes!("../often.bin");
 /// Existing full identifiers of states seen on drives with disk stalls.
 /// A program pair can describe several states. Only include observed ones.
 const SLOW_DRAWS: &[Name] = &[
+    // Four complete states behind three disk stalls (180, 134 and 141 ms).
+    0xb4204f832079c654f2ebe347a32cb52e, 0x912186ac4d534fcb2eab585b897895bf, 0x03a50400370d7cca816aaeb0d15410d2, 0x2aa3c1324f3be53a6f7f2d9f15578681,
     // 28 waits in a 34-minute drive, including four masked draws and depth-only passes.
     0x609f6a68bd9050878212654b9117af4a, 0xbba03b22154299150e5f1426dab3335a, 0x143ca7d0084842a276ba8a53f9463a65, 0xc34dc7341c0380221658d87998012f05,
     0x9ef533a3d6f8a1a5274feceafdbc7c38, 0xd2afa105eb32dcdd1500117f6876741c, 0x3543c8ba949d4d87b9a571238fefeada, 0x2f1d8d70de3eafb7d631546d9a0acfa7,
@@ -186,6 +188,28 @@ pub(super) fn name_of(of: &Pipeline, quad: bool) -> Name {
 pub(super) fn prioritize_waits(drawn: &mut [Wanted]) {
     let slow: Set<_> = SLOW_DRAWS.iter().copied().collect();
     drawn.sort_by_cached_key(|(p, q)| !slow.contains(&name_of(p, *q)));
+}
+
+/// Start the driver's workers on recent draws while the catalog is scanned. A long
+/// personal history must leave room for stalls this PC has never encountered.
+/// The same cumulative slot and memory checks apply to all three submissions.
+pub(super) fn queue_opening(
+    history: &[Wanted], guard: bool, mut submit: impl FnMut(&[Wanted], usize) -> usize,
+    lookup: impl FnOnce() -> (Vec<Wanted>, Vec<Wanted>),
+) -> (usize, Vec<Wanted>, Vec<Wanted>) {
+    // The baseline queue holds 3/4 of KEPT. Leave 1/4 for catalog priorities.
+    let cut = if guard { history.len().min(super::pipelines::KEPT / 2) } else { history.len() };
+    let first = submit(&history[..cut], 0);
+    let (mut priority, others) = lookup();
+    let early = submit(&priority, first);
+    let complete = first == cut && early - first == priority.len();
+    let total = if complete && cut < history.len() {
+        submit(&history[cut..], early)
+    } else {
+        early
+    };
+    priority.truncate(early - first);
+    (total - priority.len(), priority, others)
 }
 
 /// A drive can use several render states of the same shaders. Fill only spare
@@ -1031,6 +1055,62 @@ mod tests {
         let mut equivalent = variant(0);
         equivalent.graphics.as_mut().unwrap().sample_mask = 7;
         assert!(companions([&equivalent], &seen, &queued, 64, |_, _| true).is_empty());
+    }
+
+    #[test]
+    fn opening_priorities_use_existing_slots_before_the_history_fills_them() {
+        let limit = KEPT * 3 / 4;
+        let history: Vec<_> = (1..=limit).map(|i| (Pipeline::compute(i as u64, 0), false)).collect();
+        let lookup = || (vec![(Pipeline::compute(0, 0), false); 4], vec![(Pipeline::compute(99, 0), false)]);
+        let run = |guard, capacity: usize, count| {
+            let mut submitted = Vec::new();
+            let (personal, priority, general) = queue_opening(&history[..count], guard, |batch, offset| {
+                assert_eq!(submitted.len(), offset);
+                submitted.extend(batch.iter().take(capacity - offset).map(|(p, _)| p.compute.unwrap()));
+                submitted.len()
+            }, lookup);
+            assert_eq!(submitted.len(), personal + priority.len());
+            assert_eq!(general.len(), 1);
+            assert_eq!(submitted.iter().filter(|&&x| x == 0).count(), priority.len());
+            assert!(submitted.iter().copied().filter(|&x| x != 0).eq(1..=personal as u64));
+            (personal, priority.len())
+        };
+        assert_eq!(run(true, limit, limit), (limit - 4, 4));
+        assert_eq!(run(true, limit, 3), (3, 4));
+        assert_eq!(run(true, limit, 0), (0, 4));
+        assert_eq!(run(true, KEPT / 2 + 1, limit), (KEPT / 2, 1));
+        assert_eq!(run(true, 1, limit), (1, 0));
+        assert_eq!(run(false, limit, limit), (limit, 0));
+    }
+
+    #[test]
+    #[ignore = "needs the engine catalog (DUVALBR_TEST_LIST)"]
+    fn four_disk_stalls_fit_the_opening_with_or_without_history() {
+        let all = created::pipelines(&created::real()).unwrap();
+        let pairs = [
+            (0x4212796ebece9dc0, 0x149e9a1203ecddb3), (0x46b46ab93a6a860d, 0x8d122d5cf671569a),
+            (0x2cfee8b170a0c2a6, 0xd864ccf932d3345d), (0x589d875e0fa1e75e, 0x6e9e6af077418e4b),
+        ];
+        let targets: Vec<_> = all.iter().filter(|p| p.mesh.zip(p.pixel).is_some_and(|pair| pairs.contains(&pair)))
+            .map(|p| (p.clone(), false)).collect();
+        assert_eq!(targets.len(), pairs.len());
+        let ids: HashSet<_> = targets.iter().map(|(p, q)| name_of(p, *q)).collect();
+        assert_eq!(ids.len(), 4);
+        assert!(ids.iter().all(|n| SLOW_DRAWS.contains(n)));
+        for seen in [0, 2, 4] {
+            let mut history: Vec<_> = (1..=KEPT).map(|i| (Pipeline::compute(i as u64, 0), false)).collect();
+            history.extend_from_slice(&targets[..seen]);
+            prioritize_waits(&mut history);
+            let mut found = Vec::new();
+            let (personal, early, _) = queue_opening(&history, true, |batch, offset| {
+                let n = batch.len().min(KEPT * 3 / 4 - offset);
+                found.extend(batch[..n].iter().map(|(p, q)| name_of(p, *q)).filter(|n| ids.contains(n)));
+                offset + n
+            }, || frequent_split(OFTEN, all.iter().chain(created::met()), &history, true, true));
+            assert_eq!(found.len(), 4);
+            assert_eq!(found.into_iter().collect::<HashSet<_>>(), ids);
+            assert_eq!(personal + early.len(), KEPT * 3 / 4);
+        }
     }
 
     #[test]

@@ -66,6 +66,10 @@ Pictures from the game's own photo mode, with the FPS panel left on. Four of the
 
 ## How it runs
 
+The v1.0.3 test build averaged **57.9 FPS with 2× frame generation** during a 13-minute gameplay sample on an RTX 5070. Three frames took over 100 ms while waiting for cached graphics pipelines. The latest source prioritizes those four states at startup. The new order passed catalog tests and still needs a repeat drive. See the [measurements and test limits](TEST_RESULTS.md).
+
+### Earlier measurements
+
 Measured on one PC: RTX 5070 12 GB, Ryzen 7 8700F, 32 GB, 1080p, native version. Everything at its highest: DLAA, Ray Reconstruction, neural rendering, ray-traced shadows and reflections.
 
 | | Rendered | Shown |
@@ -79,7 +83,7 @@ Measured on one PC: RTX 5070 12 GB, Ryzen 7 8700F, 32 GB, 1080p, native version.
 
 ## What works
 
-As of v1.0.2, on the PC above:
+The table covers v1.0.3 development builds and earlier checks on the PC above.
 
 | Part | Status |
 |---|---|
@@ -87,11 +91,11 @@ As of v1.0.2, on the PC above:
 | DLSS, Ray Reconstruction, neural rendering, frame generation 2× to 4× | Works, measured in the game |
 | F10 panel, launcher, updates page | Works |
 | Drill, photo mode, Esc, menu tabs, weapon wheel with the mouse | Played in an earlier build, not again in this one |
-| DLSS 5 Style (natural, standard, cinematic) | New. Works, checked on the card with pictures of the game |
-| Start without the "no controller" notice, with mouse and keyboard | New. Works, played |
-| Eight guards against crashes of the game | New. Checked against the game's program, not over long play |
-| Memory that comes back to the card first, shorter waits for late shaders | New. Played for a few minutes only |
-| Classic version | Passes its tests, except four of the old shader cache's. Not played in this version |
+| DLSS 5 Style (natural, standard, cinematic) | Checked on the card with pictures of the game in an earlier build |
+| Start without the "no controller" notice, with mouse and keyboard | Checked in v1.0.2 |
+| Eight guards against crashes of the game | Checked against the game's program in an earlier build |
+| Memory recovery and shader waits | Played for 42 minutes in a scripted test without sustained displacement. Recovery under sustained pressure still needs verification |
+| Classic version | 4,813 automated checks passed. Gameplay in this version remains untested |
 | Radeon and Arc | Experimental. Automatic tests only |
 | 4K at native resolution on 12 GB | Too slow to play |
 | Linux | Not supported for now, see the [roadmap](docs/ROADMAP.md) |

@@ -370,20 +370,23 @@ pub unsafe fn install(base: usize, places: &Places) -> Result<(), String> {
             if guard {
                 super::ahead::prioritize_waits(&mut before);
             }
-            let there = r.programs.ahead(&before, 0);
-            match driver::wake(&device) {
-                Ok(took) => tracing::info!("PC renderer: the driver's compiler is awake after {:.0} ms", took.as_secs_f64() * 1000.0),
-                Err(why) => tracing::warn!(why, "PC renderer: the driver's compiler was not woken"),
-            }
-            // Queue #47's driving-stall and met.bin entries before speculative compute programs so a long drawn.bin cannot push them out.
-            let lookup = Instant::now();
             let all = || descriptions.iter().filter_map(|list| list.get().ok()).flatten().chain(prepare::met(&pack));
-            let (priority, mut others) = often_split(OFTEN, all(), &before);
-            tracing::info!(ms = lookup.elapsed().as_millis() as u64, priority = priority.len(), others = others.len(), "pc-ahead: looked up frequent pipelines");
-            let with_priority = r.programs.ahead(&priority, there);
+            let (there, priority, mut others) = super::ahead::queue_opening(
+                &before, guard, |batch, count| r.programs.ahead(batch, count), || {
+                    match driver::wake(&device) {
+                        Ok(took) => tracing::info!("PC renderer: the driver's compiler is awake after {:.0} ms", took.as_secs_f64() * 1000.0),
+                        Err(why) => tracing::warn!(why, "PC renderer: the driver's compiler was not woken"),
+                    }
+                    let lookup = Instant::now();
+                    let (priority, others) = often_split(OFTEN, all(), &before);
+                    tracing::info!(ms = lookup.elapsed().as_millis() as u64, priority = priority.len(), others = others.len(), "pc-ahead: looked up frequent pipelines");
+                    (priority, others)
+                },
+            );
+            let with_priority = there + priority.len();
             // All programs of compute, those first that are often drawn with. There is a set number of them, and they take longest: on a drive of
             // three minutes (12-27, Ryzen 5 7535HS, RTX 4050, 16 GB) 119 of the 127 pipelines that draws stood still for and no list had were of these.
-            let mut named = [&before[..], &priority[..with_priority - there]].concat();
+            let mut named = [&before[..], &priority[..]].concat();
             let compute = super::ahead::rest_of_compute(prepare::alone(&pack), &named);
             let roomy = super::pipelines::memory_here() >= super::pipelines::PRELOAD_MIN_RAM;
             let with_compute = if prepared && roomy { r.programs.ahead(&compute, with_priority) } else { with_priority };
