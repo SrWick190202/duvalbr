@@ -785,7 +785,14 @@ impl Room {
     fn pressure(&mut self, there: bool, memory: Option<[u64; 2]>, need: u64, roomy: bool) -> bool {
         let budget = memory.filter(|&[_, room]| room != 0).map(|[used, room]| {
             let reserve = if room <= 12 << 30 { 384 << 20 } else { 128 << 20 };
-            [used, room.saturating_sub(reserve).max(1)]
+            let effective = room.saturating_sub(reserve).max(1);
+            // An already resident model does not allocate its textures again.
+            // On a 10-12 GiB budget, a single frame with 71 MiB free killed
+            // the model, then its recreation took a second on a later frame.
+            // Keep the 12-frame test. Still exit immediately at 64 MiB or
+            // less, and never relax admission for a new model.
+            let transient = there && room >= 10 << 30 && room <= 12 << 30 && room.saturating_sub(used) > SLACK;
+            [used, if transient { effective.max(used.saturating_sub(FAR_OVER)) } else { effective }]
         });
         if !there && (!roomy || budget.is_some_and(|[used, room]| room.saturating_sub(used) < need.saturating_add(SPARE))) {
             let slow = self.back.is_some_and(|at| self.frame - at <= JUST) || memory.is_some_and(|[used, room]| room != 0 && used.saturating_sub(room) > FAR_OVER);
@@ -896,6 +903,17 @@ struct Ahead {
 
 impl Ahead {
     const NEW: Ahead = Ahead { seen: None, frames: 0, decided: None, busy: false };
+
+    // The pressure guard has already waited for the required stable frames.
+    // A resume is independent of the one-shot startup decision for this epoch.
+    fn resume(&mut self, key: Key, allowed: bool, spawn: impl FnOnce() -> bool) -> bool {
+        if !allowed || self.busy || !spawn() {
+            return false;
+        }
+        self.decided = Some(key.epoch);
+        self.busy = true;
+        true
+    }
 
     /// A frame without anything to work on. Whether to make it now.
     fn due(&mut self, key: Key) -> bool {
@@ -1106,6 +1124,7 @@ pub(super) unsafe fn over(
         return None;
     };
     let forced_on = forced();
+    let was_paused = s.room.pause.is_some();
     let lacks = if guarded() && !forced_on {
         let memory = super::card::memory_used();
         let roomy = !super::card::short();
@@ -1129,13 +1148,25 @@ pub(super) unsafe fn over(
         return None;
     }
     NO_USE.store(false, Release);
+    // A paused model has no live output. Rebuild on the existing private queue
+    // once the memory check above clears, even if this frame already has inputs.
+    // The worker publishes only after its fence and rechecks the request/pressure.
+    static AHEAD: OnceLock<bool> = OnceLock::new();
+    if was_paused && !forced_on && s.made.is_none() && !beside_unlocked() {
+        let allowed = *AHEAD.get_or_init(|| says("LARP_NR_AHEAD")) && super::dlss::has_context();
+        if s.ahead.resume(key, allowed, || {
+            let device = device.clone();
+            std::thread::Builder::new().name("neural resume".into()).spawn(move || make_ahead(&device, key, seen)).is_ok()
+        }) {
+            tracing::info!("neural rendering: rebuilding after memory pressure on a private queue");
+        }
+    }
     let Some(mut inputs) = inputs else {
         // (A menu, a film, a load; or the engine's own upscaler, which names neither.)
         if s.last.is_some_and(|last| last.elapsed() > IDLE) {
             (s.made, s.last) = (None, None);
         }
         s.say("waits for a frame with depth and movements (they come with DLSS or FSR as the upscaler)", false);
-        static AHEAD: OnceLock<bool> = OnceLock::new();
         if s.made.is_none() && *AHEAD.get_or_init(|| says("LARP_NR_AHEAD")) && super::dlss::has_context() && s.ahead.due(key) {
             let free = super::card::memory_used().is_some_and(|[used, room]| used + AHEAD_ROOM <= room);
             let device = device.clone();
@@ -1310,6 +1341,22 @@ mod pressure_tests {
         }
         let mut large = Room::NEW;
         assert!((0..2 * STRAINED).all(|_| !large.pressure(true, Some([(16 << 30) - (256 << 20), 16 << 30]), 0, false)));
+    }
+
+    #[test]
+    fn a_resident_model_survives_a_short_upload_but_not_sustained_pressure() {
+        let room = 10_843u64 << 20;
+        let sample = |free: u64| Some([room - (free << 20), room]);
+        let mut state = Room::NEW;
+        for free in [372u64, 306, 71, 269, 809] {
+            assert!(!state.pressure(true, sample(free), 0, false));
+        }
+        assert!((1..STRAINED).all(|_| !state.pressure(true, sample(71), 0, false)));
+        assert!(state.pressure(true, sample(71), 0, false));
+        for (there, memory) in [(true, sample(64)), (true, Some([room + 1, room])), (false, sample(71))] {
+            let mut fresh = Room::NEW;
+            assert!(fresh.pressure(there, memory, 0, true));
+        }
     }
 
     #[test]

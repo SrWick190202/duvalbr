@@ -986,6 +986,11 @@ place. It needs the frame's depth and movements: they are copied where the engin
 nothing for it while the engine's own upscaler makes the picture. NVIDIA's `nvngx_dlssnr.dll` is the player's: it is looked for (`render/nvidia_files.rs`)
 where `LARP_DLSS_PATH` says, in `dlss` beside the program, beside the program, and in the folder `darner get-dlss` fills; a signed one goes first. It is made on a thread while a menu or a loading screen is shown (`LARP_NR_AHEAD`),
 and lets go of its memory while the card has too little (`LARP_NR_GUARDRAILS`).
+For budgets from 10 to 12 GiB, a resident model with more than 64 MiB still free uses the sustained 12-frame pressure test even during a
+short upload spike. At or below 64 MiB the immediate guard still applies. Startup and recovery still require the original headroom.
+After a pressure pause the renderer can rebuild the model on its private queue even if it prepared the same model on startup. It publishes
+the result after completion and rechecks the epoch and pressure. This removes the inline rebuild in that case. Calls sharing the vendor
+library lock can still contend. `LARP_NR_AHEAD=0` keeps inline creation.
 With frame generation on, it comes first: the pictures between are made of its answer (`screen_generated.rs`), and both use one copy of depth and movements.
 If the card's device is lost after the model has worked, the next start turns the option off and says so in the log and the settings' menu.
 If file, card or driver will not do, the log has one line that says which, and the picture stays as it is.
@@ -1310,6 +1315,7 @@ Milliseconds for the draws of a frame by day, without their pixels (RTX 4080), a
 | `LARP_ULTRAWIDE=1` | the size of the picture, the camera's angle and the size of the interface come from `ultrawide\uw-options.ini` beside the program, made at the first such start (`engine/wide.rs`). A `resolution` the engine does not list comes before it. `0`: at such a size the interface keeps 16:9 in the middle instead of taking the whole width |
 | `LARP_PC_SCALE=<0.2 to 1>` | how much of the output's width and height the title draws itself under its own upscaler (`scale.rs`). Its own is two thirds: 1706x960 for 2560x1440. 1 draws every pixel |
 | `LARP_PC_SPACE_BURST_STOCK=0` | a card of more than 8 GB gives its empty buffer heaps back, and makes none ahead, as soon as its caches have to go; otherwise it keeps that stock until less than 256 MiB are left |
+| `LARP_PC_BUFFER_BRIDGE=0` | disable the emergency buffer pool. On direct-upload cards with at least 10 GiB, tight pressure and 128 MiB displaced (64 during recovery), the existing worker may fill a deficit below 48 MiB of free tiles from shared memory. It checks RAM, commit and shared budget outside the mapping lock. At most 128 MiB of these heaps may exist including active and retiring heaps. New buffers take local holes first. No active mappings move. The space log counts 64 KiB tiles drawn from emergency stock. Lowering the manual budget below 10 GiB disables this path. |
 | `LARP_PC_RENDER_GPU_UPLOAD=0` | Windows is taken not to have heaps of the card's that the processor writes, to try those of NVIDIA's driver |
 | `LARP_UPLOAD_HEAPS_OPT_IN=0` | a Windows before 11 24H2 is not asked for heaps of the card's that the processor writes |
 | `LARP_VSYNC=1` | every present waits for the screen's refresh, including generated pictures |

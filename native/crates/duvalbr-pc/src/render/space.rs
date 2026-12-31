@@ -249,6 +249,20 @@ fn stock_pressure(on: bool, caches: Pressure, capacity: u64, [used, room]: [u64;
     if on && caches == Pressure::Tight && capacity > SPILLS && left { Pressure::at_ease(room) } else { caches }
 }
 
+// With 645 MiB displaced, creating 41 local heaps took 670 ms on a single
+// frame. Use prebuilt shared buffer tiles only after exhausting local holes.
+const BRIDGE_READY: usize = (48 << 20) / GRANULE as usize;
+const BRIDGE_CAP: u64 = 128 << 20;
+
+fn burst_bridge(enabled: bool, capacity: u64, pressure: Pressure, outside: u64, recovering: bool) -> bool {
+    enabled && capacity >= 10 << 30 && pressure == Pressure::Tight
+        && (outside >= 128 << 20 || (recovering && outside >= 64 << 20))
+}
+
+fn bridge_refill(available: usize, shared: u64) -> bool {
+    available < BRIDGE_READY && shared <= BRIDGE_CAP.saturating_sub(HEAP)
+}
+
 /// The most blocks of the title's memory that the card is shown.
 const SHOWS: usize = 4096;
 /// How much is taken at the most until two kinds of memory lie in a row.
@@ -857,6 +871,7 @@ pub(crate) struct Space {
     local_room: LocalRoom,
     /// `LARP_PC_SPACE_BURST_STOCK`: see [`stock_pressure`].
     burst_stock: bool,
+    bridge: bool,
     // All CPU writers and descriptor builders share the same shadow index.
     pub(super) shadows: Option<Shadows>,
     /// One for every [`STEP`] of the span.
@@ -895,6 +910,7 @@ pub(crate) struct Counts {
     /// Heaps made ahead, and by whoever needed one at once.
     pub(crate) ahead: AtomicU64,
     pub(crate) at_once: AtomicU64,
+    bridged: AtomicU64,
     pub(crate) mappings: AtomicU64,
     pub(crate) mapping_us: AtomicU64,
     /// Granules a second window has too.
@@ -1095,6 +1111,7 @@ impl Space {
             placement: Placement::new(),
             local_room: LocalRoom::new(super::dlss_inputs::says("LARP_PC_LOW_VRAM_OPT")),
             burst_stock: super::dlss_inputs::says("LARP_PC_SPACE_BURST_STOCK"),
+            bridge: super::dlss_inputs::says("LARP_PC_BUFFER_BRIDGE"),
             shadows: Shadows::configured(),
             copy: CopyOptions {
                 runs: super::dlss_inputs::says("LARP_PC_SPACE_WRITE_RUNS"),
@@ -1906,6 +1923,12 @@ impl Space {
         self.local_room.pressure(self.stock_pressure(), self.bytes_on_card())
     }
 
+    fn bridge_active(&self, pressure: Pressure) -> bool {
+        burst_bridge(self.bridge && self.burst_stock && self.local_upload && self.placement.spill
+            && self.placement.guard_ahead && self.worker.load(Acquire), capacity(), pressure,
+            super::strayed::bytes(), super::edge::recovering())
+    }
+
     /// A heap was made on the card: counts it if the pressure alone would have had it elsewhere.
     fn stayed(&self) {
         if self.stock_pressure() == Pressure::Tight && self.pressure() != Pressure::Tight {
@@ -2017,6 +2040,11 @@ impl Space {
     /// Whether to wake the worker, and which pool to refill. Avoid waking it for every allocation
     /// when Tight forbids speculative local heaps and spilling is off.
     fn refill(&self, b: &Backing, reserve: Reserve) -> Option<bool> {
+        // Large loads can consume hundreds of local MiB before the worker
+        // re-acquires this lock. Prepare the standby pool independently.
+        if b.beside.len() < BRIDGE_READY && self.bridge_active(self.pressure()) {
+            return bridge_refill(b.beside.len(), self.counts.spilled.load(Relaxed)).then_some(true);
+        }
         if b.free.len() >= reserve.low {
             return None;
         }
@@ -2029,7 +2057,12 @@ impl Space {
     fn stock(&self, heap: Heap) -> bool {
         let mut b = self.lock();
         let pressure = self.pressure();
-        let keep = if heap.spill { self.placement.spill_now(&b, pressure) } else { !self.placement.guard(pressure) };
+        let keep = if heap.spill {
+            self.placement.spill_now(&b, pressure)
+                || (self.bridge_active(pressure) && b.beside.len() < BRIDGE_READY && self.counts.spilled.load(Relaxed) <= BRIDGE_CAP)
+        } else {
+            !self.placement.guard(pressure)
+        };
         if !keep {
             drop(b);
             self.let_heaps_go(vec![heap], true);
@@ -2145,6 +2178,23 @@ impl Space {
         if reserve.immediate && b.empty.len() <= reserve.spare {
             return;
         }
+        // When the worker maintains an emergency pool, a live shared block
+        // must not displace the last empty local heap, or vice versa.
+        let separate = !b.beside.is_empty() && self.bridge_active(self.pressure());
+        self.trim_pools(b, now, reserve, separate);
+    }
+
+    fn trim_pools(&self, b: &mut Backing, now: u64, reserve: Reserve, separate: bool) {
+        let standby = BRIDGE_READY / (HEAP / GRANULE) as usize;
+        let pool = |t: &Tiles| usize::from(separate && t.heap.as_ref().is_some_and(|heap| heap.spill));
+        if separate && reserve.immediate && b.empty.len() <= reserve.spare + standby {
+            // Stale entries can only overcount. No scan of thousands of live heaps
+            // when both pools are already inside their limits.
+            let shared = b.empty.iter().map(|&(_, n, _)| pool(&b.heaps[n as usize])).sum::<usize>();
+            if shared <= standby && b.empty.len() - shared <= reserve.spare {
+                return;
+            }
+        }
         let (mut going, mut spared) = (Vec::new(), Vec::new());
         let idle = |t: &Tiles| t.used == 0 && t.heap.is_some() && !t.shows.is_empty();
         let mut remaining = None;
@@ -2156,8 +2206,17 @@ impl Space {
             if !idle(&b.heaps[n as usize]) || b.empty.iter().any(|e| e.1 == n) {
                 continue;
             }
-            let left = remaining.get_or_insert_with(|| b.heaps.iter().filter(|t| idle(t)).count());
-            if *left <= reserve.spare {
+            let remaining = remaining.get_or_insert_with(|| {
+                let mut left = [0usize; 2];
+                for t in b.heaps.iter().filter(|t| idle(t)) {
+                    left[pool(t)] += 1;
+                }
+                left
+            });
+            let kind = pool(&b.heaps[n as usize]);
+            let left = &mut remaining[kind];
+            let keep = if kind == 0 { reserve.spare } else { standby };
+            if *left <= keep {
                 spared.push((now, n, Instant::now()));
                 continue;
             }
@@ -2215,7 +2274,12 @@ impl Space {
         })
     }
 
-    fn back_with(&self, b: &mut Backing, address: u64, len: u64, instead: bool, mut make: impl FnMut(bool) -> Result<Heap, String>) -> Result<(), String> {
+    fn back_with(&self, b: &mut Backing, address: u64, len: u64, instead: bool, make: impl FnMut(bool) -> Result<Heap, String>) -> Result<(), String> {
+        let bridge = !b.beside.is_empty() && self.bridge_active(self.pressure());
+        self.back_tiles(b, address, len, instead, bridge, make)
+    }
+
+    fn back_tiles(&self, b: &mut Backing, address: u64, len: u64, instead: bool, bridge: bool, mut make: impl FnMut(bool) -> Result<Heap, String>) -> Result<(), String> {
         if !Self::holds(address, len) || len > STEP {
             self.counts.outside.fetch_add(1, Relaxed);
             return Err(format!("{address:#x} and {len} bytes behind it have no window"));
@@ -2225,6 +2289,7 @@ impl Space {
         }
         let began = std::time::Instant::now();
         let (mut fresh, mut over_seam): (Vec<u64>, Vec<u64>) = (Vec::new(), Vec::new());
+        let mut from_stock = 0u64;
         // Nothing in fresh is visible yet. A failed second heap or window must not strand the earlier tiles without a holder.
         let undo = |b: &mut Backing, fresh: &[u64], why: String| {
             let now = self.frames();
@@ -2244,7 +2309,10 @@ impl Space {
             if self.granule(g) == 0 {
                 if !b.places.contains_key(&g) {
                     // Use local holes before growing either pool. Never change the memory of a published tile.
-                    let mut spill = b.free.is_empty() && self.placement.spill_now(b, self.pressure());
+                    // Only consume ready tiles. The worker alone may grow this
+                    // pool, with a fresh RAM and shared GPU budget check.
+                    let bridged = bridge && b.free.is_empty() && !b.beside.is_empty();
+                    let mut spill = bridged || (b.free.is_empty() && self.placement.spill_now(b, self.pressure()));
                     if b.free_in(spill).is_empty() {
                         let hurry = std::time::Instant::now();
                         let heap = make(spill).map_err(|why| undo(b, &fresh, why))?;
@@ -2255,6 +2323,7 @@ impl Space {
                     }
                     let tile = b.take_tile(spill, limit::pressure() == Pressure::Tight)
                         .ok_or_else(|| undo(b, &fresh, "no tile".into()))?;
+                    from_stock += u64::from(bridged);
                     b.places.insert(g, tile);
                 }
                 runs.add(g / PER, 0, (g % PER) as u32, b.places[&g]);
@@ -2275,6 +2344,9 @@ impl Space {
             }
         }
         self.map(b, runs.0).map_err(|why| undo(b, &fresh, why))?;
+        if from_stock != 0 {
+            self.counts.bridged.fetch_add(from_stock, Relaxed);
+        }
         if self.worker.load(Acquire) && self.refill(b, Reserve::current(self.stock_pressure())).is_some() {
             self.called.notify_one();
         }
@@ -2920,14 +2992,15 @@ impl Space {
             for_good,
             c.with_others.load(Relaxed)
         ) + &format!(
-            "; {} granules with a second address, {} constants without one, {} granules in windows for texels of 12 bytes; {} MiB of explicit spills, {} spill fallbacks, {} heaps kept on a card with room, {shared} MiB of dealt heaps in shared fallback, {} MiB on the card in all",
+            "; {} granules with a second address, {} constants without one, {} granules in windows for texels of 12 bytes; {} MiB of explicit spills, {} spill fallbacks, {} heaps kept on a card with room, {shared} MiB of dealt heaps in shared fallback, {} MiB on the card in all, {} buffer tiles from emergency stock",
             c.second.load(Relaxed),
             c.no_second.load(Relaxed),
             c.earlier.load(Relaxed),
             mib(&c.spilled),
             c.spill_fallbacks.load(Relaxed),
             c.stayed.load(Relaxed),
-            self.bytes_on_card() >> 20
+            self.bytes_on_card() >> 20,
+            c.bridged.load(Relaxed)
         )
             + &self.arena.get().map_or(String::new(), |b| {
                 let cached = b.cached.as_ref().map_or(String::new(), |c| {
@@ -4018,6 +4091,81 @@ mod tests {
         for caches in [Normal, Small] {
             assert_eq!(stock_pressure(true, caches, card, [9_588 * MIB, room], 0), caches);
         }
+    }
+
+    #[test]
+    fn burst_bridge_is_bounded_and_requires_observed_displacement() {
+        use Pressure::*;
+        let card = 12u64 << 30;
+        assert!(burst_bridge(true, card, Tight, 645 * MIB, false));
+        assert!(burst_bridge(true, card, Tight, 64 * MIB, true));
+        assert!(!burst_bridge(true, card, Tight, 64 * MIB, false));
+        assert!(!burst_bridge(true, card, Tight, 0, true));
+        assert!(!burst_bridge(false, card, Tight, 700 * MIB, true));
+        assert!(!burst_bridge(true, card, Normal, 700 * MIB, true));
+        assert!(!burst_bridge(true, 8 << 30, Tight, 700 * MIB, true));
+        assert!(bridge_refill(BRIDGE_READY - 1, BRIDGE_CAP - HEAP));
+        assert!(!bridge_refill(BRIDGE_READY, 0));
+        assert!(!bridge_refill(0, BRIDGE_CAP));
+        assert!(!bridge_refill(0, BRIDGE_CAP - HEAP + 1));
+    }
+
+    #[test]
+    fn burst_bridge_does_not_displace_local_spares_or_keep_refilling() {
+        let Some(gpu) = Gpu::get() else { return };
+        let space = Space::with(&gpu.device, false).unwrap();
+        let mut b = space.lock();
+        let reserve = Reserve::for_budget(Pressure::Tight, true, true, true, true);
+        let tiles = (HEAP / GRANULE) as usize;
+        for (properties, count) in [(SPILL, BRIDGE_READY / tiles + 4), (UPLOAD, reserve.spare + 5)] {
+            for _ in 0..count {
+                let n = Space::deal(&mut b, space.heap_to_deal(properties).unwrap());
+                b.empty.push_back((1, n, Instant::now()));
+            }
+        }
+        for frame in 2..12 {
+            space.trim_pools(&mut b, frame, reserve, true);
+            assert_eq!((b.free.len(), b.beside.len(), b.gone.len()), (reserve.spare * tiles, BRIDGE_READY, 9));
+            assert!(!bridge_refill(b.beside.len(), space.counts.spilled.load(Relaxed)));
+        }
+        space.trim_pools(&mut b, 12, reserve, false);
+        assert_eq!(b.available(true), reserve.spare * tiles);
+    }
+
+    #[test]
+    fn burst_bridge_handles_41_heaps_without_an_allocation_on_the_frame() {
+        let Some(gpu) = Gpu::get() else { return };
+        let space = Space::with(&gpu.device, false).unwrap();
+        let at = 5 * STEP;
+        {
+            let mut b = space.lock();
+            Space::deal(&mut b, space.heap_to_deal(UPLOAD).unwrap());
+            while bridge_refill(b.beside.len(), space.counts.spilled.load(Relaxed)) {
+                Space::deal(&mut b, space.heap_to_deal(SPILL).unwrap());
+            }
+            assert_eq!(b.beside.len(), BRIDGE_READY);
+            space.back_tiles(&mut b, at, 42 * HEAP, false, true, |_| panic!("synchronous heap")).unwrap();
+            assert!(b.free.is_empty());
+            assert!(!b.heap(b.places[&(at / GRANULE)].0).unwrap().spill);
+            assert_eq!(space.counts.bridged.load(Relaxed), 41 * HEAP / GRANULE);
+            let before = b.beside.clone();
+            let result = space.back_tiles(&mut b, at + 42 * HEAP, 8 * HEAP, false, true, |spill| {
+                assert!(!spill);
+                Err("injected failure".into())
+            });
+            assert!(result.is_err());
+            assert_eq!(b.beside, before);
+            assert_eq!(space.counts.bridged.load(Relaxed), 41 * HEAP / GRANULE);
+            assert!(space.back_tiles(&mut b, at + 42 * HEAP, GRANULE, false, false, |_| Err("recovered".into())).is_err());
+        }
+        // The last 64 bytes in the local heap and the first 64 in the emergency pool.
+        let bytes = [0x73u8; 128];
+        let seam = at + HEAP - 64;
+        // SAFETY: the mapped range belongs to this test and has no other writers.
+        unsafe { space.write(seam, bytes.as_ptr(), bytes.len() as u64) }.unwrap();
+        let (window, offset) = space.place(seam).unwrap();
+        assert_eq!(gpu.read_buffer(window, offset, bytes.len() as u64), bytes);
+        assert!(gpu.complaints().is_empty());
     }
 
     /// The burst of that log: some 46 heaps are empty when the pressure comes, and buffers for 75 more in 13 frames.

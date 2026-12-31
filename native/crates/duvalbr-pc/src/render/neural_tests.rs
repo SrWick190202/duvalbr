@@ -59,6 +59,32 @@ fn a_full_card_has_the_model_go_and_come_back_with_room() {
 }
 
 #[test]
+fn a_pressure_resume_reuses_the_worker_even_after_startup() {
+    let key = Key { epoch: 2, size: [1920, 1080], work: [1440, 810], format: 28, hdr: false, passes: 1, laid: false };
+    let mut ahead = Ahead::NEW;
+    ahead.decided = Some(key.epoch);
+    assert!(!ahead.resume(key, false, || panic!("disabled")));
+    assert!(!ahead.resume(key, true, || false));
+    assert!(!ahead.busy);
+    let mut room = Room::NEW;
+    let capacity = 11 << 30;
+    assert!(room.pressure(true, Some([capacity, capacity]), needs(&key), true));
+    let good = Some([capacity - (1 << 30), capacity]);
+    for _ in 1..SLOW_FRAMES {
+        if !room.pressure(false, good, needs(&key), true) {
+            break;
+        }
+    }
+    assert!(!room.pressure(false, good, needs(&key), true));
+    assert!(ahead.resume(key, true, || true));
+    assert!(!ahead.resume(key, true, || panic!("duplicate")));
+    assert!(ahead.busy && !ahead.due(key));
+    ahead.busy = false;
+    assert!(!ahead.due(key));
+    assert!(ahead.resume(key, true, || true));
+}
+
+#[test]
 fn it_is_made_ahead_once_for_a_picture_that_stays() {
     let key = Key { epoch: 1, size: [1920, 1080], work: [1920, 1080], format: 24, hdr: true, passes: 1, laid: false };
     let mut ahead = Ahead::NEW;

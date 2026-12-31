@@ -2,6 +2,8 @@
 
 ## v1.0.3 (not released yet)
 
+- **Buffer bursts.** When Windows displaces memory on direct-upload cards with at least 10 GiB, a background worker can prepare up to 48 MiB of buffer space from shared memory. Local space is used first. Shared buffer allocations are capped at 128 MiB on this path. No live geometry is moved.
+- **Neural rendering.** On 10–12 GiB budgets, an already running model can survive a brief dip in available memory. Sustained pressure and critical shortages still pause it. Automatic recovery uses the existing background preparation queue when available.
 - **Texture transfers.** Cards with at least 10 GiB keep streamed textures local under measured pressure. The renderer still trims caches and can use shared memory if a local allocation fails again after reclamation. Manual placement and the policy for smaller cards remain available. During streaming, routine compaction backs off. The CPU tracks partially occupied local buffer heaps so new tiles can fill holes without copying live buffers.
 - **Area loading.** After entering the world, the existing background worker can prepare a catalogued pipeline when the engine creates it for an area. It reuses existing states and checks frame time, memory and pending work before requesting a missing state. The queue is bounded and adds no overlay. `LARP_PC_AREA_WARMUP=0` disables these hints.
 - **First draws.** Startup prioritizes 66 states identified on two drives, including those already in local history. Automatic loading can use up to 64 spare slots for related states already cached on disk. If another program prevents writing the cache, gameplay can still read complete, compatible entries. New entries can be saved again on the next writable start.
