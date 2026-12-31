@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.0.3 (not released yet)
+## v1.0.3
 
 - **Launcher.** Play, hardware detection and presets share the native adapter ranking. A start filters options for the selected vendor without changing a saved profile. With FSR available on Radeon, an imported DLSS selection can use FSR for the session. Automatic RTX 50 starts use Streamline directly. Custom paths, INT8 and standalone XeMFG remain explicit choices. The launcher reuses its GPU query and diagnostic buffer.
 - **Frame times.** Record waits for NVIDIA feature access separately. Keep ordinary command recording outside that lock. On larger cards with sustained displacement, use tighter local texture gaps and allow a small, bounded compaction during streaming. Short pressure spikes can keep a resident neural model alive. The shader keys and graphics presets are unchanged.
