@@ -1107,7 +1107,8 @@ impl Card {
             return;
         }
         let mut back = lock(&self.back);
-        let beside = limit::beside();
+        // A first-stage warning still reserves space against a full heap rebuild.
+        let beside = limit::beside() || super::edge::recovering();
         let (now, stayed) = *back;
         if let Some(next) = fetch_back_step(now, stayed, outside, used, room, beside) {
             match next.0 {

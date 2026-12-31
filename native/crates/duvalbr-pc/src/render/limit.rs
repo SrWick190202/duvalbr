@@ -188,9 +188,9 @@ pub(crate) fn set_beside(on: bool) {
     }
 }
 
-/// By the player's wish, or because memory went out of the card a short time ago ([`super::edge`]).
+/// The player's explicit policy or sustained displacement above the card's spill threshold.
 pub(crate) fn beside() -> bool {
-    BESIDE.load(Relaxed) || super::edge::careful()
+    BESIDE.load(Relaxed) || super::edge::spill()
 }
 
 /// `used` as caches and textures of the files go by it: memory counts as short where the card is full, which is before what Windows says

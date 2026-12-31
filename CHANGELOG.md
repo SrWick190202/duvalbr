@@ -2,8 +2,8 @@
 
 ## v1.0.3 (not released yet)
 
-- **Texture transfers.** After sustained memory pressure, the native renderer favors existing space on the card for five seconds. It reserves room for incoming textures before growing the allocation again. Routine compaction waits during busy recovery periods. Image settings and texture levels stay unchanged.
-- **First draws.** The existing startup queue prioritizes 28 more pipeline states from a recorded drive. If another program prevents writing the cache, gameplay can still read complete, compatible entries. New entries can be saved again on the next writable start.
+- **Texture transfers.** On cards with at least 10 GiB, brief pressure reserves room for streaming. Automatic texture transfers to system memory require at least 384 MiB displaced for two seconds. Reused depth buffers stay available longer. Manual settings, image quality and texture levels stay unchanged.
+- **First draws.** Startup prioritizes 66 states identified on two drives, including those already in local history. Automatic loading can use up to 64 spare slots for related states already cached on disk. If another program prevents writing the cache, gameplay can still read complete, compatible entries. New entries can be saved again on the next writable start.
 
 - **Smaller updates.** The launcher leaves identical files in place, including shader files and Direct3D. During preparation, the native renderer can share byte-identical pipeline data between names. Existing caches remain readable. Changes to the driver or rendering inputs may still require preparation.
 - **Less background work.** The hidden launcher reads the native log less often and limits the memory used by its console. The game keeps its full log.

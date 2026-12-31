@@ -365,6 +365,11 @@ pub unsafe fn install(base: usize, places: &Places) -> Result<(), String> {
             if compute > 0 {
                 tracing::info!("PC renderer: {compute} compute programs were not compiled before play: they are now, after {:.1} s", began.elapsed().as_secs_f64());
             }
+            let mut before = before;
+            let guard = super::preload::paced() && super::dlss_inputs::says("LARP_PC_STUTTER_GUARD");
+            if guard {
+                super::ahead::prioritize_waits(&mut before);
+            }
             let there = r.programs.ahead(&before, 0);
             match driver::wake(&device) {
                 Ok(took) => tracing::info!("PC renderer: the driver's compiler is awake after {:.0} ms", took.as_secs_f64() * 1000.0),
@@ -388,6 +393,17 @@ pub unsafe fn install(base: usize, places: &Places) -> Result<(), String> {
                 let seen: std::collections::HashSet<_> = queued_compute.iter().map(|(p, quad)| super::ahead::name_of(p, *quad)).collect();
                 others.retain(|(p, quad)| !seen.contains(&super::ahead::name_of(p, *quad)));
                 named.extend_from_slice(queued_compute);
+            }
+            if prepared && guard && preload.companions() && there == before.len() {
+                let psos = &r.programs.pipelines;
+                let slots = (psos.most() * 3 / 4).saturating_sub(with_compute + others.len());
+                let extra = super::ahead::companions(all(), &before, priority.iter().chain(&others), slots, |p, q| {
+                    matches!(psos.missing(p, q), Ok((super::pipelines::Missing::Nothing, _)))
+                });
+                if !extra.is_empty() {
+                    tracing::info!("pc-ahead: {} cached variants fit in spare slots", extra.len());
+                    others.extend(extra);
+                }
             }
             let now = r.programs.ahead(&others, with_compute);
             tracing::info!("PC renderer: {there} pipelines of earlier runs, {} priority, {} compute, and {} of {} that are often drawn with are made ahead; {} MiB of memory are free",

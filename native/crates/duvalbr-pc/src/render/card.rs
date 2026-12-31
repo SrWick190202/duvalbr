@@ -275,7 +275,7 @@ pub(super) fn memory_line([used, room, beside]: [u64; 3]) -> String {
     let moved = if strayed < super::strayed::WORTH_A_WORD { String::new() } else { format!(" ({} MiB of the card's moved out by Windows)", strayed >> 20) };
     let holds = match super::edge::bytes() {
         0 => String::new(),
-        edge => format!("; it holds {} of ours{}", edge >> 20, if super::edge::careful() { ", textures make room" } else { "" }),
+        edge => format!("; it holds {} of ours{}", edge >> 20, if super::edge::spill() { ", textures make room" } else if super::edge::careful() { ", reserving space" } else { "" }),
     };
     format!("{} of {} MiB on the card, {} beside it{moved}{holds}", used >> 20, room >> 20, beside >> 20)
 }

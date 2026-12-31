@@ -61,7 +61,8 @@ enum Scratch {
 impl Scratch {
     fn idle_frames(self, went: u32) -> u64 {
         match (self, went) {
-            (Self::Recovery, 0 | 1) => 300 << went,
+            // A second eviction after just 600 frames led to repeated rebuilds.
+            (Self::Recovery, 0) => 300,
             (Self::Early, 0) => COOL,
             _ => IDLE << went.min(DOUBLED),
         }
@@ -2305,7 +2306,7 @@ impl Textures {
         if !idle.is_empty() && let Some(drops) = &self.drops {
             drops.hand(Release::Twins(idle));
         }
-        let scratch = if super::edge::recovering() {
+        let scratch = if super::edge::spill() {
             Scratch::Recovery
         } else if self.cools && (limit::files_away() || super::strayed::bytes() >= super::strayed::WORTH_A_WORD) {
             Scratch::Early
@@ -3431,7 +3432,7 @@ mod tests {
     fn measured_recovery_protects_recent_writes_and_repeat_users() {
         let b = Beside::default();
         b.used.store(43_000, SeqCst);
-        for (went, frames) in [(0, 300), (1, 600), (2, 7200), (3, 14_400), (4, 28_800), (8, 28_800)] {
+        for (went, frames) in [(0, 300), (1, 3600), (2, 7200), (3, 14_400), (4, 28_800), (8, 28_800)] {
             b.went.store(went, Relaxed);
             assert!(!b.is_idle(42_999 + frames, Scratch::Recovery));
             assert!(b.is_idle(43_000 + frames, Scratch::Recovery));
@@ -3469,9 +3470,11 @@ mod tests {
         step(930);
         assert!(t.twins().is_some(), "the write at 900 restarted the timer");
         step(1500);
+        assert!(t.twins().is_some(), "a reuse must survive the old 600-frame cutoff");
+        step(4500);
         assert!(t.twins().is_none());
         assert!(all.to_write(1, &t));
-        step(3300);
+        step(8100);
         assert!(t.twins().is_some(), "keep the full backoff after two reuses");
         assert_eq!(all.counts.cooled.load(Relaxed), 0);
         assert!(gpu.complaints().is_empty());

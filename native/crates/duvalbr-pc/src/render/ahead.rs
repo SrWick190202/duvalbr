@@ -43,10 +43,21 @@ type Set<T> = HashSet<T, BuildHasherDefault<Sum>>;
 /// GPL-3.0-or-later; the names are our own.)
 pub(super) const OFTEN: &[u8] = include_bytes!("../often.bin");
 
-/// Disk hits that stalled a first draw for 150–509 ms in a 1.0.3 drive. The 27
-/// program combinations had 28 actual states. Use the existing full identifiers
-/// in decreasing wait order, never all the variants of a program.
+/// Existing full identifiers of states seen on drives with disk stalls.
+/// A program pair can describe several states. Only include observed ones.
 const SLOW_DRAWS: &[Name] = &[
+    // 28 waits in a 34-minute drive, including four masked draws and depth-only passes.
+    0x609f6a68bd9050878212654b9117af4a, 0xbba03b22154299150e5f1426dab3335a, 0x143ca7d0084842a276ba8a53f9463a65, 0xc34dc7341c0380221658d87998012f05,
+    0x9ef533a3d6f8a1a5274feceafdbc7c38, 0xd2afa105eb32dcdd1500117f6876741c, 0x3543c8ba949d4d87b9a571238fefeada, 0x2f1d8d70de3eafb7d631546d9a0acfa7,
+    0x84a22972d445aefd3757746575a5c36b, 0x9f773d971eba8728ce8411fc1032d1db, 0xe36ae6b82b4f26bcea58bd27bebd92d4, 0x5fb3b8050e797d79d69646be61547d33,
+    0xd5d0281d580c6779afc5767fd5000e32, 0xe24537c422c5741b5b47dd50940f76f7, 0x2ded43f6e625197813360915535a87fa, 0xb3157bb797de408178660427ee6f0d6a,
+    0x0fa55529babb5ffe3f3eb38c405f1378, 0xefa40d0d76683663b7fe5d4c291a9974, 0xc60c2193336769947bafd4ed2d1c31a7, 0xea29845776c13233316f0fe45ffa6aa0,
+    0x105a12b9dc7f5b43e3a3593ce70f4498, 0x9e4891a0f822df83f2002ac8e2dccf54, 0x437c81e931f85738c02fb893d2bf8191, 0xad076dadb87069448baf7c5988176e1f,
+    0xb42374bf9ddb492c58063482bdff3c90, 0x8ce069186f69e2c47529f07f6a5e291d, 0xbb156cb2ed962ad30a00e73439dd67da, 0xdc442475efaeb024d5a0ad3d99f1aacf,
+    0x33788f2f252f7914f740ae5c77108a78, 0x898ed86a1ba7ba430c2e1258e67b491d, 0x054f7263953de72da5656ceb505ec94d, 0x4b39fb59a692fcadb208e751a9dbe42c,
+    0xe62cec3d86660e6ce0f22e344617cecf, 0x7550de862cb2767be38188849d2d6f21, 0x28689539bf92b82128491fa6bb3c5bab, 0x770607ba3e5dc54b6dc5e88c4398f87d,
+    0x35eb6725be52987c68d4caa2fc8a8621, 0x83279bb92088e6801d3ee0a50b5a9e51,
+    // Earlier drive.
     0xeca7314de857ac022d86e994f4977b1c, 0xcd2388327fe710f7c4bea97792a821cc, 0x88f7e4794e52515078d5b1f6e34f86dc, 0xff32344eb7815eea4a3fc88cf503fa05,
     0xc1be21dde65141b886f971a05baebaa2, 0x6844060c636c6fb18b07fd08b359e512, 0xccb22008313f0fe5500afe3fd41e0020, 0x9ea2c6d614846c27e132697ada4d3d74,
     0x58358523c5e98e90e1a830fdd345455b, 0x8d7c285c77464efed9859c5bad3cc1b2, 0xd829e377019e0e8713d1edac9ede2fc6, 0x3d080159a97c05bc9190c7d37ac70b24,
@@ -168,6 +179,47 @@ pub(crate) type Wanted = (Pipeline, bool);
 /// What a pipeline is called: by all its description says.
 pub(super) fn name_of(of: &Pipeline, quad: bool) -> Name {
     with_key(of, quad, |bytes| name(NAMELESS, bytes))
+}
+
+/// Personal history can exceed the available slots. Preserve recency within
+/// each group, with known long waits first even if they occurred early in a run.
+pub(super) fn prioritize_waits(drawn: &mut [Wanted]) {
+    let slow: Set<_> = SLOW_DRAWS.iter().copied().collect();
+    drawn.sort_by_cached_key(|(p, q)| !slow.contains(&name_of(p, *q)));
+}
+
+/// A drive can use several render states of the same shaders. Fill only spare
+/// startup slots, in the order those programs were last drawn with. Check the
+/// actual cache before scheduling a state, including its mask and fixed state.
+pub(super) fn companions<'a, 'b>(
+    all: impl IntoIterator<Item = &'a Pipeline>, drawn: &[Wanted], queued: impl IntoIterator<Item = &'b Wanted>, slots: usize,
+    mut cached: impl FnMut(&Pipeline, bool) -> bool,
+) -> Vec<Wanted> {
+    use super::pipelines::pair_key;
+    let limit = slots.min(64);
+    if limit == 0 || drawn.is_empty() {
+        return Vec::new();
+    }
+    let mut rank = Map::default();
+    let mut known = Set::default();
+    for (i, (p, quad)) in drawn.iter().enumerate() {
+        if p.mesh.is_some() {
+            rank.entry(pair_key(p, *quad)).or_insert(i);
+        }
+        known.insert(name_of(p, *quad));
+    }
+    known.extend(queued.into_iter().map(|(p, q)| name_of(p, *q)));
+    let mut found = Vec::new();
+    for p in all.into_iter().filter(|p| p.mesh.is_some()) {
+        for q in [false, true] {
+            if let Some(&i) = rank.get(&pair_key(p, q)) && known.insert(name_of(p, q)) {
+                found.push((i, p, q));
+            }
+        }
+    }
+    found.sort_by_key(|&(i, _, _)| i);
+    found.into_iter().take(2 * limit).filter(|&(_, p, q)| cached(p, q)).take(limit)
+        .map(|(_, p, q)| (p.clone(), q)).collect()
 }
 
 fn sum(words: &[u8]) -> u64 {
@@ -958,6 +1010,30 @@ mod tests {
     }
 
     #[test]
+    fn spare_slots_use_only_cached_states_of_the_same_programs_and_mask() {
+        let variant = |bias| {
+            let mut graphics = created::plain();
+            // Masked draws normalize the sample mask. The clamp is stored bit for bit.
+            graphics.rasterizer.DepthBiasClamp = bias as f32;
+            Pipeline { compute: None, mesh: Some(2), pixel: Some(3), graphics: Some(graphics), ..Pipeline::compute(0, 0) }
+        };
+        let seen = [(variant(0), true)];
+        let queued = [(variant(1), true)];
+        let wrong = Pipeline { pixel: Some(9), ..variant(2) };
+        let mut all = vec![wrong, variant(0), variant(1), variant(2), variant(3), variant(3)];
+        all.extend((4..100).map(variant));
+        let check = |n| companions(&all, &seen, &queued, n, |p, q| q && p.graphics.as_ref().unwrap().rasterizer.DepthBiasClamp != 2.0);
+        assert!(check(0).is_empty());
+        assert_eq!(check(1000).len(), 64);
+        let keys: Vec<_> = check(2).into_iter().map(|(p, q)| name_of(&p, q)).collect();
+        assert_eq!(keys, [3, 4].map(|m| name_of(&variant(m), true)));
+        assert!(companions(&all, &seen, &queued, 64, |_, _| false).is_empty());
+        let mut equivalent = variant(0);
+        equivalent.graphics.as_mut().unwrap().sample_mask = 7;
+        assert!(companions([&equivalent], &seen, &queued, 64, |_, _| true).is_empty());
+    }
+
+    #[test]
     fn rc3_draw_waits_prioritize_only_the_missing_whole_states() {
         let driving = Pipeline {
             compute: None, mesh: Some(0x00fbb3129528954a), pixel: Some(0xb1562aaf361bf3d5),
@@ -986,21 +1062,34 @@ mod tests {
         let all = created::pipelines(&created::real()).unwrap();
         let slow: HashSet<_> = SLOW_DRAWS.iter().copied().collect();
         assert_eq!(slow.len(), SLOW_DRAWS.len());
-        let matching: Vec<_> = all.iter().filter(|of| slow.contains(&name_of(of, false))).collect();
-        let own = [(matching[0].clone(), false)];
-        let first = name_of(&own[0].0, false);
+        // One recorded state comes from the supplemental catalog used at startup.
+        let matching: Vec<_> = all.iter().chain(created::met())
+            .filter(|of| [false, true].into_iter().any(|q| slow.contains(&name_of(of, q)))).collect();
+        let first = SLOW_DRAWS[0];
+        let own = [matching.iter().find_map(|p| [false, true].into_iter()
+            .find(|&q| name_of(p, q) == first).map(|q| ((*p).clone(), q))).unwrap()];
         let names: Vec<_> = SLOW_DRAWS.iter().flat_map(|n| n.to_le_bytes()).collect();
         let expected: Vec<_> = SLOW_DRAWS.iter().copied().filter(|&key| key != first).collect();
+        let late: Vec<_> = created::met().iter().map(|p| name_of(p, false)).filter(|n| expected.contains(n)).collect();
         let keys = |list: &[Wanted]| list.iter().map(|(p, q)| name_of(p, *q)).collect::<Vec<_>>();
+        let mut history = vec![(Pipeline::compute(1, 0), false), own[0].clone(), (Pipeline::compute(2, 0), false)];
+        prioritize_waits(&mut history);
+        assert_eq!(keys(&history)[0], first);
+        assert_eq!((history[1].0.compute, history[2].0.compute), (Some(1), Some(2)));
         for (pace, guard) in [(true, true), (true, false), (false, true)] {
             let (priority, others) = frequent_split(&names, matching.iter().copied().cycle().take(matching.len() * 2), &own, pace, guard);
+            let mut early = if pace { late.clone() } else { Vec::new() };
+            let rest: Vec<_> = expected.iter().copied().filter(|n| !early.contains(n)).collect();
             if pace && guard {
-                assert_eq!(keys(&priority), expected);
+                early.extend(&rest);
                 assert!(others.is_empty());
             } else {
-                assert!(priority.is_empty());
-                assert_eq!(keys(&others), expected);
+                assert_eq!(keys(&others), rest);
             }
+            assert_eq!(keys(&priority), early);
+            assert_eq!(priority.len() + others.len(), slow.len() - 1);
+            println!("{} known waits, {} from supplemental catalog, {} early, {} general, one already drawn",
+                slow.len(), late.len(), priority.len(), others.len());
         }
     }
 

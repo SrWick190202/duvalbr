@@ -144,6 +144,11 @@ impl Preload {
         self.limit.saturating_sub(there)
     }
 
+    /// Use spare named slots only on automatic starts with measured headroom.
+    pub(super) fn companions(&self) -> bool {
+        self.how == How::Auto && self.limit > 0 && self.wait
+    }
+
     /// Asks for `wanted`, a batch after the other, for as long as it takes. Nobody plays meanwhile, or it waits (unless the player gave a number).
     pub(super) fn fill(&self, programs: &Programs, wanted: Vec<Wanted>) {
         // SAFETY: this thread's own priority.

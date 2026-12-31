@@ -24,9 +24,12 @@ const OUTSIDE: u64 = 64 * MIB;
 const MORE: u64 = 32 * MIB;
 /// So much below the point where it was full.
 const GUARD: u64 = 96 * MIB;
-/// With so much outside for so long, textures of the files make room for the rest.
+/// Start conserving space before redirecting any new textures to system memory.
 const HARMS: u64 = 128 * MIB;
 const HARMS_MS: u64 = 2_000;
+/// On a 12 GB card, 128–192 MiB excursions repeatedly redirected newly streamed
+/// textures to RAM. Require a separate, sustained signal before crossing the bus.
+const SPILL_AT: u64 = 384 * MIB;
 /// A relapse still needs a sustained reading. A single sample can cover one allocation.
 const RELAPSE_MS: u64 = 1_000;
 const CAREFUL_MS: u64 = 60_000;
@@ -55,6 +58,8 @@ pub(super) struct Edge {
     usual: Option<i64>,
     outside: u64,
     since: Option<u64>,
+    spill_since: Option<u64>,
+    spilling: bool,
     last_harm: Option<u64>,
     last_busy: Option<u64>,
     active: bool,
@@ -67,13 +72,17 @@ pub(super) struct Says {
     pub(super) edge: u64,
     pub(super) outside: u64,
     pub(super) careful: bool,
+    pub(super) spill: bool,
     pub(super) recovering: bool,
 }
 
 impl Edge {
     pub(super) fn of(card: u64) -> Edge {
         let whole = if card >= LARGE { card - (card / 8).max(1280 * MIB) } else { card };
-        Edge { card, whole, seen: false, usual: None, outside: 0, since: None, last_harm: None, last_busy: None, active: false }
+        Edge {
+            card, whole, seen: false, usual: None, outside: 0, since: None, spill_since: None, spilling: false,
+            last_harm: None, last_busy: None, active: false,
+        }
     }
 
     fn recent(&self, now: u64) -> bool {
@@ -83,6 +92,8 @@ impl Edge {
     /// The next pair of valid readings must establish sustained pressure again.
     pub(super) fn missed(&mut self) {
         self.since = None;
+        self.spill_since = None;
+        self.spilling = false;
         self.active = false;
         self.last_busy = None;
     }
@@ -126,12 +137,24 @@ impl Edge {
         if self.active {
             self.last_busy = Some(now);
         }
+        // Keep smaller cards' earlier protection. On larger ones the first stage
+        // still reserves room and trims caches. It never starts a transfer alone.
+        if self.card < LARGE {
+            self.spilling = self.active;
+        } else if outside >= SPILL_AT {
+            let since = *self.spill_since.get_or_insert(now);
+            self.spilling |= self.active && now.saturating_sub(since) >= HARMS_MS;
+        } else {
+            self.spill_since = None;
+            self.spilling &= self.active && outside >= HARMS;
+        }
         let others = l.all.saturating_sub(l.ours);
         let known = self.seen || self.card >= LARGE;
         Says {
             edge: if known { self.whole.saturating_sub(others).max(1) } else { 0 },
             outside: if outside < OUTSIDE { 0 } else { outside },
             careful: self.active,
+            spill: self.spilling,
             recovering: self.last_busy.is_some_and(|at| now.saturating_sub(at) < RECOVER_MS),
         }
     }
@@ -139,6 +162,7 @@ impl Edge {
 
 static EDGE: AtomicU64 = AtomicU64::new(0);
 static CAREFUL: AtomicBool = AtomicBool::new(false);
+static SPILL: AtomicBool = AtomicBool::new(false);
 static RECOVERING: AtomicBool = AtomicBool::new(false);
 
 /// `LARP_PC_VRAM_EDGE=0`: Windows' budget alone, as before.
@@ -150,8 +174,9 @@ pub(super) fn on() -> bool {
 pub(super) fn publish(says: Says) {
     EDGE.store(says.edge, Relaxed);
     RECOVERING.store(says.recovering, Relaxed);
-    let needs_room = says.careful;
-    if CAREFUL.swap(needs_room, Relaxed) != needs_room {
+    CAREFUL.store(says.careful, Relaxed);
+    let needs_room = says.spill;
+    if SPILL.swap(needs_room, Relaxed) != needs_room {
         tracing::info!(
             "PC renderer: the card is full with {} MiB of ours: textures of the files {}",
             says.edge >> 20,
@@ -162,6 +187,7 @@ pub(super) fn publish(says: Says) {
 
 /// Losing a counter interrupts automatic moves without forgetting the learned capacity.
 pub(super) fn suspend() {
+    SPILL.store(false, Relaxed);
     CAREFUL.store(false, Relaxed);
     RECOVERING.store(false, Relaxed);
 }
@@ -179,6 +205,11 @@ pub(super) fn bytes() -> u64 {
 /// Windows still has memory outside after sustained pressure.
 pub(super) fn careful() -> bool {
     CAREFUL.load(Relaxed)
+}
+
+/// Only sustained severe pressure can authorize automatic placement in RAM.
+pub(super) fn spill() -> bool {
+    SPILL.load(Relaxed)
 }
 
 /// `used` of `room` bytes, where memory counts as short with `free` left: as much more as brings that line to where the card is full. What went out
@@ -352,6 +383,49 @@ mod tests {
         assert!(e.look(9500, spill).recovering);
         e.missed();
         assert!(!e.look(9750, clear).recovering);
+    }
+
+    #[test]
+    fn borderline_displacement_reserves_space_without_redirecting_streaming() {
+        let mut edge = Edge::of(CARD);
+        let sample = |mib: u64| look(10_300, 8900, 8900 + mib);
+        edge.look(0, sample(0));
+        for cycle in 0..23 {
+            let start = 1000 + cycle * 5000;
+            for dt in (0..=2500).step_by(250) {
+                let s = edge.look(start + dt, sample(128 + (dt / 250 % 3) * 32));
+                assert!(!s.spill);
+                if dt >= HARMS_MS {
+                    assert!(s.careful && s.recovering);
+                }
+            }
+            let s = edge.look(start + 3000, sample(0));
+            assert!(!s.careful && s.recovering && !s.spill);
+        }
+    }
+
+    #[test]
+    fn severe_displacement_has_its_own_timer_and_exit_threshold() {
+        let mut edge = Edge::of(CARD);
+        let sample = |mib: u64| look(10_300, 8900, 8900 + mib);
+        edge.look(0, sample(0));
+        edge.look(250, sample(192));
+        assert!(!edge.look(2250, sample(512)).spill);
+        assert!(!edge.look(4000, sample(383)).spill);
+        assert!(!edge.look(4250, sample(384)).spill);
+        assert!(!edge.look(6249, sample(384)).spill);
+        assert!(edge.look(6250, sample(384)).spill);
+        assert!(edge.look(6500, sample(128)).spill);
+        assert!(!edge.look(6750, sample(127)).spill);
+        edge.look(7000, sample(512));
+        assert!(edge.look(9000, sample(512)).spill);
+        edge.missed();
+        assert!(!edge.look(9250, sample(512)).spill);
+        let mut small = Edge::of(8 * GIB);
+        let full = look(7200, 6300, 6440);
+        assert!(!small.look(0, full).spill);
+        assert!(small.look(2000, full).spill);
+        assert!(!small.look(2250, look(7200, 6300, 6300)).spill);
     }
 
     #[test]
