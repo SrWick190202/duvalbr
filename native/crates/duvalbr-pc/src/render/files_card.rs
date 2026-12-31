@@ -102,6 +102,19 @@ fn return_fits(left: i64, heap: u64, outside: u64) -> bool {
     let guard = (heap / 2).max(4 << 20);
     left != i64::MAX && left >= heap as i64 + guard as i64 && outside == 0
 }
+
+/// After a sustained spill, keep a burst's worth of space for incoming uploads.
+/// A return into existing local holes is free to proceed. A negative budget must
+/// still reach the spill policy unchanged.
+fn growth_room(left: i64, heap: u64, recovering: bool) -> i64 {
+    if recovering && left > 0 && left < COMFORT + heap as i64 { 0 } else { left }
+}
+
+/// Don't start another routine repack on top of streaming and recovery work.
+/// Large recoverable gaps and an urgent shortage still take precedence in choose.
+fn busy_recovery(recovering: bool, urgent: bool, since_upload: Option<Duration>) -> bool {
+    recovering && !urgent && since_upload.is_some_and(|age| age < BURST_QUIET)
+}
 /// Rows are laid out in buffers of so many bytes, of which there are so many while the card is busy with some.
 const CHUNK: u64 = 16 << 20;
 const CHUNKS: usize = 16;
@@ -876,7 +889,9 @@ impl Card {
                 }
             }
             // A queued return may fill existing local holes, but must never spill again or grow past a newer budget.
-            if to == Destination::OnlyFree || (to == Destination::Local && !return_fits(self.left.load(Relaxed), size, super::strayed::bytes())) {
+            if to == Destination::OnlyFree || (to == Destination::Local
+                && !return_fits(growth_room(self.left.load(Relaxed), size, super::edge::recovering()), size, super::strayed::bytes()))
+            {
                 return Ok(None);
             }
             if !self.options.stream {
@@ -994,6 +1009,7 @@ impl Card {
         let outside = super::strayed::bytes();
         let local = books.all.iter().flatten().flatten().filter(|h| !h.beside).map(|h| h.bytes).sum();
         let stable = books.returns.observe(now, left, local);
+        let recovering = super::edge::recovering();
         let Heaps { all: kinds, room_since, .. } = &mut *books;
         for (kind, heaps) in kinds.iter_mut().enumerate() {
             let (mut all, mut free, mut closing) = (0, 0, 0);
@@ -1026,7 +1042,8 @@ impl Card {
                 busy |= closing > 0;
                 continue;
             }
-            let turn = turns(limit::beside(), stable, HEAP[kind], outside, &mut room_since[kind], now);
+            let room = growth_room(stable, HEAP[kind], recovering);
+            let turn = turns(limit::beside(), room, HEAP[kind], outside, &mut room_since[kind], now);
             if closing == 0
                 && let Some(from) = turn
                 && (from || limit::ordinary_has(HEAP[kind]))
@@ -1042,8 +1059,8 @@ impl Card {
             // Even with no room for a new heap, an entire source may fit in a single existing hole.
             // OnlyFree rechecks placement at copy time and can never grow the local allocation.
             if closing == 0 && turn.is_none() && outside == 0 && (0..i64::MAX).contains(&left) && free > 0
-                && let Some(hole) = heaps.iter().flatten().filter(|h| !h.beside).map(|h| h.stretches.longest).max()
-                && let Some(h) = heaps.iter_mut().flatten().filter(|h| h.beside && rested(h) && h.used <= hole).min_by_key(|h| h.used)
+                && let Some(hole) = heaps.iter().flatten().filter(|h| !h.beside && h.closing.is_none()).map(|h| h.stretches.longest).max()
+                && let Some(h) = heaps.iter_mut().flatten().filter(|h| h.beside && rested(h) && h.used <= hole).max_by_key(|h| h.used)
             {
                 h.closing = Some(Instant::now());
                 priority.extend(h.of.values().map(|t| (t.clone(), Move::OnlyFree)));
@@ -2229,7 +2246,8 @@ impl Worker {
     fn tidy(&self, card: &Card) {
         Self::release_empty(card);
         let pressure = limit::pressure();
-        card.choose(limit::trims().compact && pressure == Pressure::Tight, self.defer(card, pressure));
+        let defer = self.defer(card, pressure) || busy_recovery(super::edge::recovering(), card.urgent(), self.last_upload.map(|at| at.elapsed()));
+        card.choose(limit::trims().compact && pressure == Pressure::Tight, defer);
         let chunks = {
             let mut room = lock(&card.room);
             if room.used.is_some_and(|u| u.elapsed() >= KEPT) {
@@ -3498,6 +3516,32 @@ mod tests {
         assert_eq!(step(3400, -1, 0, 0), Some(false));
         assert_eq!(step(3500, 160, 1, 0), Some(true));
         assert!(!return_fits(i64::MAX, HEAP[0], 0));
+    }
+
+    #[test]
+    fn a_short_recovery_keeps_space_for_streaming_without_forcing_spill() {
+        let start = Instant::now();
+        for heap in HEAP {
+            let mut since = None;
+            let mut step = |seconds, left, recovering| {
+                let room = growth_room(left, heap, recovering);
+                turns(true, room, heap, 0, &mut since, start + Duration::from_secs(seconds))
+            };
+            assert_eq!(step(0, -1, true), Some(false));
+            for second in 1..=4 {
+                assert_eq!(step(second, 96 << 20, true), None);
+            }
+            assert_eq!(step(5, 96 << 20, false), None);
+            assert_eq!(step(6, 96 << 20, false), Some(true));
+            assert_eq!(step(7, COMFORT + heap as i64, true), Some(true));
+            assert_eq!(step(8, i64::MAX, true), None);
+            // Even a previously queued return cannot spend the reserve.
+            assert!(!return_fits(growth_room(96 << 20, heap, true), heap, 0));
+        }
+        assert!(busy_recovery(true, false, Some(Duration::ZERO)));
+        assert!(!busy_recovery(true, true, Some(Duration::ZERO)));
+        assert!(!busy_recovery(false, false, Some(Duration::ZERO)));
+        assert!(!busy_recovery(true, false, Some(BURST_QUIET)));
     }
 
     #[test]

@@ -30,6 +30,9 @@ const HARMS_MS: u64 = 2_000;
 /// A relapse still needs a sustained reading. A single sample can cover one allocation.
 const RELAPSE_MS: u64 = 1_000;
 const CAREFUL_MS: u64 = 60_000;
+/// Windows can take several seconds to restore displaced pages. During this
+/// interval prefer reusing holes over spending newly visible headroom.
+const RECOVER_MS: u64 = 5_000;
 
 /// One look: bytes that all programs have on the card and that this one has there, what Direct3D counts as this one's, and how much more of the PC's
 /// memory this one has for the card than it should ([`super::strayed`]). Either of the last two alone may be mistaken: the driver keeps memory of its own.
@@ -53,6 +56,7 @@ pub(super) struct Edge {
     outside: u64,
     since: Option<u64>,
     last_harm: Option<u64>,
+    last_busy: Option<u64>,
     active: bool,
 }
 
@@ -63,12 +67,13 @@ pub(super) struct Says {
     pub(super) edge: u64,
     pub(super) outside: u64,
     pub(super) careful: bool,
+    pub(super) recovering: bool,
 }
 
 impl Edge {
     pub(super) fn of(card: u64) -> Edge {
         let whole = if card >= LARGE { card - (card / 8).max(1280 * MIB) } else { card };
-        Edge { card, whole, seen: false, usual: None, outside: 0, since: None, last_harm: None, active: false }
+        Edge { card, whole, seen: false, usual: None, outside: 0, since: None, last_harm: None, last_busy: None, active: false }
     }
 
     fn recent(&self, now: u64) -> bool {
@@ -79,6 +84,7 @@ impl Edge {
     pub(super) fn missed(&mut self) {
         self.since = None;
         self.active = false;
+        self.last_busy = None;
     }
 
     pub(super) fn look(&mut self, now: u64, l: Look) -> Says {
@@ -117,18 +123,23 @@ impl Edge {
             }
         }
         self.outside = outside;
+        if self.active {
+            self.last_busy = Some(now);
+        }
         let others = l.all.saturating_sub(l.ours);
         let known = self.seen || self.card >= LARGE;
         Says {
             edge: if known { self.whole.saturating_sub(others).max(1) } else { 0 },
             outside: if outside < OUTSIDE { 0 } else { outside },
             careful: self.active,
+            recovering: self.last_busy.is_some_and(|at| now.saturating_sub(at) < RECOVER_MS),
         }
     }
 }
 
 static EDGE: AtomicU64 = AtomicU64::new(0);
 static CAREFUL: AtomicBool = AtomicBool::new(false);
+static RECOVERING: AtomicBool = AtomicBool::new(false);
 
 /// `LARP_PC_VRAM_EDGE=0`: Windows' budget alone, as before.
 pub(super) fn on() -> bool {
@@ -138,6 +149,7 @@ pub(super) fn on() -> bool {
 
 pub(super) fn publish(says: Says) {
     EDGE.store(says.edge, Relaxed);
+    RECOVERING.store(says.recovering, Relaxed);
     let needs_room = says.careful;
     if CAREFUL.swap(needs_room, Relaxed) != needs_room {
         tracing::info!(
@@ -151,6 +163,12 @@ pub(super) fn publish(says: Says) {
 /// Losing a counter interrupts automatic moves without forgetting the learned capacity.
 pub(super) fn suspend() {
     CAREFUL.store(false, Relaxed);
+    RECOVERING.store(false, Relaxed);
+}
+
+/// Stays true through a brief recovery, without authorizing any new spill.
+pub(super) fn recovering() -> bool {
+    RECOVERING.load(Relaxed)
 }
 
 /// So many bytes of ours the card holds (0: nobody knows).
@@ -311,6 +329,29 @@ mod tests {
         assert!(!e.look(6000, look(0, 0, 0)).careful);
         assert!(!e.look(7000, full).careful);
         assert!(e.look(9000, full).careful);
+    }
+
+    #[test]
+    fn recovery_does_not_keep_spilling_or_outlive_missing_counters() {
+        let mut e = Edge::of(CARD);
+        let clear = look(10_300, 8900, 8900);
+        let spill = look(10_300, 8900, 9124);
+        e.look(0, clear);
+        assert!(!e.look(250, spill).recovering);
+        assert!(!e.look(500, clear).recovering);
+        for now in (1000..=3000).step_by(250) {
+            let s = e.look(now, spill);
+            assert_eq!((s.careful, s.recovering), (now == 3000, now == 3000));
+        }
+        assert!(e.look(3250, look(10_300, 8900, 8964)).careful);
+        let back = e.look(3500, clear);
+        assert!(back.recovering && !back.careful && back.outside == 0);
+        assert!(e.look(8249, clear).recovering);
+        assert!(!e.look(8250, clear).recovering);
+        e.look(8500, spill);
+        assert!(e.look(9500, spill).recovering);
+        e.missed();
+        assert!(!e.look(9750, clear).recovering);
     }
 
     #[test]

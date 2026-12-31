@@ -272,7 +272,12 @@ wait longest. The texels lie in the depth texture between lists, so nothing is l
 have the texels first and stay twice as long (up to sixteen times). A recorder that named them in a barrier holds them, and then they stay. What
 went waits for its frames like a texture that was given up, because lists on their way may have copies of the views.
 
-With the experimental `LARP_PC_COOL_TEX=1`, when Windows has moved memory out or file textures occupy system memory, the renderer also checks for unused twins at normal pressure.
+During sustained displacement and for five seconds after the last active reading, the renderer checks every 30 frames and stops each batch once
+it reaches 32 MiB. A scratch copy qualifies after 300 frames without a write, or 600 after its first recreation. From the second recreation onward
+the usual long backoff applies. The recorder checks, the original depth resource and the six-frame retirement queue remain in force. Missing readings
+end this recovery policy. `LARP_PC_IDLE_TEX_EVICT=0` disables both retirement schedules.
+
+Outside that interval, with the experimental `LARP_PC_COOL_TEX=1`, when Windows has moved memory out or file textures occupy system memory, the renderer also checks for unused twins at normal pressure.
 It can retire the first scratch copy after 600 frames without writes. A recreated copy keeps the full backoff above.
 This path uses the same recorder checks and six-frame retirement queue. It never discards the original depth texture.
 
@@ -1172,13 +1177,16 @@ smaller one has the limits above.
   With no reported Windows spill the worker can also
   start a return after a second of sufficient room above the spill reserve. A 4 MiB heap needs 8 MiB available and a 32 MiB heap needs 48 MiB.
   With 128 MiB beyond the heap size it can start immediately. The worker checks again before growing. A failed placement leaves the original in place.
+  During the five-second recovery interval only this larger margin allows voluntary growth. Smaller openings admit only returns into existing local
+  space. The worker prefers the largest source that fits an available hole and skips closing destinations. New routine compaction waits for 500 ms
+  without uploads during recovery unless the shortage is urgent or fragmentation severe. The recovery timer alone never sends textures off the card.
   Copies retain the format, dimensions and mip levels. The original stays alive until the copy finishes. When Windows has restored all the displaced bytes,
   the recovery pass stops selecting new heaps.
 * **Priority of idle targets.** Default play keeps the original priorities. With `LARP_PC_COOL_TEX=1`, Windows gets a low priority request for eligible engine textures of at least 1 MiB after 600 frames without tracked use,
   minimum after 3,600, and high again on reuse. A successful request is a hint. The counters measure total displacement and cannot identify individual
   resources. Priority estimates are for diagnostics only. Subtracting them from the measured spill could prevent the worker from acting even after several
   minutes of pressure. DXGI already counts displaced memory once. The log shows accepted priority changes and failures separately.
-  Priority changes and early scratch retirement are off by default. In one 11-minute session with both enabled the renderer discarded 84 scratch
+  Priority changes remain off by default. In one 11-minute session with priority changes and early scratch retirement enabled the renderer discarded 84 scratch
   copies and had to create 60 again. This recorded workload does not isolate the effect on frame rate.
 
 `LARP_PC_VRAM_EDGE=0`: Windows' budget and the older counter alone. The log's line about the card's memory ends with "it holds N of ours".

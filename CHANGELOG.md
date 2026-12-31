@@ -2,7 +2,7 @@
 
 ## v1.0.3 (not released yet)
 
-- **Texture transfers.** The native renderer checks recent memory use before returning textures to the card. It cancels obsolete transfers and pauses routine compaction when a heap had to be recreated. The image settings and texture levels stay unchanged.
+- **Texture transfers.** After sustained memory pressure, the native renderer favors existing space on the card for five seconds. It reserves room for incoming textures before growing the allocation again. Routine compaction waits during busy recovery periods. Image settings and texture levels stay unchanged.
 - **First draws.** The existing startup queue prioritizes 28 more pipeline states from a recorded drive. If another program prevents writing the cache, gameplay can still read complete, compatible entries. New entries can be saved again on the next writable start.
 
 - **Smaller updates.** The launcher leaves identical files in place, including shader files and Direct3D. During preparation, the native renderer can share byte-identical pipeline data between names. Existing caches remain readable. Changes to the driver or rendering inputs may still require preparation.
@@ -11,7 +11,7 @@
 - **Release signatures.** Signed builds have a separate signature for the portable archive and another for its checksums. See [verification instructions](docs/SIGNATURES.md).
 
 - **A look of our own, and themes to choose from:** the launcher has a new picture, drawn from nothing for DUVALBR: the beach, with its wide sand, pink parasols, the yellow lifeguard tower, the bushes and trees of the dune and the hotels behind them. It comes at night (black, the new default), at sunset and in the morning (a light theme), each with its own colors, beside the plain Obsidian, Paper and Ink. The new "Theme" button at the top changes it at once, and the panels in the game (F9, F10) follow at the next start.
-- **Memory in long sessions.** The native renderer keeps the previous texture priorities and the 1,800-frame wait for idle depth copies. It uses the full measured displacement to detect pressure, checks available RAM and the shared GPU budget before allocating extra space, and returns file textures in smaller steps. Earlier retirement and priority changes are experimental and off by default. The frame rate impact still needs in-game testing.
+- **Memory in long sessions.** The native renderer keeps the previous texture priorities. When Windows repeatedly moves data off the card, the renderer releases idle depth scratch copies in smaller batches. Original depth images stay intact. The usual 1,800-frame wait still applies outside recovery with the default settings. The frame rate impact still needs in-game testing.
 - **Clean photos (native version):** a photo of Photo Mode no longer has the frame rate panel or the "Photo saved" notice of the one before on it. They stay on the screen.
 - **Photos without a stop (native version):** taking a photo or a screenshot held the game for a whole frame, 30 to 40 ms. Now it goes on, and the picture is written beside it.
 - **The card's memory (native version):** the port learns how much the card really holds. Windows promises more than there is: on a card with 12 GB, memory went out of the card nearly 2 GB before the promised limit, and frames took up to four times as long. What is only kept for later goes back before that point, and when something had to leave all the same, textures make room for what the picture is drawn into (`LARP_PC_VRAM_EDGE=0`: as before).
