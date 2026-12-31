@@ -1675,14 +1675,23 @@ mod tests {
             fs::write(root.join(name), bytes).unwrap();
         };
         let mine = ["native/render.pack", "native/render.pack.from", "native/duvalbr.exe", "native/prepared.txt", "mods/some.dll", "dlss/nvngx_dlss.dll", "ultrawide/uw-options.ini", "bindings.ini"];
-        let retired = ["dxil", "cbvs", "srvs", "tsrvs"].map(|ext| format!("shader-replace/7e39ed4b99383eeb.pixel.{ext}"));
+        // Pick a missing shader from this archive. Real variants can return in later builds.
+        let mut archive = ZipArchive::new(File::open(&zip).unwrap()).unwrap();
+        let present: std::collections::HashSet<_> =
+            archive.file_names().map(str::to_ascii_lowercase).collect();
+        let retired = (0..=present.len())
+            .map(|id| {
+                ["dxil", "cbvs", "srvs", "tsrvs"]
+                    .map(|ext| format!("shader-replace/{id:016x}.pixel.{ext}"))
+            })
+            .find(|names| names.iter().all(|name| !present.contains(name)))
+            .expect("a shader absent from the release");
         let shipped = crate::native::SHIPPED;
         for name in mine.into_iter().chain(retired.iter().map(String::as_str)).chain(shipped).chain(["duvalbr.exe"]) {
             put(name, b"old");
         }
         let (launcher, installed) = apply_archive(File::open(&zip).unwrap(), root).unwrap();
         assert!(installed && launcher.is_some_and(|bytes| bytes.starts_with(b"MZ")));
-        let mut archive = ZipArchive::new(File::open(&zip).unwrap()).unwrap();
         let (mut arrived, mut left_out) = (0, Vec::new());
         for i in 0..archive.len() {
             let mut member = archive.by_index(i).unwrap();
