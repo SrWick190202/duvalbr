@@ -302,7 +302,25 @@ pub(super) fn held_back(times: u32) {
 }
 
 /// Loads what the player asks for. To be called before there is a device on a card of NVIDIA's, once.
+#[cfg(test)]
 pub(super) fn before_the_device() {
+    for_adapter("");
+}
+
+/// Skip only the launcher's optional compatibility library on GeForce RTX 50.
+/// The adapter name comes from DXGI, including on machines with several GPUs.
+fn native_generation(name: &str, automatic: bool, other: bool) -> bool {
+    if !automatic || other {
+        return false;
+    }
+    let upper = name.to_ascii_uppercase();
+    upper.split_once("RTX").is_some_and(|(_, tail)| {
+        let digits: String = tail.trim_start().chars().take_while(char::is_ascii_digit).collect();
+        matches!(digits.as_bytes(), [b'5', b'0', b'5'..=b'9', b'0'])
+    })
+}
+
+pub(super) fn for_adapter(name: &str) {
     let int8 = var("LARP_DLSS_INT8").filter(|v| !v.eq_ignore_ascii_case("off"));
     let modes = int8.as_deref().and_then(int8_modes);
     if let (Some(value), None) = (&int8, modes) {
@@ -316,7 +334,11 @@ pub(super) fn before_the_device() {
     }
     UNLOCKER.store(theirs.unlocker, Relaxed);
     INT8_MAKES.store(theirs.package == Some(true), Relaxed);
-    let named = unlocker(var("LARP_MFG_UNLOCKER"));
+    let mut named = unlocker(var("LARP_MFG_UNLOCKER"));
+    if named.is_some() && native_generation(name, var("LARP_MFG_AUTOMATIC").as_deref() == Some("1"), modes.is_some() || xemfg_wanted()) {
+        tracing::info!("PC renderer: {name} uses native Streamline frame generation, skipping automatic MFG Unlocker");
+        named = None;
+    }
     let kept_out = [named.is_some() && !free, modes.is_some() && !room];
     if kept_out.contains(&true) {
         tracing::info!("the launcher's {} not loaded beside it (LARP_FG_THEIRS=0: all the same)", match kept_out {
@@ -372,6 +394,18 @@ pub(super) fn at_work(each: u32, offered: u32) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_automatic_compatibility_on_rtx_50_is_skipped() {
+        for name in ["NVIDIA GeForce RTX 5070", "RTX5050 Laptop GPU", "rtx 5070Ti", "RTX 5090"] {
+            assert!(native_generation(name, true, false));
+            assert!(!native_generation(name, false, false));
+            assert!(!native_generation(name, true, true));
+        }
+        for name in ["", "RTX 4060", "RTX 5000 Ada", "RTX 50700", "RX 9070", "RTX PRO 5000"] {
+            assert!(!native_generation(name, true, false));
+        }
+    }
 
     /// Alone in its process, with `LARP_STREAMLINE_DIR` for the folder with NVIDIA's file, and any of the options above.
     #[test]

@@ -413,7 +413,7 @@ pub(super) fn make() -> Result<(), String> {
         let nvidia = said.VendorId == driver_profile::NVIDIA;
         if nvidia || super::unlock::xemfg_wanted() {
             static ONCE: std::sync::Once = std::sync::Once::new();
-            ONCE.call_once(super::unlock::before_the_device);
+            ONCE.call_once(|| super::unlock::for_adapter(&name));
         }
         if nvidia {
             driver_profile::ask_for_room();

@@ -195,6 +195,21 @@ pub(super) fn sync_frame_client() {
 /// The library is for one thread at a time.
 pub(super) static ONE: Mutex<()> = Mutex::new(());
 
+/// Only time contended entries. A background model build and foreground FG
+/// still use the same NGX gate. D3D command recording has its own ownership.
+pub(super) fn frame_access() -> std::sync::MutexGuard<'static, ()> {
+    if let Ok(guard) = ONE.try_lock() {
+        return guard;
+    }
+    let start = Instant::now();
+    let guard = held(&ONE);
+    let waited = start.elapsed();
+    if waited >= Duration::from_millis(1) {
+        super::slow::spent(super::slow::On::Ngx, waited);
+    }
+    guard
+}
+
 /// Whether DLSS is to be had.
 pub(super) fn there() -> bool {
     NGX.get().is_some()
@@ -1470,7 +1485,8 @@ unsafe fn evaluate(r: &mut Recorder, name: usize, desc: *const u8) -> Result<(),
         // SAFETY: the caller's.
         unsafe {
             r.aside(&used, |list| {
-                let _one = held(&ONE);
+                // Only D3D guide preparation and copies. NGX is used on the
+                // second list below, once its inputs have been recorded.
                 let batch = Batch::new(list);
                 let (clean, guides) = prepare(&batch);
                 inputs = super::generate::copied_with_motion(list, &depth, clean[1].as_ref().unwrap_or(&vectors.resource), said);
@@ -1525,7 +1541,6 @@ unsafe fn evaluate(r: &mut Recorder, name: usize, desc: *const u8) -> Result<(),
             let exposure = exposure.as_ref().map(|t| seen(t, None));
             let mut done = None;
             let record = |list: &ID3D12GraphicsCommandList7| {
-                let _one = held(&ONE);
                 let prepared = sharpen::between(&renderer.device, &out, output, hdr);
                 let between = prepared.as_ref().map(|p| &p.texture);
                 turn_pair(list, [Some(&out.resource), between], Is::Home, Is::Written);
@@ -1540,7 +1555,10 @@ unsafe fn evaluate(r: &mut Recorder, name: usize, desc: *const u8) -> Result<(),
                     numbers: &numbers,
                     reset: false,
                 };
-                let told = tell_guides(f, found, &guides, || tell(ngx, list, f, &told));
+                let told = {
+                    let _one = frame_access();
+                    tell_guides(f, found, &guides, || tell(ngx, list, f, &told))
+                };
                 sharpen::finish(&renderer.device, list, prepared.as_ref(), &out, told.is_ok());
                 done = Some(told);
             };
@@ -1640,9 +1658,6 @@ unsafe fn evaluate(r: &mut Recorder, name: usize, desc: *const u8) -> Result<(),
             done = Some(Err("neither FSR nor DLSS is there".into()));
             return;
         };
-        // A plain pass calls no NGX entry points. In particular it must not
-        // block behind the worker that is building SR for a later frame.
-        let mut one = (!plainly).then(|| held(&ONE));
         // (To be sharpened, the picture goes into a texture of ours first.)
         let prepared = sharpen::between(&renderer.device, &out, output, hdr);
         let between = prepared.as_ref().map(|p| &p.texture);
@@ -1673,6 +1688,7 @@ unsafe fn evaluate(r: &mut Recorder, name: usize, desc: *const u8) -> Result<(),
             if let (Some(found), Some(guides)) = (&found, guides) {
                 let made = (|| {
                     let guides = guides?;
+                    let _one = frame_access();
                     if asked.rays.is_none() {
                         asked.rays = Some(feature(ngx, list.as_raw(), request, true)?);
                     }
@@ -1719,7 +1735,6 @@ unsafe fn evaluate(r: &mut Recorder, name: usize, desc: *const u8) -> Result<(),
                 }
             }
             // A failed plain pass must still produce a picture via the normal SR path.
-            one.get_or_insert_with(|| held(&ONE));
             asked.steady = 0;
             raw::made(false);
             raw_shadows::took(false, 0);
@@ -1729,6 +1744,7 @@ unsafe fn evaluate(r: &mut Recorder, name: usize, desc: *const u8) -> Result<(),
             // Only steady SR has no intervening SDK, guide or fallback pass that
             // could have rebound the heap since sanitization.
             let reuse = dlss_inputs::rr_gpu_opt() && found.is_none() && !plainly && !cold && asked.feature.is_some();
+            let _one = frame_access();
             if asked.feature.is_none() {
                 match feature(ngx, list.as_raw(), request, false) {
                     Ok(f) => asked.feature = Some(f),

@@ -160,6 +160,7 @@ struct Options {
     trim: bool,
     /// Rollback `LARP_PC_DEFRAG_PACE_OPT`: moves share a frame's budget, and compaction does not chase heaps that come straight back.
     pace: bool,
+    pack_local: bool,
 }
 
 impl Options {
@@ -177,6 +178,7 @@ impl Options {
             allocation_size: on("LARP_PC_FILES_CARD_ALLOCATION_SIZE"),
             trim: on("LARP_PC_FILES_CARD_TRIM"),
             pace: on("LARP_PC_DEFRAG_PACE_OPT"),
+            pack_local: on("LARP_PC_PACK_LOCAL"),
         }
     }
 }
@@ -255,6 +257,23 @@ const SEVERE_HOLES: u64 = 256 << 20;
 
 fn severe_holes(all: u64, free: u64) -> bool {
     free >= SEVERE_HOLES && free.saturating_mul(3) >= all
+}
+
+// The two heap classes cannot share holes. With 508 MiB free across both,
+// neither class necessarily reaches 256 MiB AND one third free. Once Windows
+// has actually displaced pages, drain one sparse heap without growing another.
+fn drain_sparse(all: u64, free: u64, heap: u64, outside: u64) -> bool {
+    outside >= OUTSIDE && free >= (64 << 20).max(3 * heap) && free >= all / 6
+}
+
+/// Fill an occupied heap first. Leave the biggest contiguous gaps for larger
+/// arrivals. Only the large class and background moves pay for this search.
+fn packed_slot(heaps: &[Option<Heap>], first: usize, bytes: u64) -> Option<usize> {
+    heaps.iter().enumerate().skip(first).filter_map(|(n, slot)| {
+        let h = slot.as_ref()?;
+        (!h.beside && h.used != 0 && h.closing.is_none() && h.stretches.longest >= bytes)
+            .then_some((h.stretches.longest, h.bytes - h.used, n))
+    }).min().map(|(_, _, n)| n)
 }
 
 /// A tight *estimated* budget used to bypass the cooldown precisely while the
@@ -715,6 +734,7 @@ pub(super) struct Counts {
     stubborn: AtomicU64,
     /// Heaps made again right after compaction had given one back.
     rebounds: AtomicU64,
+    sparse: AtomicU64,
     bursts: AtomicU64,
 }
 
@@ -885,8 +905,18 @@ impl Card {
                 Destination::Local if self.left.load(Relaxed) < 0 || super::strayed::bytes() != 0 => return Ok(None),
                 _ => false,
             };
+            let pack = self.options.pack_local && since.is_none() && !full
+                && (to == Destination::OnlyFree || (kind == 1 && to == Destination::Any))
+                && super::edge::careful() && super::edge::large_card() && !limit::beside();
+            let start = if pack {
+                match packed_slot(&heaps.all[kind], first, bytes) {
+                    Some(n) => n,
+                    None if to == Destination::OnlyFree => return Ok(None),
+                    None => first,
+                }
+            } else { first };
             for beside in [false, true].into_iter().take(1 + usize::from(full)) {
-                for (n, h) in heaps.all[kind].iter_mut().enumerate().skip(first) {
+                for (n, h) in heaps.all[kind].iter_mut().enumerate().skip(start) {
                     if let Some(h) = h
                         && h.beside == beside
                         && h.closing.is_none()
@@ -1023,16 +1053,21 @@ impl Card {
     /// Chooses the emptiest heap of either kind to become empty, if much of the heaps is free and the others have room for what is in it. Then all of
     /// its textures are to move.
     fn choose(&self, compact: bool, defer: bool) {
+        let outside = super::strayed::bytes();
+        let keep_local = super::edge::large_card() && !limit::beside();
+        let measured = compact && self.options.pace && self.options.pack_local && keep_local && super::edge::careful();
+        self.choose_at(compact, defer, keep_local, outside, measured);
+    }
+
+    fn choose_at(&self, compact: bool, defer: bool, keep_local: bool, outside: u64, measured: bool) {
         let short = self.short.load(Relaxed);
         let since = self.moving();
         let (mut moves, mut priority, mut busy) = (Vec::new(), Vec::new(), false);
-        let keep_local = super::edge::large_card() && !limit::beside();
         let paced = self.options.pace && (!self.urgent() || keep_local);
         let mut books = lock(&self.heaps);
         let now = Instant::now();
         let calm = [0, 1].map(|kind| paced && books.calm(kind, now));
         let left = self.left.load(Relaxed);
-        let outside = super::strayed::bytes();
         let local = books.all.iter().flatten().flatten().filter(|h| !h.beside).map(|h| h.bytes).sum();
         let stable = books.returns.observe(now, left, local);
         let recovering = super::edge::recovering();
@@ -1093,19 +1128,35 @@ impl Card {
                 continue;
             }
             let closing_limit = if short && !calm[kind] && !keep_local { 3 } else { 1 };
-            if ((defer || calm[kind]) && !severe_holes(all, free))
+            let sparse = measured && defer && !calm[kind] && !severe_holes(all, free)
+                && drain_sparse(all, free, HEAP[kind], outside);
+            if ((defer || calm[kind]) && !severe_holes(all, free) && !sparse)
                 || closing >= closing_limit
                 || !fragmented(all, free, HEAP[kind], short, compact && !calm[kind])
             {
                 continue;
             }
             // (Some is lost where the others have it in short stretches.)
-            let fits = |h: &Heap| h.used <= h.bytes / 4 * 3 && h.used + h.used / 4 <= free - (h.bytes - h.used);
-            if let Some(h) = heaps.iter_mut().flatten().filter(|h| !h.beside && rested(h) && fits(h)).min_by_key(|h| h.used) {
-                h.closing = Some(Instant::now());
-                let kind = if compact { Move::OnlyFree } else { Move::Fragment };
-                moves.extend(h.of.values().map(|t| (t.clone(), kind)));
+            // Do not turn a streaming burst into a large copy burst. An adaptive
+            // move needs a real destination in a different nonempty heap.
+            let fits = |h: &Heap| h.used <= h.bytes / 4 * 3 && h.used + h.used / 4 <= free - (h.bytes - h.used)
+                && (!sparse || h.used <= (8 << 20).min(h.bytes / 2));
+            let Some((source, bytes)) = heaps.iter().enumerate().filter_map(|(n, slot)| {
+                let h = slot.as_ref()?;
+                (!h.beside && rested(h) && fits(h)).then_some((n, h.used))
+            }).min_by_key(|&(_, bytes)| bytes) else { continue };
+            if sparse {
+                if !heaps.iter().enumerate().any(|(i, other)| i != source && other.as_ref().is_some_and(|h| {
+                    !h.beside && h.closing.is_none() && h.used != 0 && h.stretches.longest >= bytes
+                })) {
+                    continue;
+                }
+                self.counts.sparse.fetch_add(1, Relaxed);
             }
+            let h = heaps[source].as_mut().unwrap();
+            h.closing = Some(now);
+            let action = if compact { Move::OnlyFree } else { Move::Fragment };
+            moves.extend(h.of.values().map(|t| (t.clone(), action)));
         }
         drop(books);
         let mut queued = lock(&self.moves);
@@ -1681,7 +1732,7 @@ impl Card {
             "{} textures there with {} MiB in {heaps} heaps and {small} small ones ({} MiB, {} free); {} made in {:.0} ms ({} failed); {} lists copied {} MiB in {} parts and {} \
              from older textures; {room} buffers for rows, {} waits for room; {} read back; {} moved with {} MiB, {} heaps emptied so, {} not; {} MiB of heaps beside the card, {} MiB moved out by Windows; \
              VRAM {:?}, {} burst checks, {} empty lists avoided, {} extra jobs batched, {} allocation queries reused, {} lists ahead of finer levels, \
-             {} heaps made again after compaction, {} MiB occupied beside the card",
+             {} heaps made again after compaction, {} MiB occupied beside the card, {} sparse heaps selected under displacement",
             n(&c.alive),
             n(&c.alive_bytes) >> 20,
             all >> 20,
@@ -1709,6 +1760,7 @@ impl Card {
             n(&c.ahead),
             n(&c.rebounds),
             away >> 20,
+            n(&c.sparse),
         )
     }
 }
@@ -2588,6 +2640,67 @@ mod tests {
             assert!(!fragmented(4 * heap, heap, heap, true, true));
             assert!(fragmented(4 * heap, heap + heap / 4, heap, true, true));
         }
+    }
+
+    #[test]
+    fn split_free_space_does_not_hide_measured_displacement() {
+        let mib = 1 << 20;
+        // 508 MiB free in 1492 MiB total. Neither class meets the old gate.
+        for (kind, total, free) in [(0, 500, 208), (1, 992, 300)] {
+            assert!(!severe_holes(total * mib, free * mib));
+            assert!(drain_sparse(total * mib, free * mib, HEAP[kind], 568 * mib));
+            assert!(!drain_sparse(total * mib, free * mib, HEAP[kind], OUTSIDE - 1));
+            assert!(!drain_sparse(total * mib, total * mib / 8, HEAP[kind], 568 * mib));
+        }
+        assert!(!drain_sparse(128 * mib, 80 * mib, HEAP[1], 568 * mib));
+    }
+
+    #[test]
+    fn streamed_pressure_can_free_a_local_heap_and_preserve_the_actual_pixels() {
+        let Some(gpu) = upload_test_gpu() else { return };
+        let card = Card::new(&gpu.device).unwrap();
+        let mut worker = Worker::default();
+        let take = |bytes| card.take(1, bytes, &Weak::new(), Destination::Any, None).unwrap().unwrap().1;
+        let mut holes = Vec::new();
+        for keep in [4, 6, 8] {
+            take(keep << 20);
+            holes.push(take(HEAP[1] - (keep << 20)));
+        }
+        let key = described(3, 512, 512, 1, 1, 28);
+        let layout = tiles::layout(&key).unwrap();
+        let tex = Tex::new(&card, &key, &layout, 0);
+        let (tiled, expected) = painted(&layout, 29);
+        let read = Read { bytes: &tiled, offset: 0, image: &layout, shift: 0 };
+        let upload = card.lay(&tex, &read, &[(0, 0)]).unwrap().0;
+        card.send(Job { handle: 1, into: tex.clone(), uploads: vec![upload], kept: None, since: Instant::now() });
+        assert_eq!(settle(&card, &mut worker), [1]);
+        let old = tex.there().unwrap();
+        assert_eq!(old.place.heap, 3);
+        for p in holes { card.give(p); }
+        {
+            let mut heaps = lock(&card.heaps);
+            let slots = &mut heaps.all[1];
+            assert_eq!(packed_slot(slots, 0, 1 << 20), Some(2));
+            slots[2].as_mut().unwrap().closing = Some(Instant::now());
+            assert_eq!(packed_slot(slots, 0, 1 << 20), Some(1));
+            slots[2].as_mut().unwrap().closing = None;
+        }
+        for (measured, outside) in [(false, 568 << 20), (true, OUTSIDE - 1)] {
+            card.choose_at(true, true, true, outside, measured);
+            assert!(lock(&card.moves).is_empty());
+        }
+        card.choose_at(true, true, true, 568 << 20, true);
+        assert_eq!(lock(&card.moves).len(), 1);
+        assert_eq!(card.counts.sparse.load(Relaxed), 1);
+        settle(&card, &mut worker);
+        assert_ne!(tex.there().unwrap().place.heap, old.place.heap);
+        assert_eq!(card.read(&tex, &layout, 0).unwrap(), expected[&(0, 0)]);
+        assert_eq!(card.memory().0, 4 * HEAP[1]);
+        drop(old);
+        Worker::collect(&card);
+        worker.tidy(&card);
+        assert_eq!(card.memory().0, 3 * HEAP[1]);
+        assert_eq!(card.memory_beside().0, 0);
     }
 
     #[test]

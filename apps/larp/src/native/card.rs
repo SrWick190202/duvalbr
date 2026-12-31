@@ -99,29 +99,11 @@ pub(crate) fn name_of(said: &DXGI_ADAPTER_DESC1) -> String {
     String::from_utf16_lossy(&said.Description).trim_end_matches('\0').trim().to_owned()
 }
 
-/// DXGI can list an integrated GPU ahead of an external one, even for HIGH_PERFORMANCE.
-/// Use only the descriptor here: probing UMA with a device would open the wrong GPU first.
+#[path = "adapter_order.rs"]
+mod adapter_order;
+
 fn preference(desc: &DXGI_ADAPTER_DESC1) -> (bool, Reverse<usize>) {
-    let vram = desc.DedicatedVideoMemory;
-    let name = || name_of(desc).to_ascii_lowercase().replace("(tm)", "").replace('™', "");
-    let integrated = match desc.VendorId {
-        0x8086 => {
-            let name = name();
-            // Shared memory grows with system RAM even on discrete Arc A/B cards.
-            name.contains("uhd") || name.contains("iris") || name.contains("arc graphics")
-                || (vram < 6 << 30 && (name.contains("arc") || vram <= desc.SharedSystemMemory / 2))
-        }
-        0x1002 => {
-            let name = name();
-            name.contains("radeon graphics") || name.contains("radeon vega") && name.ends_with(" graphics")
-                || name.split_once("radeon ").is_some_and(|(_, model)| {
-                    // Integrated models such as 680M and 780M. RX and Pro names keep their tier.
-                    matches!(model.as_bytes(), [b'0'..=b'9', b'0'..=b'9', b'0'..=b'9', b'm', ..])
-                })
-        }
-        _ => false,
-    };
-    (integrated || vram < 2 << 30, Reverse(vram))
+    adapter_order::preference(desc.VendorId, desc.DedicatedVideoMemory, desc.SharedSystemMemory, &name_of(desc))
 }
 
 /// Keep the menu's numbering in DXGI order. A preference is a first try, while

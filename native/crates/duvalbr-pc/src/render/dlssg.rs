@@ -165,7 +165,7 @@ impl Feature {
         } else {
             (single(&view.to(work.earlier)), single(&work.earlier.to(view)))
         };
-        let _one = held(&ONE);
+        let _one = super::dlss::frame_access();
         for (name, texture) in [(c"DLSSG.Backbuffer", work.picture), (c"DLSSG.MVecs", &work.inputs.copies.vectors), (c"DLSSG.Depth", &work.inputs.copies.depth)] {
             map.resource(name, texture.as_raw());
         }

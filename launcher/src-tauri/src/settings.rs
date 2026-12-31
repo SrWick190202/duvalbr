@@ -397,8 +397,8 @@ struct GpuPresetProfile {
     vram_bytes: u64,
 }
 
-const VENDOR_NVIDIA: u32 = 0x10de;
-const VENDOR_AMD: u32 = 0x1002;
+pub(crate) const VENDOR_NVIDIA: u32 = 0x10de;
+pub(crate) const VENDOR_AMD: u32 = 0x1002;
 const VENDOR_INTEL: u32 = 0x8086;
 /// Minimum dedicated VRAM before the PS5 Pro preset enables DLSS Ray Reconstruction
 /// automatically (10 GiB floor, aligned with the runtime 9.5 GiB `NEEDS_CARD` guard).
@@ -407,26 +407,10 @@ const RR_PRESET_MIN_VRAM_BYTES: u64 = 10 * 1024 * 1024 * 1024;
 /// 12 GB-class cards with WDDM/GiB rounding; 8–10 GB cards start on Series S).
 const SERIES_X_MIN_VRAM_BYTES: u64 = 11 * 1024 * 1024 * 1024;
 
-// Match the host's DXGI order where available. Legacy enumeration is in
-// display order, so a laptop's display adapter can precede the discrete GPU.
+// Keep the same ordering as native preflight, including on hybrid laptops.
 #[cfg(any(windows, test))]
-fn pick_gpu(
-    adapters: &[GpuPresetProfile],
-    high_performance_order: bool,
-) -> Option<GpuPresetProfile> {
-    if high_performance_order {
-        adapters
-            .iter()
-            .find(|gpu| gpu.vram_bytes > 0)
-            .or(adapters.first())
-            .copied()
-    } else {
-        adapters
-            .iter()
-            .min_by_key(|gpu| std::cmp::Reverse(gpu.vram_bytes))
-            .copied()
-    }
-}
+#[path = "../../../apps/larp/src/native/adapter_order.rs"]
+mod adapter_order;
 
 /// The card the presets go by. Windows is asked once: listing the cards takes a moment (a laptop wakes its second one
 /// for it), and every preset button asked again.
@@ -440,6 +424,22 @@ fn detect_gpu() -> Option<GpuPresetProfile> {
 
 #[cfg(windows)]
 fn find_gpu() -> Option<GpuPresetProfile> {
+    let (_, desc) = selected_adapter()?;
+    Some(GpuPresetProfile { vendor_id: desc.VendorId, vram_bytes: desc.DedicatedVideoMemory as u64 })
+}
+
+/// Query once for a new start, including after docking or changing cards.
+/// A failed detection must never opt a player into a vendor's settings.
+pub(crate) fn launch_gpu() -> Option<(u32, u64)> {
+    find_gpu().map(|gpu| (gpu.vendor_id, gpu.vram_bytes))
+}
+
+/// Use the exact same adapter selection for the launcher UI, presets and Play.
+#[cfg(windows)]
+pub(crate) fn selected_adapter() -> Option<(
+    windows::Win32::Graphics::Dxgi::IDXGIAdapter1,
+    windows::Win32::Graphics::Dxgi::DXGI_ADAPTER_DESC1,
+)> {
     use windows::{
         Win32::Graphics::Dxgi::{
             CreateDXGIFactory1, DXGI_ADAPTER_FLAG_SOFTWARE,
@@ -464,19 +464,19 @@ fn find_gpu() -> Option<GpuPresetProfile> {
                     }
                     .ok()
                 })
-                .filter_map(|adapter| adapter.GetDesc1().ok())
-                .filter(|desc| {
+                .filter_map(|adapter| adapter.GetDesc1().ok().map(|desc| (adapter, desc)))
+                .filter(|(_, desc)| {
                     desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE.0 as u32 == 0
                         && (desc.VendorId, desc.DeviceId) != (0x1414, 0x8c)
                         && (desc.DedicatedVideoMemory > 0
                             || matches!(desc.VendorId, VENDOR_NVIDIA | VENDOR_AMD | VENDOR_INTEL))
                 })
-                .map(|desc| GpuPresetProfile {
-                    vendor_id: desc.VendorId,
-                    vram_bytes: desc.DedicatedVideoMemory as u64,
-                })
                 .collect();
-            pick_gpu(&adapters, preferred.is_some())
+            adapters.into_iter().min_by_key(|(_, desc)| {
+                let name = String::from_utf16_lossy(&desc.Description);
+                adapter_order::preference(desc.VendorId, desc.DedicatedVideoMemory,
+                    desc.SharedSystemMemory, name.trim_end_matches('\0').trim())
+            })
         };
         preferred
             .as_ref()
@@ -1017,23 +1017,22 @@ mod tests {
     }
 
     #[test]
-    fn ps5_pro_uses_dxgi_preference_and_recovers_from_display_order() {
-        let integrated = GpuPresetProfile {
-            vendor_id: VENDOR_INTEL,
-            vram_bytes: 0,
-        };
-        let amd = GpuPresetProfile {
-            vendor_id: VENDOR_AMD,
-            vram_bytes: 8 << 30,
-        };
-        let nv = GpuPresetProfile {
-            vendor_id: VENDOR_NVIDIA,
-            vram_bytes: 16 << 30,
-        };
-        assert_eq!(pick_gpu(&[], false), None);
-        assert_eq!(pick_gpu(&[integrated], true), Some(integrated));
-        assert_eq!(pick_gpu(&[integrated, amd, nv], true), Some(amd));
-        assert_eq!(pick_gpu(&[integrated, amd, nv], false), Some(nv));
+    fn launcher_matches_native_order_and_uses_windows_to_break_ties() {
+        let pick = |cards: &[(u32, usize, &str)]| cards.iter().enumerate()
+            .min_by_key(|(_, (vendor, gib, name))| adapter_order::preference(*vendor, *gib << 30, 16 << 30, name))
+            .map(|(i, _)| i);
+        let intel = (VENDOR_INTEL, 0, "Intel UHD");
+        let apu = (VENDOR_AMD, 12, "AMD Radeon(TM) 780M Graphics");
+        let rx = (VENDOR_AMD, 8, "Radeon RX 6800");
+        let nv = (VENDOR_NVIDIA, 12, "GeForce RTX 5070");
+        let mobile = (VENDOR_NVIDIA, 8, "GeForce RTX 4060 Laptop GPU");
+        assert_eq!(pick(&[]), None);
+        assert_eq!(pick(&[intel]), Some(0));
+        assert_eq!(pick(&[intel, rx, nv]), Some(2));
+        assert_eq!(pick(&[apu, mobile]), Some(1));
+        assert_eq!(pick(&[apu, rx]), Some(1));
+        assert_eq!(pick(&[mobile, rx]), Some(0));
+        assert_eq!(pick(&[rx, mobile]), Some(0));
     }
 
     #[test]

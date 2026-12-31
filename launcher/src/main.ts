@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
-import { rtx40Note } from './rtx-support'
+import { adapterBrand, inactiveOnAdapter, nativeRtx50, rtx40Note } from './rtx-support'
 import { listen } from '@tauri-apps/api/event'
 import { getCurrentWebview } from '@tauri-apps/api/webview'
 import { getCurrentWindow } from '@tauri-apps/api/window'
@@ -323,16 +323,20 @@ function compactGpuName(gpu: string | null | undefined): string {
     .trim()
 }
 
+function gpuBrand() {
+  return adapterBrand(hardware?.gpu, hardware?.vendorId)
+}
+
 function isNvidiaGpu(): boolean {
-  return !hardware?.gpu || /nvidia|geforce|rtx|gtx/i.test(hardware.gpu)
+  return gpuBrand() === 'nvidia'
 }
 
 function isAmdGpu(): boolean {
-  return Boolean(hardware?.gpu && /\bamd\b|\bradeon\b/i.test(hardware.gpu))
+  return gpuBrand() === 'amd'
 }
 
 function isIntelGpu(): boolean {
-  return Boolean(hardware?.gpu && /\bintel\b|\barc\b/i.test(hardware.gpu))
+  return gpuBrand() === 'intel'
 }
 
 /** What 3x and 4x of the native engine wait for on an RTX 40. */
@@ -396,6 +400,12 @@ function isFieldModified(key: string): boolean {
   return isLaunchModified(key as keyof LaunchOptions)
 }
 
+function usesNativeRtx50(): boolean {
+  return isNvidiaGpu() && nativeRtx50(hardware?.gpu ?? '', config.launch)
+}
+
+const nativeRtx50Hint = 'RTX 50 uses NVIDIA Streamline directly for DLSS Frame Generation. The automatic MFG-Unlocker is inactive.'
+
 function dlssFgStackState(): {
   checked: boolean
   dlssReady: boolean
@@ -419,7 +429,7 @@ function dlssFgStackState(): {
   const missingIds: string[] = []
   if (!dlssReady) missingIds.push('dlss')
   if (!streamlineReady) missingIds.push('streamline')
-  if (!mfgReady) missingIds.push('mfg')
+  if (!mfgReady && !usesNativeRtx50()) missingIds.push('mfg')
   return { checked: true, dlssReady, streamlineReady, mfgReady, mfgCurrent, missingIds }
 }
 
@@ -430,6 +440,9 @@ function getFieldDimState(key: string): DimState {
   // (First: with the native engine nothing else brings such a row to life.)
   if (config.launch.engine === 'native' && nativeNotes[key]) return { disabled: true, offHint: nativeNotes[key] }
   if (config.launch.engine !== 'native' && nativeOnlyFields.includes(key)) return { disabled: true, offHint: 'Only with the native engine.' }
+  if (inactiveOnAdapter(gpuBrand(), key, config.launch.xemfgStandalone)) {
+    return { disabled: true, offHint: isAmdGpu() ? 'Inactive on Radeon. Your NVIDIA preferences are saved.' : 'Only for AMD Radeon GPUs.' }
+  }
 
   const up = settingValue('upscaler')
   const fg = settingValue('frame_generation')
@@ -478,9 +491,6 @@ function getFieldDimState(key: string): DimState {
   if (key === 'beer_rr' && !isNvidiaGpu()) {
     return { disabled: true, offHint: 'Needs a GeForce RTX card: it runs on DLSS Ray Reconstruction.' }
   }
-  if (['amdFoliageFix', 'rdna2ShadowFix', 'amdAntiLag', 'amdKeepMemory'].includes(key) && hardware?.gpu && !isAmdGpu()) {
-    return { disabled: true, offHint: 'Only for AMD Radeon GPUs.' }
-  }
   if (key === 'upscaler_sharpener') {
     if (up === 'off' || up === 'fsr' || up === 'xess') {
       return { disabled: true, offHint: 'Only when Upscaler is set to DLSS or Auto (FSR/XeSS handle sharpening).' }
@@ -507,6 +517,7 @@ function getFieldDimState(key: string): DimState {
     if (!fgOff && (gen === 'fsr' || gen === 'xess')) return { disabled: true, offHint: 'Turn off FSR or XeSS Frame Generation to use XeMFG.' }
   }
   if (key === 'useMfgUnlocker') {
+    if (usesNativeRtx50()) return { disabled: true, offHint: nativeRtx50Hint }
     // (XeMFG needs no Frame Generation of the game's.)
     if (fgOff && config.launch.xemfgStandalone) return { disabled: false }
     if (fgOff) return { disabled: true, offHint: 'Turn on Frame Generation above to use MFG-Unlocker.' }
@@ -1651,7 +1662,7 @@ function renderMfgUpdateButton(): string {
 }
 
 function renderMfgBannerOnPlay(): string {
-  if (!isNvidiaGpu()) return ''
+  if (!isNvidiaGpu() || usesNativeRtx50()) return ''
   const stack = dlssFgStackState()
   const fgVal = settingValue('frame_generation')
   const fgActive = fgVal !== 'default' && fgVal !== 'off'
@@ -1811,7 +1822,9 @@ function renderQuickGraphicsInner(): string {
           ? 'Intel XeSS runs at 2× on NVIDIA/AMD (3×/4× require Intel Arc).'
           : !fgOff && gen === 'fsr'
             ? 'AMD FSR inserts 1 generated frame (2×) on any GPU.'
-            : mfg
+            : usesNativeRtx50() && !fgOff && gen !== 'xess'
+              ? nativeRtx50Hint
+              : mfg
               ? nativeMfgTexts[mfg]
               : rtx40Note(hardware?.gpu ?? '', 'frame_generation', getLanguage()) || 'Inserts generated frames between rendered ones.',
         renderSegmentedHtml('setting', 'frame_generation', fg, frameGenerationOptions()) +
@@ -2217,7 +2230,9 @@ function renderLaunchFieldRow(field: LaunchFieldMeta): string {
         value="${esc(val)}" placeholder="stable" aria-label="Mip bias mode or numeric offset">
       <datalist id="bias-modes">${field.choices?.map(([v]) => `<option value="${esc(v)}"></option>`).join('')}</datalist>`
   } else if (field.control === 'toggle') {
-    const on = field.words ? val === field.words[1] : !!val
+    const inactive = (field.key === 'useMfgUnlocker' && usesNativeRtx50()) ||
+      inactiveOnAdapter(gpuBrand(), field.key, config.launch.xemfgStandalone)
+    const on = !inactive && (field.words ? val === field.words[1] : !!val)
     controlHtml = `
       ${extraAction}
       <label class="switch">
@@ -2350,6 +2365,7 @@ function renderShareSettings(): string {
 }
 
 function renderUpscalingCallout(): string {
+  if (gpuBrand() === 'unknown') return ''
   const nvidia = isNvidiaGpu()
   const stack = dlssFgStackState()
 
@@ -2359,7 +2375,9 @@ function renderUpscalingCallout(): string {
         <div class="callout-body">
           <span class="callout-icon">${icons.info}</span>
           <p class="callout-text">
-            <strong>Recommended Setup:</strong> Enable <strong>FSR Quality</strong> and <strong>FSR 2× Frame Generation</strong> for smooth 60+ FPS on AMD and Intel GPUs.
+            ${isAmdGpu() && config.launch.engine === 'native'
+              ? 'Radeon detected. With FSR installed, saved DLSS choices use FSR for this session. Your profile stays unchanged.'
+              : 'Choose FSR Quality and FSR 2× Frame Generation.'}
           </p>
         </div>
         <div class="callout-actions">
@@ -2368,19 +2386,20 @@ function renderUpscalingCallout(): string {
       </div>`
   }
 
-  const needsInstall = stack.checked && (!stack.streamlineReady || !stack.mfgReady)
+  const direct = usesNativeRtx50()
+  const needsInstall = stack.checked && (!stack.streamlineReady || (direct ? !stack.dlssReady : !stack.mfgReady))
   return `
     <div class="callout" role="note">
       <div class="callout-body">
         <span class="callout-icon">${icons.spark}</span>
         <p class="callout-text">
-          <strong>Native DLSS Frame Gen (RTX 20/30/40/50):</strong> Built-in <strong>MFG-Unlocker v1.8.2</strong> unlocks NVIDIA Streamline DLSS Frame Generation (2×–4×) + Reflex with far cleaner image quality than FSR Frame Gen.
+          ${direct ? esc(nativeRtx50Hint) : '<strong>Native DLSS Frame Gen (RTX 20/30/40/50):</strong> Built-in <strong>MFG-Unlocker v1.8.2</strong> unlocks NVIDIA Streamline DLSS Frame Generation (2×–4×) + Reflex with far cleaner image quality than FSR Frame Gen.'}
         </p>
       </div>
       <div class="callout-actions">
         ${
           needsInstall
-            ? `<button type="button" class="btn sm primary" data-action="install-dlss-fg">${icons.download}<span>Install DLSS FG + MFG</span></button>`
+            ? `<button type="button" class="btn sm primary" data-action="install-dlss-fg">${icons.download}<span>${direct ? 'Install DLSS FG' : 'Install DLSS FG + MFG'}</span></button>`
             : ''
         }
         <button type="button" class="btn sm ${needsInstall ? '' : 'primary'}" data-action="apply-best-preset">Apply Best RTX Setup</button>
@@ -4643,10 +4662,13 @@ async function importSettings(): Promise<void> {
 }
 
 function applyBestPreset(): void {
+  if (gpuBrand() === 'unknown') return
   const nvidia = isNvidiaGpu()
   if (nvidia) {
-    config.launch.useMfgUnlocker = true
-    void saveConfig('MFG-Unlocker: On').catch(() => undefined)
+    if (!usesNativeRtx50()) {
+      config.launch.useMfgUnlocker = true
+      void saveConfig('MFG-Unlocker: On').catch(() => undefined)
+    }
     pendingSettingWrites.upscaler = 'dlss'
     pendingSettingWrites.upscaler_mode = 'quality'
     pendingSettingWrites.frame_generation = '2x'
@@ -4663,12 +4685,10 @@ function applyBestPreset(): void {
     pendingSettingWrites.upscaler_mode = 'quality'
     pendingSettingWrites.frame_generation = '2x'
     pendingSettingWrites.frame_generator = 'fsr'
-    pendingSettingWrites.reflex = 'on'
     values.upscaler = 'fsr'
     values.upscaler_mode = 'quality'
     values.frame_generation = '2x'
     values.frame_generator = 'fsr'
-    values.reflex = 'on'
     void flushSettingWrites('FSR Quality + FSR FG 2×')
   }
   refreshSettingsViewPreservingFocus()
@@ -5561,7 +5581,7 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
       break
     case 'install-dlss-fg': {
       const stack = dlssFgStackState()
-      const toInstall = stack.missingIds.length ? stack.missingIds : ['streamline', 'mfg']
+      const toInstall = stack.missingIds.length ? stack.missingIds : usesNativeRtx50() ? ['dlss', 'streamline'] : ['streamline', 'mfg']
       await installRuntimeIds(toInstall)
       if (isNvidiaGpu()) {
         applyBestPreset()

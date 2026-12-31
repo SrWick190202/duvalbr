@@ -583,7 +583,7 @@ impl Feature {
     /// # Safety
     /// An open list; `color` and the frame's copies are at home, `out` lies [`Lie::Written`], and all live until it has run, as does this.
     unsafe fn evaluate(&self, list: &ID3D12GraphicsCommandList7, color: &ID3D12Resource, out: &ID3D12Resource, size: [u32; 2], inputs: &Inputs, reset: bool) -> Result<(), String> {
-        let _one = held(&ONE);
+        let _one = super::dlss::frame_access();
         let map = Map(self.params as *mut c_void);
         let said = &inputs.said;
         for name in [c"DLSSNR.Backbuffer", c"DLSSNR.ControlMask", c"DLSSNR.UI", c"DLSSNR.UIAlpha"] {
@@ -772,10 +772,27 @@ struct Room {
     strained: u32,
     pause: Option<Pause>,
     back: Option<u64>,
+    marginal_since: Option<Instant>,
 }
 
 impl Room {
-    const NEW: Room = Room { frame: 0, strained: 0, pause: None, back: None };
+    const NEW: Room = Room { frame: 0, strained: 0, pause: None, back: None, marginal_since: None };
+
+    // During a short upload burst a resident model needs no second allocation.
+    // The build can hold NGX for a second even on a separate command queue.
+    // Give compaction time to work only in the 256..320 MiB band. Never grant
+    // admission, ignore a refusal or change the emergency floor this way.
+    fn resident_burst(&mut self, live: bool, sample: Option<[u64; 2]>, now: Instant) -> bool {
+        let marginal = live && self.pause.is_none() && sample.is_some_and(|[used, room]| {
+            let free = room.saturating_sub(used);
+            (10 << 30..=12 << 30).contains(&room) && free > SPARE && free < 320 << 20
+        });
+        if !marginal {
+            self.marginal_since = None;
+            return false;
+        }
+        now.saturating_duration_since(*self.marginal_since.get_or_insert(now)) < Duration::from_secs(4)
+    }
 
     /// On budgets up to 12 GiB leave 384 MiB for the engine, elsewhere 128 MiB.
     /// With the existing thresholds this pauses a small card below 320 MiB for
@@ -1129,8 +1146,18 @@ pub(super) unsafe fn over(
         let memory = super::card::memory_used();
         let roomy = !super::card::short();
         let pressure = pressure_guard();
-        let there = if pressure { s.ahead.busy || s.made.as_ref().is_some_and(|made| made.key == key) } else { s.made.is_some() };
-        check_memory(&mut s.room, false, true, pressure, there, memory, needs(&key), roomy)
+        let live = s.made.as_ref().is_some_and(|made| made.key == key);
+        let there = if pressure { s.ahead.busy || live } else { s.made.is_some() };
+        static GRACE: OnceLock<bool> = OnceLock::new();
+        let grace = pressure && live && *GRACE.get_or_init(|| says("LARP_PC_NR_BURST"))
+            && super::card::seen()[1] != 0;
+        if s.room.resident_burst(grace, memory, Instant::now()) {
+            // Keep the frame clock running without treating this sample as a
+            // refusal. The next deeper dip goes back to the ordinary guard.
+            s.room.lacks(true, memory, 0, roomy)
+        } else {
+            check_memory(&mut s.room, false, true, pressure, there, memory, needs(&key), roomy)
+        }
     } else {
         check_memory(&mut s.room, forced_on, false, false, false, None, 0, true)
     };
@@ -1328,6 +1355,26 @@ pub(super) mod tests;
 #[cfg(test)]
 mod pressure_tests {
     use super::*;
+
+    #[test]
+    fn a_live_model_has_bounded_time_for_the_284_mib_dip_only() {
+        let mut state = Room::NEW;
+        let now = Instant::now();
+        let sample = |room: u64, free: u64| Some([(room - free) << 20, room << 20]);
+        let dip = sample(10799, 284);
+        assert!(!state.resident_burst(false, dip, now));
+        for ms in [0, 400, 3900] {
+            assert!(state.resident_burst(true, dip, now + Duration::from_millis(ms)));
+        }
+        assert!(!state.resident_burst(true, dip, now + Duration::from_secs(4)));
+        assert!(!state.resident_burst(true, dip, now + Duration::from_secs(8)));
+        for memory in [None, sample(8192, 284), sample(16384, 284), sample(10799, 256), sample(10799, 64), sample(10799, 320)] {
+            assert!(!state.resident_burst(true, memory, now));
+        }
+        assert!(state.resident_burst(true, dip, now));
+        assert!(state.pressure(true, sample(10799, 64), 0, false));
+        assert!(!state.resident_burst(true, dip, now));
+    }
 
     #[test]
     fn small_cards_ignore_a_blip_and_pause_on_sustained_pressure() {

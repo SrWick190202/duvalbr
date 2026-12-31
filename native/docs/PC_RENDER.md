@@ -1331,6 +1331,9 @@ Milliseconds for the draws of a frame by day, without their pixels (RTX 4080), a
 | `LARP_PC_RENDER_WORLD_WAIT_MS=<n>` | how long the draws of the world's own passes wait for pipelines, all of a picture's together, once the world is drawn: 4 ms unless set, 1000 at the most; `off`: as long as all others |
 | `LARP_PC_RENDER_WORLD_WAIT_BLENDED=0` | glass, smoke and lights of the world wait for their pipelines as long as it takes |
 | `LARP_PC_VRAM_EDGE=0` | the card's memory counts as full where Windows' budget says so, not where the card was seen to be full |
+| `LARP_PC_PACK_LOCAL=0` | Restores the previous texture placement and streaming deferral policy. When enabled, sustained displacement on large cards permits packing into existing local gaps and draining sparse heaps within the normal copy budget. |
+| `LARP_PC_NR_BURST=0` | Disables the extra four-second grace for a matching resident neural model with more than 256 and less than 320 MiB free on a 10–12 GiB budget. It never admits a new model. |
+| `LARP_MFG_AUTOMATIC=1` | The launcher's automatically located MFG library may be skipped on a GeForce RTX 50. The native renderer checks the actual device. Leave this unset for manually supplied paths. |
 | `LARP_PC_RECOVERY_FIRST=0` | textures that move out of memory Windows took from the card wait behind the moves that only close holes |
 | `LARP_PC_RENDER_WAIT=0` | a draw whose pipeline is not made yet is left out instead of waiting up to 60 s |
 | `LARP_PC_RENDER_RAYS=0` | no structures for rays are built: all are empty |

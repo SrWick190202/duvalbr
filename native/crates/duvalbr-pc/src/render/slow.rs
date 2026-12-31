@@ -46,10 +46,12 @@ pub(crate) enum On {
     Targets,
     /// The engine's next picture waits until the thread that shows generated ones has let go of the window.
     Window,
+    /// A render or frame-generation pass is waiting for exclusive NGX access.
+    Ngx,
 }
 
 /// How many kinds there are.
-pub(crate) const KINDS: usize = 17;
+pub(crate) const KINDS: usize = 18;
 
 const NAMES: [&str; KINDS] = [
     "waiting for graphics programs",
@@ -69,6 +71,7 @@ const NAMES: [&str; KINDS] = [
     "lines for the log",
     "making the engine's textures",
     "waiting for the window",
+    "waiting for NGX",
 ];
 /// How many of the longest are told of at a time.
 const TOLD: usize = 4;

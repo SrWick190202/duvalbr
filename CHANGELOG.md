@@ -2,6 +2,9 @@
 
 ## v1.0.3 (not released yet)
 
+- **Launcher.** Play, hardware detection and presets share the native adapter ranking. A start filters options for the selected vendor without changing a saved profile. With FSR available on Radeon, an imported DLSS selection can use FSR for the session. Automatic RTX 50 starts use Streamline directly. Custom paths, INT8 and standalone XeMFG remain explicit choices. The launcher reuses its GPU query and diagnostic buffer.
+- **Frame times.** Record waits for NVIDIA feature access separately. Keep ordinary command recording outside that lock. On larger cards with sustained displacement, use tighter local texture gaps and allow a small, bounded compaction during streaming. Short pressure spikes can keep a resident neural model alive. The shader keys and graphics presets are unchanged.
+
 - **Buffer bursts.** When Windows displaces memory on direct-upload cards with at least 10 GiB, a background worker can prepare up to 48 MiB of buffer space from shared memory. Local space is used first. Shared buffer allocations are capped at 128 MiB on this path. No live geometry is moved.
 - **Neural rendering.** On 10–12 GiB budgets, an already running model can survive a brief dip in available memory. Sustained pressure and critical shortages still pause it. Automatic recovery uses the existing background preparation queue when available.
 - **Texture transfers.** Cards with at least 10 GiB keep streamed textures local under measured pressure. The renderer still trims caches and can use shared memory if a local allocation fails again after reclamation. Manual placement and the policy for smaller cards remain available. During streaming, routine compaction backs off. The CPU tracks partially occupied local buffer heaps so new tiles can fill holes without copying live buffers.

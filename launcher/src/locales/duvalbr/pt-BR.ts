@@ -1,5 +1,10 @@
 // DUVALBR-specific launcher strings. Keys are the English source text.
 export default {
+  "RTX 50 uses NVIDIA Streamline directly for DLSS Frame Generation. The automatic MFG-Unlocker is inactive.": "A RTX 50 usa o NVIDIA Streamline diretamente para gerar quadros com DLSS. O MFG-Unlocker automático fica inativo.",
+  "Install DLSS FG": "Instalar geração de quadros DLSS",
+  "Inactive on Radeon. Your NVIDIA preferences are saved.": "Inativo na Radeon. Os ajustes da NVIDIA continuam salvos.",
+  "Radeon detected. With FSR installed, saved DLSS choices use FSR for this session. Your profile stays unchanged.": "Radeon detectada. Se o FSR estiver instalado, ele substitui o DLSS nesta partida. Seu perfil continua igual.",
+  "Choose FSR Quality and FSR 2× Frame Generation.": "Use FSR no modo Qualidade e geração de quadros FSR 2×.",
   "DLSS 5 Style": "Estilo do DLSS 5",
   "Natural": "Natural",
   "Standard": "Neutro",

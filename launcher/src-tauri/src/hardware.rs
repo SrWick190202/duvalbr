@@ -9,7 +9,6 @@ pub struct Hardware {
     pub display_width: Option<u32>,
     pub display_height: Option<u32>,
     pub estimated_vram_mib: Option<i64>,
-    #[serde(skip)]
     pub(crate) vendor_id: Option<u32>,
     pub vram_bytes: Option<usize>,
     /// DXGI local-memory budget the OS grants this process (`QueryVideoMemoryInfo`).
@@ -99,10 +98,7 @@ pub fn detect() -> Hardware {
         Wdk::System::SystemServices::RtlGetVersion,
         Win32::{
             Graphics::Dxgi::{
-                CreateDXGIFactory1, DXGI_ADAPTER_FLAG_SOFTWARE,
-                DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE, DXGI_MEMORY_SEGMENT_GROUP_LOCAL,
-                DXGI_QUERY_VIDEO_MEMORY_INFO, IDXGIAdapter1, IDXGIAdapter3, IDXGIFactory1,
-                IDXGIFactory6,
+                DXGI_MEMORY_SEGMENT_GROUP_LOCAL, DXGI_QUERY_VIDEO_MEMORY_INFO, IDXGIAdapter3,
             },
             System::SystemInformation::OSVERSIONINFOW,
         },
@@ -114,30 +110,7 @@ pub fn detect() -> Hardware {
         ..Default::default()
     };
     // DXGI fills the adapter descriptor and ntdll fills the sized version structure.
-    let adapter = unsafe {
-        CreateDXGIFactory1::<IDXGIFactory1>()
-            .ok()
-            .and_then(|factory| {
-                let preferred = factory.cast::<IDXGIFactory6>().ok();
-                (0..)
-                    .map_while(|index| {
-                        preferred
-                            .as_ref()
-                            .map_or_else(
-                                || factory.EnumAdapters1(index),
-                                |factory| {
-                                    factory.EnumAdapterByGpuPreference::<IDXGIAdapter1>(
-                                        index,
-                                        DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE,
-                                    )
-                                },
-                            )
-                            .ok()
-                    })
-                    .filter_map(|adapter| adapter.GetDesc1().ok().map(|desc| (adapter, desc)))
-                    .find(|(_, desc)| desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE.0 as u32 == 0)
-            })
-    };
+    let adapter = crate::settings::selected_adapter();
     let budget = adapter.as_ref().and_then(|(adapter, _)| {
         let adapter = adapter.cast::<IDXGIAdapter3>().ok()?;
         let mut info = DXGI_QUERY_VIDEO_MEMORY_INFO::default();

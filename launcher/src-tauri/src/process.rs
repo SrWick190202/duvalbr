@@ -311,10 +311,8 @@ fn warn_foreign_shaders(config: &Config, root: &Path, output: &mut Output) {
 /// `VK` before launching Play; prompts UAC once only when exit code 2
 /// indicates the profile needs administrator privileges to be created/updated.
 fn ensure_nvprofile(exe: &Path, root: &Path, output: &mut Output) {
-    let is_nvidia = crate::hardware::detect()
-        .gpu
-        .is_some_and(|gpu| gpu.to_ascii_lowercase().contains("nvidia"));
-    if !is_nvidia || !exe.is_file() {
+    // Called only for the adapter selected for this start.
+    if !exe.is_file() {
         return;
     }
     let Ok(status) = command(exe).current_dir(root).arg("nvprofile").status() else {
@@ -630,6 +628,7 @@ const MANAGED_LARP_ENV_KEYS: &[&str] = &[
     "LARP_LANGUAGE",
     "LARP_XESS_FG",
     "LARP_MFG_UNLOCKER",
+    "LARP_MFG_AUTOMATIC",
     "LARP_XEMFG",
     "LARP_FG_CAMERA",
     "LARP_FRAME_CAP",
@@ -776,7 +775,58 @@ fn shader_fixture(root: &Path) {
     fs::write(root.join("shader-replace/0123456789abcdef.compute.dxil"), b"x").unwrap();
 }
 
+// A start owns this copy. Keep the saved choices on disk, including a previous
+// card's settings. The renderer checks actual feature support on its device.
+fn select_adapter_options(launch: &mut config::LaunchOptions, vendor: Option<u32>) -> Option<&'static str> {
+    match vendor {
+        Some(settings::VENDOR_NVIDIA) => {
+            launch.amd_anti_lag = false;
+            launch.amd_keep_memory = false;
+            launch.amd_foliage_fix = false;
+            // RDNA2 shadow programs are already selected by the actual PCI ID.
+            Some("NVIDIA")
+        }
+        Some(settings::VENDOR_AMD) => {
+            launch.dlss_int8 = "off".into();
+            launch.dlss_preset = DEFAULT.into();
+            launch.rr_preset = DEFAULT.into();
+            launch.rr_force = false;
+            launch.fg_camera = config::FG_CAMERA_REAL.into();
+            if !launch.xemfg_standalone {
+                launch.use_mfg_unlocker = false;
+            }
+            Some("AMD")
+        }
+        _ => None,
+    }
+}
+
+// Auto already queries each installed runtime on the actual adapter. A saved
+// DLSS-only selection transferred to a Radeon would disable that fallback.
+fn radeon_backends(child: &mut Command, settings: &Values, fsr: bool, standalone: bool) {
+    if !fsr { return; }
+    let value = |key: &str| settings.get(key).map(String::as_str).unwrap_or(DEFAULT);
+    let mut set = |key: &str, target: &str| {
+        if !child.get_envs().any(|(name, val)| name.eq_ignore_ascii_case(key) && val.is_some()) {
+            child.env(key, target);
+        }
+    };
+    if value("upscaler") == "dlss" {
+        set("LARP_UPSCALER", "fsr");
+    }
+    if !standalone && value("frame_generator") == "dlss" && matches!(value("frame_generation"), "2x" | "3x" | "4x") {
+        set("LARP_FRAME_GENERATOR", "fsr");
+        if value("frame_generation") != "2x" {
+            set("LARP_FRAME_GENERATION", "2x");
+        }
+    }
+}
+
 fn prepare_command(config: &Config, root: &Path, kind: Kind) -> Result<Command> {
+    prepare_for_adapter(config, root, kind, None)
+}
+
+fn prepare_for_adapter(config: &Config, root: &Path, kind: Kind, vendor: Option<u32>) -> Result<Command> {
     let paths = &config.paths;
     ensure!(
         !config::is_launcher_exe(&paths.larp_exe),
@@ -898,7 +948,7 @@ fn prepare_command(config: &Config, root: &Path, kind: Kind) -> Result<Command> 
     let streamline_dir = streamline_dir(root, &paths.game_dir);
     child
         .env("LARP_DLSS_PATH", dlss_dir)
-        .env("LARP_FSR_PATH", fsr_dir)
+        .env("LARP_FSR_PATH", &fsr_dir)
         .env("LARP_XESS_PATH", &xess_dir);
     if let Some(ref dir) = streamline_dir {
         child.env("LARP_STREAMLINE_DIR", dir);
@@ -908,6 +958,9 @@ fn prepare_command(config: &Config, root: &Path, kind: Kind) -> Result<Command> 
     } else {
         Values::new()
     };
+    if vendor == Some(settings::VENDOR_AMD) && kind == Kind::Play && native::chosen(config) {
+        radeon_backends(&mut child, &saved_settings, fsr_dir.join("amd_fidelityfx_loader_dx12.dll").is_file(), launch.xemfg_standalone);
+    }
     let xess_fg_mult = if saved_settings
         .get("frame_generator")
         .map(String::as_str)
@@ -934,6 +987,13 @@ fn prepare_command(config: &Config, root: &Path, kind: Kind) -> Result<Command> 
         match resolve_mfg_unlocker(root, &paths.game_dir, launch, streamline_dir.is_some() || xemfg_parts.is_some()) {
             Ok(Some(mfg)) => {
                 child.env("LARP_MFG_UNLOCKER", &mfg);
+                // The native device chooser knows which adapter is actually used.
+                // Keep a custom path or an explicit XeMFG / INT8 request intact.
+                if native::chosen(config) && launch.mfg_unlocker.as_os_str().is_empty()
+                    && !launch.xemfg_standalone && launch.dlss_int8 == "off"
+                {
+                    child.env("LARP_MFG_AUTOMATIC", "1");
+                }
                 if kind == Kind::Play {
                     let mut dirs = vec![root.to_owned()];
                     dirs.extend(native::folder(&paths.larp_exe).filter(|f| native::chosen(config) && f.is_dir()));
@@ -1243,6 +1303,8 @@ struct RunReport {
 /// What a run's own lines say of how it ended.
 #[derive(Default)]
 struct Findings {
+    // Reuse one buffer for case-insensitive diagnostics across a run.
+    scratch: String,
     unknown_prepare: bool,
     panic: Option<String>,
     fault: Vec<String>,
@@ -1254,9 +1316,13 @@ struct Findings {
 
 impl Findings {
     fn read(&mut self, text: &str) {
-        let lower = text.to_ascii_lowercase();
+        let mut oversized = String::new();
+        let lower = if text.len() <= 16 * 1024 { &mut self.scratch } else { &mut oversized };
+        lower.clear();
+        lower.push_str(text);
+        lower.make_ascii_lowercase();
         if self.removal_reason.is_none() && lower.contains("dxgi_removal_reason=") {
-            self.removal_reason = host_removal_reason(&lower);
+            self.removal_reason = host_removal_reason(lower);
         }
         if self.panic.is_none()
             && let Some(at) = lower.find("panicked at ")
@@ -1591,17 +1657,24 @@ impl Runner {
         let root = runtime_dir(&config.paths.larp_exe)?;
         let debug = debug_vars(&config.launch.debug_vars).active;
         let given = |name| crate::debug_vars::given(&debug, name);
+        // An explicit renderer selection can differ from Windows' preferred card.
+        // In that case leave routing to the device checks in the renderer.
+        let manual = ["LARP_ADAPTER", "LARP_PC_ADAPTER_LUID", "LARP_CVV"].iter()
+            .any(|key| given(key).or_else(|| std::env::var_os(key)).is_some_and(|v| !v.is_empty()));
+        let gpu = if kind != Kind::Profile && !manual { settings::launch_gpu() } else { None };
+        let vendor = gpu.map(|(id, _)| id);
+        let brand = select_adapter_options(&mut config.launch, vendor);
         let off = |name| given(name).is_some_and(|v| v.to_string_lossy().trim() == "0");
         let keep_budget = off("LARP_STREAM_BUDGET_FIT");
         let budget_note = if kind == Kind::Play && config.launch.stream_budget.is_some() {
-            fit_stream_budget(&mut config.launch, settings::detected_vram(), keep_budget)
+            fit_stream_budget(&mut config.launch, gpu.map_or(0, |(_, bytes)| bytes), keep_budget)
         } else {
             None
         };
         if kind == Kind::Play && !changes.is_empty() {
             settings::save(&config.paths.data_dir, &changes)?;
         }
-        let mut first = prepare_command(&config, &root, kind)?;
+        let mut first = prepare_for_adapter(&config, &root, kind, vendor)?;
         if benchmark {
             ensure!(kind == Kind::Play, "Only a start of the game can be a benchmark");
             crate::benchmark::prepare(&mut first, &root, native::chosen(&config))?;
@@ -1701,6 +1774,9 @@ impl Runner {
             // (These two lines date the session and name its version for a report: a start that fails at once has no
             // line with a time.)
             output.note(format!("Launcher {} ({}) {}", env!("CARGO_PKG_VERSION"), env!("DUVALBR_BUILD_ID"), sessions::stamp_now()));
+            if let Some(brand) = brand {
+                output.note(format!("GPU • {brand} • automatic compatibility settings for this session"));
+            }
             if details {
                 output.note("The last run lost the graphics device: this start logs what the card was doing (LARP_GPU_CRASH_DETAILS=0 turns this off).");
             }
@@ -1719,7 +1795,7 @@ impl Runner {
                 Ok(())
             };
             let unlocker = loads_mfg_unlocker(&first);
-            let result = named.and_then(|()| runner.run(first, &config, &root, &mut output));
+            let result = named.and_then(|()| runner.run(first, &config, &root, vendor, &mut output));
             embed_stop.store(true, Ordering::Relaxed);
             if let Some(handle) = embed_watcher {
                 handle.thread().unpark();
@@ -1823,6 +1899,7 @@ impl Runner {
         mut first: Command,
         config: &Config,
         root: &Path,
+        vendor: Option<u32>,
         output: &mut Output,
     ) -> Result<RunReport> {
         let kind = output.status.kind;
@@ -1833,7 +1910,9 @@ impl Runner {
         match kind {
             Kind::Play => {
                 warn_foreign_shaders(config, root, output);
-                ensure_nvprofile(&config.paths.larp_exe, root, output);
+                if vendor == Some(settings::VENDOR_NVIDIA) {
+                    ensure_nvprofile(&config.paths.larp_exe, root, output);
+                }
             }
             Kind::Shaders => {
                 if !native::chosen(config) {
@@ -1874,7 +1953,7 @@ impl Runner {
             output.status.total = None;
             output.message("Translating shaders in compatibility mode");
             output.note("This core uses translate. Compatibility mode may leave the gameplay cache unchanged.");
-            let mut fallback = prepare_command(config, root, kind)?;
+            let mut fallback = prepare_for_adapter(config, root, kind, vendor)?;
             fallback
                 .arg("translate")
                 .arg(&config.paths.game_dir)
@@ -2623,6 +2702,22 @@ mod tests {
     }
 
     #[test]
+    fn diagnostic_scratch_is_reused_and_a_large_line_does_not_pin_memory() {
+        let mut scan = Findings::default();
+        let text = "INFO ".repeat(123);
+        scan.read_native(&text);
+        let buffer = scan.scratch.as_ptr();
+        for _ in 0..512 {
+            scan.read_native(&text);
+            assert_eq!(buffer, scan.scratch.as_ptr());
+        }
+        scan.read_native(&format!("{} Panicked At Mixed/Case.rs", "X".repeat(256 * 1024)));
+        assert_eq!(scan.panic.as_deref(), Some("Panicked At Mixed/Case.rs"));
+        assert_eq!(buffer, scan.scratch.as_ptr());
+        assert!(scan.scratch.capacity() <= 16 * 1024);
+    }
+
+    #[test]
     fn hidden_launcher_batches_native_io_and_wakes_immediately_for_the_console() {
         let mut tail = Tail::of(Path::new("not-opened.log"));
         let start = Instant::now();
@@ -3095,6 +3190,12 @@ mod tests {
         // Off, with all of it installed: the start of before, and no file more.
         assert_eq!(env(&config, Kind::Play, "LARP_XEMFG"), None);
         assert!(env(&config, Kind::Play, "LARP_MFG_UNLOCKER").is_some());
+        assert_eq!(env(&config, Kind::Play, "LARP_MFG_AUTOMATIC"), None);
+        let mut automatic = config.clone();
+        automatic.launch.engine = config::ENGINE_NATIVE.into();
+        assert_eq!(env(&automatic, Kind::Play, "LARP_MFG_AUTOMATIC"), Some("1".into()));
+        automatic.launch.mfg_unlocker = root.join("mfg").join("MFGUnlocker.dll");
+        assert_eq!(env(&automatic, Kind::Play, "LARP_MFG_AUTOMATIC"), None);
         renew_xemfg_pair(&root, &config);
         assert!(!pair.exists() && !json.exists());
 
@@ -3189,6 +3290,61 @@ mod tests {
         assert_eq!(told(&config, "LARP_RT_FAR_OBJECTS").as_deref(), Some("0"));
         assert!(is_managed_larp_env("LARP_STEADY_INDIRECT_LIGHT"));
         assert!(is_managed_larp_env("LARP_RT_FAR_OBJECTS"));
+    }
+
+    #[test]
+    fn adapter_options_are_per_start_and_leave_compatible_choices_alone() {
+        let mut saved = Config::default().launch;
+        saved.amd_anti_lag = true;
+        saved.amd_keep_memory = true;
+        saved.amd_foliage_fix = true;
+        saved.rr_force = true;
+        saved.dlss_int8 = "m-int8".into();
+        let mut geforce = saved.clone();
+        assert_eq!(select_adapter_options(&mut geforce, Some(settings::VENDOR_NVIDIA)), Some("NVIDIA"));
+        assert!(!geforce.amd_anti_lag && !geforce.amd_keep_memory && !geforce.amd_foliage_fix);
+        assert!(geforce.rr_force && geforce.use_mfg_unlocker);
+        assert_eq!(geforce.dlss_int8, "m-int8");
+        for standalone in [false, true] {
+            let mut radeon = saved.clone();
+            radeon.xemfg_standalone = standalone;
+            assert_eq!(select_adapter_options(&mut radeon, Some(settings::VENDOR_AMD)), Some("AMD"));
+            assert!(radeon.amd_anti_lag && radeon.amd_keep_memory && radeon.rdna2_shadow_fix);
+            assert_eq!(radeon.use_mfg_unlocker, standalone);
+            assert_eq!(radeon.dlss_int8, "off");
+            assert!(!radeon.rr_force);
+        }
+        for vendor in [None, Some(0x8086), Some(0x1414)] {
+            assert_eq!(select_adapter_options(&mut saved, vendor), None);
+            assert!(saved.rr_force && saved.amd_anti_lag && saved.use_mfg_unlocker);
+        }
+    }
+
+    #[test]
+    fn radeon_adapts_an_imported_dlss_profile_without_writing_settings() {
+        let mut values: Values = [("upscaler", "dlss"), ("frame_generator", "dlss"), ("frame_generation", "3x")]
+            .into_iter().map(|(k, v)| (k.into(), v.into())).collect();
+        let route = |settings: &Values, fsr, standalone| {
+            let mut child = Command::new("example");
+            radeon_backends(&mut child, settings, fsr, standalone);
+            child.get_envs().filter_map(|(k, v)| Some((k.to_str()?.into(), v?.to_str()?.into()))).collect::<Values>()
+        };
+        assert!(route(&values, false, false).is_empty());
+        let env = route(&values, true, false);
+        assert_eq!(env["LARP_FRAME_GENERATION"], "2x");
+        assert_eq!(env["LARP_FRAME_GENERATOR"], "fsr");
+        assert_eq!(env["LARP_UPSCALER"], "fsr");
+        assert_eq!(values["frame_generation"], "3x");
+        assert_eq!(route(&values, true, true).len(), 1);
+        values.insert("frame_generation".into(), "off".into());
+        values.insert("upscaler".into(), "xess".into());
+        assert!(route(&values, true, false).is_empty());
+        assert!(route(&Values::new(), true, false).is_empty());
+        let mut child = Command::new("example");
+        child.env("LARP_UPSCALER", "xess");
+        values.insert("upscaler".into(), "dlss".into());
+        radeon_backends(&mut child, &values, true, false);
+        assert_eq!(child.get_envs().next().unwrap().1.unwrap(), "xess");
     }
 
     #[test]
@@ -3553,11 +3709,11 @@ mod tests {
         }
     }
 
-    /// Every `"LARP_*"` key literal in `prepare_command`'s source, so a key added there later
+    /// Every `"LARP_*"` key literal in a launch helper, so a key added there later
     /// without adding it to [`MANAGED_LARP_ENV_KEYS`] fails this test.
-    fn prepare_command_literal_keys() -> Vec<String> {
+    fn launch_literal_keys(function: &str) -> Vec<String> {
         let source = include_str!("process.rs");
-        let start = source.find("fn prepare_command(").expect("prepare_command in process.rs");
+        let start = source.find(&format!("fn {function}(")).expect("launch helper in process.rs");
         // (up to its closing brace, the first line that is only `}`, whatever the line endings)
         let mut keys = Vec::new();
         let mut closed = false;
@@ -3574,15 +3730,17 @@ mod tests {
                 rest = &tail[end + 1..];
             }
         }
-        assert!(closed, "end of prepare_command");
+        assert!(closed, "end of {function}");
         keys
     }
 
     #[test]
     fn every_key_prepare_command_sets_is_managed() {
-        let literals = prepare_command_literal_keys();
+        let literals: Vec<_> = ["prepare_command", "prepare_for_adapter", "radeon_backends"]
+            .into_iter().flat_map(launch_literal_keys).collect();
         // (a sanity check that the scan found the body: these are set on every launch)
-        for key in ["LARP_LOG", "LARP_GAME_DIR", "LARP_RT", "LARP_NO_TEARING", "LARP_XESS_FG", "LARP_XESS_PATH"] {
+        for key in ["LARP_LOG", "LARP_GAME_DIR", "LARP_RT", "LARP_NO_TEARING", "LARP_XESS_FG", "LARP_XESS_PATH",
+            "LARP_MFG_AUTOMATIC", "LARP_FRAME_GENERATOR", "LARP_FRAME_GENERATION", "LARP_UPSCALER"] {
             assert!(literals.iter().any(|k| k == key), "{key} not found in prepare_command");
         }
         for key in &literals {

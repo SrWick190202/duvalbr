@@ -190,6 +190,7 @@ export interface SupportBundle {
 }
 
 export interface Hardware {
+  vendorId?: number | null
   displayWidth: number | null
   displayHeight: number | null
   gpu: string | null
