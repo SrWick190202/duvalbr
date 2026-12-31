@@ -363,6 +363,25 @@ impl Programs {
         self.pipelines.most() > KEPT && !small_pc()
     }
 
+    /// The catalog worker notices an area becoming visible. The normal driver
+    /// pool restores a cached state or compiles a missing one at low priority.
+    /// No draw waits here. A real draw can still promote the same request.
+    pub(super) fn nearby(&self, of: &Pipeline) -> super::met::Warm {
+        use super::met::Warm;
+        match self.pipelines.area_candidate(of) {
+            Some(false) => return Warm::Known,
+            None => return Warm::Busy,
+            Some(true) => {}
+        }
+        if !area_has_room(super::frames::usual(), super::edge::recovering(), super::strayed::bytes())
+            || !has_headroom(super::prepare::Headroom::now())
+        {
+            return Warm::Busy;
+        }
+        drop(self.pipelines.prepare_next(of, false));
+        Warm::Queued
+    }
+
     /// The engine has just created what no list knows ([`super::met`]): made now, not when a draw stands still for it.
     pub(crate) fn soon(&self, of: &Pipeline) {
         // (Not behind the thousands a start makes ahead: it is drawn with in the next frames, and takes up to half a second.)
@@ -608,6 +627,20 @@ const ROOMY_COMMIT: u64 = 4 << 30;
 
 fn has_headroom(free: Option<super::prepare::Headroom>) -> bool {
     free.is_some_and(|f| f.ram >= super::pipelines::ROOMY && f.commit >= ROOMY_COMMIT)
+}
+
+fn area_has_room(frame: Duration, recovering: bool, outside: u64) -> bool {
+    !recovering && outside < super::strayed::WORTH_A_WORD && !frame.is_zero() && frame <= Duration::from_millis(40)
+}
+
+#[test]
+fn optional_area_warmup_yields_to_slow_frames_and_displacement() {
+    let normal = Duration::from_millis(32);
+    assert!(area_has_room(normal, false, 0));
+    assert!(!area_has_room(Duration::ZERO, false, 0));
+    assert!(!area_has_room(Duration::from_millis(41), false, 0));
+    assert!(!area_has_room(normal, true, 0));
+    assert!(!area_has_room(normal, false, 64 << 20));
 }
 
 #[test]

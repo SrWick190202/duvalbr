@@ -257,6 +257,12 @@ fn severe_holes(all: u64, free: u64) -> bool {
     free >= SEVERE_HOLES && free.saturating_mul(3) >= all
 }
 
+/// A tight *estimated* budget used to bypass the cooldown precisely while the
+/// engine was streaming, causing repeated heap destruction and reallocation.
+fn local_burst(large: bool, beside: bool, pressure: Pressure, last: Option<Duration>) -> bool {
+    large && !beside && pressure == Pressure::Tight && last.is_some_and(|dt| dt < BURST_QUIET)
+}
+
 fn fragmented(all: u64, free: u64, heap: u64, short: bool, compact: bool) -> bool {
     let threshold = if compact { (heap + heap / 4).max(all / 32) } else { (2 * heap).max(all / if short { 16 } else { 8 }) };
     free >= threshold
@@ -742,6 +748,12 @@ enum Destination {
     Local,
 }
 
+/// A real local allocation failure after reclamation and retry is different
+/// from a budget estimate. Never redirect a voluntary return or a recovery copy.
+fn fallback_on_oom(code: u32, to: Destination, moving: bool, large: bool) -> bool {
+    code == 0x8007_000e && to == Destination::Any && !moving && large
+}
+
 pub(super) struct Card {
     reaper: Option<Arc<Reaper>>,
     options: Options,
@@ -920,7 +932,7 @@ impl Card {
         let fits = || if super::edge::careful() { limit::room_for_tiles(size) } else { limit::ordinary_has(size) };
         let allowed = || to != Destination::Spill || (limit::beside() && self.left.load(Relaxed) < 0);
         let ordinary = (full && fits() && allowed()).then(|| make(limit::ordinary()).ok().flatten()).flatten();
-        let beside = ordinary.is_some();
+        let mut beside = ordinary.is_some();
         let heap = match ordinary {
             Some(heap) => Some(heap),
             // A voluntary transfer must never replace a local heap with another new one.
@@ -938,9 +950,22 @@ impl Card {
                         reaper.flush();
                     }
                 });
-                let heap = heap.map_err(err("a heap for textures"))?;
-                self.left.fetch_sub(size as i64, Relaxed);
-                heap
+                match heap {
+                    Ok(heap) => {
+                        self.left.fetch_sub(size as i64, Relaxed);
+                        heap
+                    }
+                    Err(why) if !full && super::edge::on()
+                        && fallback_on_oom(why.code().0 as u32, to, since.is_some(), super::edge::large_card())
+                        && limit::room_for_tiles(size) =>
+                    {
+                        beside = true;
+                        let heap = make(limit::ordinary()).map_err(err("emergency texture heap"))?;
+                        tracing::warn!("PC renderer: local allocation refused twice, {} MiB of emergency texture memory", size >> 20);
+                        heap
+                    }
+                    Err(why) => return Err(err("a heap for textures")(why)),
+                }
             }
         };
         let heap = heap.ok_or("no heap for textures")?;
@@ -1001,7 +1026,8 @@ impl Card {
         let short = self.short.load(Relaxed);
         let since = self.moving();
         let (mut moves, mut priority, mut busy) = (Vec::new(), Vec::new(), false);
-        let paced = self.options.pace && !self.urgent();
+        let keep_local = super::edge::large_card() && !limit::beside();
+        let paced = self.options.pace && (!self.urgent() || keep_local);
         let mut books = lock(&self.heaps);
         let now = Instant::now();
         let calm = [0, 1].map(|kind| paced && books.calm(kind, now));
@@ -1066,7 +1092,7 @@ impl Card {
                 priority.extend(h.of.values().map(|t| (t.clone(), Move::OnlyFree)));
                 continue;
             }
-            let closing_limit = if short && !calm[kind] { 3 } else { 1 };
+            let closing_limit = if short && !calm[kind] && !keep_local { 3 } else { 1 };
             if ((defer || calm[kind]) && !severe_holes(all, free))
                 || closing >= closing_limit
                 || !fragmented(all, free, HEAP[kind], short, compact && !calm[kind])
@@ -2247,7 +2273,9 @@ impl Worker {
     fn tidy(&self, card: &Card) {
         Self::release_empty(card);
         let pressure = limit::pressure();
-        let defer = self.defer(card, pressure) || busy_recovery(super::edge::recovering(), card.urgent(), self.last_upload.map(|at| at.elapsed()));
+        let last = self.last_upload.map(|at| at.elapsed());
+        let defer = self.defer(card, pressure) || busy_recovery(super::edge::recovering(), card.urgent(), last)
+            || (card.options.pace && local_burst(super::edge::large_card(), limit::beside(), pressure, last));
         card.choose(limit::trims().compact && pressure == Pressure::Tight, defer);
         let chunks = {
             let mut room = lock(&card.room);
@@ -2400,6 +2428,25 @@ mod tests {
         assert_eq!(trim_interval(Pressure::Normal, 12 << 30), Some(TIDY / 2));
         assert_eq!(trim_interval(Pressure::Small, 8 << 30), Some(TIDY / 2));
         assert!(trim_interval(Pressure::Tight, 12 << 30).unwrap() < TIDY / 2);
+    }
+
+    #[test]
+    fn large_cards_keep_streaming_local_and_back_off_routine_compaction() {
+        let burst = |large, beside, ms| local_burst(large, beside, Pressure::Tight, Some(Duration::from_millis(ms)));
+        assert!(burst(true, false, 499));
+        assert!(!burst(true, false, 500));
+        assert!(!burst(false, false, 0));
+        assert!(!burst(true, true, 0));
+        assert!(!local_burst(true, false, Pressure::Normal, Some(Duration::ZERO)));
+        assert!(severe_holes(768 << 20, 256 << 20));
+        const OOM: u32 = 0x8007_000e;
+        assert!(fallback_on_oom(OOM, Destination::Any, false, true));
+        for to in [Destination::Spill, Destination::Local, Destination::OnlyFree] {
+            assert!(!fallback_on_oom(OOM, to, false, true));
+        }
+        assert!(!fallback_on_oom(OOM, Destination::Any, true, true));
+        assert!(!fallback_on_oom(OOM, Destination::Any, false, false));
+        assert!(!fallback_on_oom(0x887a_0005, Destination::Any, false, true));
     }
 
     #[test]

@@ -2,7 +2,8 @@
 
 ## v1.0.3 (not released yet)
 
-- **Texture transfers.** On cards with at least 10 GiB, brief pressure reserves room for streaming. Automatic texture transfers to system memory require at least 384 MiB displaced for two seconds. Reused depth buffers stay available longer. Manual settings, image quality and texture levels stay unchanged.
+- **Texture transfers.** Cards with at least 10 GiB keep streamed textures local under measured pressure. The renderer still trims caches and can use shared memory if a local allocation fails again after reclamation. Manual placement and the policy for smaller cards remain available. During streaming, routine compaction backs off. The CPU tracks partially occupied local buffer heaps so new tiles can fill holes without copying live buffers.
+- **Area loading.** After entering the world, the existing background worker can prepare a catalogued pipeline when the engine creates it for an area. It reuses existing states and checks frame time, memory and pending work before requesting a missing state. The queue is bounded and adds no overlay. `LARP_PC_AREA_WARMUP=0` disables these hints.
 - **First draws.** Startup prioritizes 66 states identified on two drives, including those already in local history. Automatic loading can use up to 64 spare slots for related states already cached on disk. If another program prevents writing the cache, gameplay can still read complete, compatible entries. New entries can be saved again on the next writable start.
 
 - **Smaller updates.** The launcher leaves identical files in place, including shader files and Direct3D. During preparation, the native renderer can share byte-identical pipeline data between names. Existing caches remain readable. Changes to the driver or rendering inputs may still require preparation.

@@ -188,7 +188,7 @@ pub(crate) fn set_beside(on: bool) {
     }
 }
 
-/// The player's explicit policy or sustained displacement above the card's spill threshold.
+/// Explicit placement always takes precedence. Automatic placement is for smaller cards.
 pub(crate) fn beside() -> bool {
     BESIDE.load(Relaxed) || super::edge::spill()
 }

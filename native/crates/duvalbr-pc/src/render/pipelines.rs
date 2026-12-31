@@ -900,6 +900,22 @@ impl Pipelines {
         s.asked.load(Ordering::Acquire).saturating_sub(s.made.load(Ordering::Acquire) + s.failed.load(Ordering::Acquire))
     }
 
+    /// Called off the render thread. Do not create a second entry for a state
+    /// already resident, being made, or requested by a draw.
+    pub(super) fn area_candidate(&self, of: &Pipeline) -> Option<bool> {
+        let known = with_key(of, false, |key| {
+            let index = self.shared.all.try_read().ok()?;
+            Some(index.get(key).is_some_and(|m| m.asked.load(Ordering::Acquire) != NOT_ASKED))
+        })?;
+        if known || self.threads.len() < 2 {
+            return Some(false);
+        }
+        if self.pending() != 0 || self.shared.there.try_lock().ok()?.len() >= self.most.saturating_sub(64) {
+            return None;
+        }
+        Some(true)
+    }
+
     /// The same for one a draw wants in a moment: before all others that are made ahead.
     pub(super) fn prepare_next(&self, of: &Pipeline, quad: bool) -> Arc<Made> {
         self.shared.ask(of, quad, AHEAD, true)
@@ -3031,6 +3047,20 @@ pub(crate) mod tests {
         assert!(made.stuck().is_none() && !made.comes(Duration::from_secs(60)) && began.elapsed() < Duration::from_secs(20));
         made.finish(Err("at last".into()));
         assert!(made.stuck().is_none() && made.failed().is_some());
+    }
+
+    #[test]
+    fn area_warmup_shares_one_state_with_the_urgent_draw() {
+        let (Some(device), Some(pack)) = (device(), small_pack("area-warmup")) else { return };
+        let pipelines = Pipelines::new(&device, pack, 2).unwrap();
+        let of = described(V_TRIANGLE, None, depth_alone());
+        assert_eq!(pipelines.area_candidate(&of), Some(true));
+        let ahead = pipelines.prepare_next(&of, false);
+        let drawn = pipelines.get(&of, false);
+        assert!(Arc::ptr_eq(&ahead, &drawn));
+        assert!(drawn.wait(Duration::from_secs(20)).is_some());
+        assert_eq!(pipelines.area_candidate(&of), Some(false));
+        assert_eq!(pipelines.shared.asked.load(Ordering::Acquire), 1);
     }
 
     #[test]

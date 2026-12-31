@@ -6,13 +6,13 @@
 //!
 //! Such a pipeline takes the driver up to half a second, and a draw that finds nothing stands still for it. So it is made as soon as the engine has
 //! created it, on the threads that make things ahead: by the first draw it is there, or at least begun.
-use std::collections::HashSet;
+use std::collections::{HashSet, VecDeque};
 use std::fs::{File, OpenOptions};
 use std::io::{Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 use std::sync::{Arc, Condvar, Mutex, PoisonError};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use windows::Win32::System::Threading::{GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_BELOW_NORMAL};
 
@@ -31,6 +31,71 @@ const OFTEN: Duration = Duration::from_secs(2);
 /// So many of a run are made as soon as they are created. More of them are no corner nobody has been to, but a game no list is of.
 const AT_ONCE: u64 = 2000;
 
+/// After entering the world the engine creates a handful of catalogued states
+/// as it streams a new area. They may be on disk but absent from the startup set.
+/// Only the existing low-priority catalog worker owns this short-lived queue.
+const NEAR_LIMIT: usize = 24;
+const NEAR_STEP: Duration = Duration::from_millis(150);
+const NEAR_LIFETIME: Duration = Duration::from_secs(4);
+const NEAR_TOTAL: u64 = 128;
+
+pub(super) enum Warm {
+    Known,
+    Busy,
+    Queued,
+}
+
+#[derive(Default)]
+struct Nearby {
+    todo: VecDeque<(Instant, Name, Pipeline)>,
+    tried: Option<Instant>,
+    sent: u64,
+}
+
+impl Nearby {
+    fn offer(&mut self, now: Instant, key: Name, of: Pipeline) {
+        if self.sent >= NEAR_TOTAL || self.todo.iter().any(|(_, n, _)| *n == key) {
+            return;
+        }
+        if self.todo.len() == NEAR_LIMIT {
+            self.todo.pop_front();
+        }
+        self.todo.push_back((now, key, of));
+    }
+
+    fn step(&mut self, now: Instant, warm: &dyn Fn(&Pipeline) -> Warm) -> Duration {
+        if self.todo.is_empty() {
+            return OFTEN;
+        }
+        if let Some(last) = self.tried {
+            let wait = NEAR_STEP.saturating_sub(now.saturating_duration_since(last));
+            if !wait.is_zero() {
+                return wait;
+            }
+        }
+        self.tried = Some(now);
+        while let Some((at, _, of)) = self.todo.front() {
+            if now.saturating_duration_since(*at) >= NEAR_LIFETIME {
+                self.todo.pop_front();
+                continue;
+            }
+            match warm(of) {
+                Warm::Busy => break,
+                Warm::Known => { self.todo.pop_front(); }
+                Warm::Queued => {
+                    self.todo.pop_front();
+                    self.sent += 1;
+                    if self.sent >= NEAR_TOTAL {
+                        self.todo.clear();
+                    }
+                    break;
+                }
+            }
+        }
+        if self.todo.is_empty() { OFTEN } else { NEAR_STEP }
+    }
+}
+
 /// A program's stage, by its number ([`created`]), its hash and its code as the engine has it.
 type Wanted = (u8, u64, Vec<u8>);
 
@@ -44,11 +109,13 @@ pub(super) struct Met {
     /// Pipelines the engine created; those no list had.
     created: AtomicU64,
     unheard: AtomicU64,
+    warmed: AtomicU64,
 }
 
 impl Met {
     pub(super) fn new(pack: Arc<Pack>) -> Met {
-        Met { pack, new: Mutex::default(), more: Condvar::new(), without: Mutex::default(), created: AtomicU64::new(0), unheard: AtomicU64::new(0) }
+        Met { pack, new: Mutex::default(), more: Condvar::new(), without: Mutex::default(),
+            created: AtomicU64::new(0), unheard: AtomicU64::new(0), warmed: AtomicU64::new(0) }
     }
 
     /// The engine created a pipeline. `words`: as it is written down ([`created`]).
@@ -75,16 +142,26 @@ impl Met {
     }
 
     /// Writes down what is new, into `folder`, until the process ends. `lists`: those there are, with this PC's own. `make` has it made.
-    pub(super) fn work(&self, folder: &Path, lists: Arc<Vec<created::List>>, make: &dyn Fn(&Pipeline)) {
+    pub(super) fn work(&self, folder: &Path, lists: Arc<Vec<created::List>>, make: &dyn Fn(&Pipeline), warm: &dyn Fn(&Pipeline) -> Warm) {
         // SAFETY: a plain call on the thread itself.
         let _ = unsafe { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL) };
         let book = Book::open(folder, &lists);
         drop(lists);
+        let mut nearby = Nearby::default();
+        let enabled = super::dlss_inputs::says("LARP_PC_STUTTER_GUARD") && super::dlss_inputs::says("LARP_PC_AREA_WARMUP");
         match book {
             Ok(mut book) => loop {
-                self.look(&mut book, make);
+                let in_world = enabled && super::frames::world_drawn();
+                let now = Instant::now();
+                self.look(&mut book, make, &mut |key, of| {
+                    if in_world {
+                        nearby.offer(now, key, of);
+                    }
+                });
+                let wait = nearby.step(Instant::now(), warm);
+                self.warmed.store(nearby.sent, Relaxed);
                 let new = self.new.lock().unwrap_or_else(PoisonError::into_inner);
-                drop(self.more.wait_timeout_while(new, OFTEN, |new| new.is_empty()));
+                drop(self.more.wait_timeout_while(new, wait, |new| new.is_empty()));
             },
             Err(why) => {
                 tracing::warn!(why, "PC renderer: pipelines of this PC's own are not written down");
@@ -96,11 +173,11 @@ impl Met {
         }
     }
 
-    fn look(&self, book: &mut Book, make: &dyn Fn(&Pipeline)) {
+    fn look(&self, book: &mut Book, make: &dyn Fn(&Pipeline), known: &mut dyn FnMut(Name, Pipeline)) {
         let new = std::mem::take(&mut *self.new.lock().unwrap_or_else(PoisonError::into_inner));
         // (Without a list all of the engine's would be new, tens of thousands at the start.)
         let listed = book.listed;
-        for of in new.iter().filter_map(|words| book.pipeline(words)) {
+        for of in new.iter().filter_map(|words| book.pipeline(words, known)) {
             if self.unheard.fetch_add(1, Relaxed) < AT_ONCE && listed {
                 make(&of);
             }
@@ -111,7 +188,8 @@ impl Met {
 
     pub(super) fn line(&self) -> String {
         let without = self.without.lock().unwrap_or_else(PoisonError::into_inner).0.len();
-        format!("{} pipelines created, {} of them in no list so far, {without} programs not in the pack", self.created.load(Relaxed), self.unheard.load(Relaxed))
+        format!("{} pipelines created, {} of them in no list so far, {without} programs not in the pack, {} queued while streaming",
+            self.created.load(Relaxed), self.unheard.load(Relaxed), self.warmed.load(Relaxed))
     }
 }
 
@@ -150,9 +228,13 @@ impl Book {
     }
 
     /// What is in no list. It is in this one from now on.
-    fn pipeline(&mut self, words: &[u8]) -> Option<Pipeline> {
+    fn pipeline(&mut self, words: &[u8], known: &mut dyn FnMut(Name, Pipeline)) -> Option<Pipeline> {
         let of = created::pipeline(words).ok()?;
-        if !self.known.insert(name_of(&of, false)) {
+        let key = name_of(&of, false);
+        if !self.known.insert(key) {
+            if self.listed {
+                known(key, of);
+            }
             return None;
         }
         let mut record = (words.len() as u32).to_le_bytes().to_vec();
@@ -210,6 +292,32 @@ mod tests {
     }
 
     #[test]
+    fn nearby_work_is_bounded_coalesced_and_expires_when_busy() {
+        let mut queue = Nearby::default();
+        let now = Instant::now();
+        for id in 1..=NEAR_LIMIT as u64 + 1 {
+            for _ in 0..2 {
+                queue.offer(now, id.into(), Pipeline::compute(id, 0));
+            }
+        }
+        assert_eq!(queue.todo.len(), NEAR_LIMIT);
+        assert_eq!(queue.todo.front().unwrap().1, 2);
+        assert_eq!(queue.step(now, &|_| Warm::Busy), NEAR_STEP);
+        queue.step(now, &|_| panic!("tried twice in one interval"));
+        queue.step(now + NEAR_STEP, &|p| if p.compute == Some(2) { Warm::Known } else { Warm::Queued });
+        assert_eq!((queue.sent, queue.todo.len()), (1, NEAR_LIMIT - 2));
+        assert_eq!(queue.step(now + NEAR_LIFETIME, &|_| panic!("expired")), OFTEN);
+        assert!(queue.todo.is_empty());
+        queue.sent = NEAR_TOTAL - 1;
+        queue.offer(now + NEAR_LIFETIME, 7, Pipeline::compute(7, 0));
+        queue.offer(now + NEAR_LIFETIME, 8, Pipeline::compute(8, 0));
+        queue.step(now + NEAR_LIFETIME + NEAR_STEP, &|_| Warm::Queued);
+        queue.offer(now + NEAR_LIFETIME + NEAR_STEP, 9, Pipeline::compute(9, 0));
+        assert!(queue.todo.is_empty());
+        assert_eq!(queue.sent, NEAR_TOTAL);
+    }
+
+    #[test]
     fn only_what_no_list_has_is_written_down() {
         let folder = folder("met");
         std::fs::create_dir_all(&folder).unwrap();
@@ -230,16 +338,28 @@ mod tests {
             let mut book = Book::open(&folder, &lists).unwrap();
             for &hash in of {
                 met.pipeline(&compute(hash));
-                met.look(&mut book, &make);
+                met.look(&mut book, &make, &mut |_, _| {});
             }
             code.iter().for_each(|(stage, hash, code)| met.program(*stage, *hash, code));
-            met.look(&mut book, &make);
+            met.look(&mut book, &make, &mut |_, _| {});
             met.line()
         };
         let line = run(&[1, 2, 3, 2], &[]);
         assert!(line.starts_with("4 pipelines created, 2 of them in no list so far, 0 programs"), "{line}");
         assert_eq!(hashes(), [2, 3]);
         assert_eq!(asked.take(), [2, 3], "each is made as soon as it is created");
+        {
+            let mut book = Book::open(&folder, &lists).unwrap();
+            let met = Met::new(there.clone());
+            for id in [1, 2, 1] {
+                met.pipeline(&compute(id));
+            }
+            let mut queue = Nearby::default();
+            met.look(&mut book, &make, &mut |key, of| queue.offer(Instant::now(), key, of));
+            assert_eq!(queue.todo.len(), 2);
+            assert!(asked.borrow().is_empty(), "catalog hits must not go through the immediate path");
+            assert_eq!(hashes(), [2, 3], "hints never duplicate the catalog");
+        }
         // Both readers see the same snapshot, even if the shipped list is replaced during startup.
         std::fs::write(&lists[0].path, created::TAG).unwrap();
         assert_eq!(lists[0].get().unwrap()[0].compute, Some(1));

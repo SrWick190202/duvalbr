@@ -454,6 +454,9 @@ struct Backing {
     shown: HashMap<Place, (u32, u32)>,
     /// Tiles with nothing in them: heap and number.
     free: BTreeSet<(u32, u32)>,
+    /// Nonempty local heaps that still have free tiles. Keep a compact CPU index
+    /// so pressure can pack new allocations without relocating a live mapping.
+    partial: BTreeSet<u32>,
     /// Do not give out old spill tiles when pressure returns to Normal.
     beside: BTreeSet<(u32, u32)>,
     /// Bytes of active, individually dealt heaps requested on the card.
@@ -490,6 +493,33 @@ impl Backing {
         self.free.len() + if spill { self.beside.len() } else { 0 }
     }
 
+    fn take_tile(&mut self, spill: bool, pack: bool) -> Option<(u32, u32)> {
+        // Reopening a completely empty, low-numbered heap prevents its retirement.
+        // Prefer the lowest partial heap under pressure. Avoid scanning the pool.
+        let preferred = if pack && !spill {
+            self.partial.first().copied().filter(|&n| self.free.first().is_some_and(|&(first, _)| first < n))
+        } else {
+            None
+        };
+        let tile = if let Some(n) = preferred {
+            let &tile = self.free.range((n, 0)..=(n, u32::MAX)).next()?;
+            self.free.remove(&tile);
+            tile
+        } else {
+            self.free_in(spill).pop_first()?
+        };
+        let heap = &mut self.heaps[tile.0 as usize];
+        heap.used += 1;
+        if !spill {
+            if heap.used as u64 == HEAP / GRANULE {
+                self.partial.remove(&tile.0);
+            } else if heap.used == 1 {
+                self.partial.insert(tile.0);
+            }
+        }
+        Some(tile)
+    }
+
     fn users(&self, g: u64) -> u32 {
         self.held.get(&g).map_or(0, |h| h.users)
     }
@@ -517,6 +547,13 @@ impl Backing {
         }
         self.places.remove(&g);
         heap.used -= 1;
+        if !spill {
+            if heap.used == 0 {
+                self.partial.remove(&tile.0);
+            } else if u64::from(heap.used) + 1 == HEAP / GRANULE {
+                self.partial.insert(tile.0);
+            }
+        }
         if heap.used == 0 {
             self.empty.push_back((now, tile.0, Instant::now()));
         }
@@ -2216,9 +2253,8 @@ impl Space {
                         self.counts.at_once.fetch_add(1, Relaxed);
                         slow::spent(On::Heaps, hurry.elapsed());
                     }
-                    // (The first ones first: the heaps behind them run empty.)
-                    let tile = b.free_in(spill).pop_first().ok_or_else(|| undo(b, &fresh, "no tile".into()))?;
-                    b.heaps[tile.0 as usize].used += 1;
+                    let tile = b.take_tile(spill, limit::pressure() == Pressure::Tight)
+                        .ok_or_else(|| undo(b, &fresh, "no tile".into()))?;
                     b.places.insert(g, tile);
                 }
                 runs.add(g / PER, 0, (g % PER) as u32, b.places[&g]);
@@ -3438,6 +3474,42 @@ mod tests {
             (0..32).for_each(|n| drop(textures.of(0x1000 * (n + 1), &shape).expect("a texture")));
             println!("{name}: {:.0} us each; {}", began.elapsed().as_secs_f64() * 1e6 / 32.0, textures.line().chars().take(40).collect::<String>());
         }
+    }
+
+    #[test]
+    fn pressure_fills_partial_heaps_and_preserves_empty_ones_without_copying() {
+        let Some(gpu) = Gpu::get() else { return };
+        let space = Space::new(&gpu.device).unwrap();
+        let mut b = Backing::default();
+        let per = HEAP / GRANULE;
+        for _ in 0..3 {
+            Space::deal(&mut b, space.heap(HEAP).unwrap());
+        }
+        for g in 0..3 * per {
+            let tile = b.take_tile(false, false).unwrap();
+            b.places.insert(g, tile);
+        }
+        assert!(b.partial.is_empty());
+        // Return the entire first heap and half of each other heap.
+        for g in (0..per).chain((per..3 * per).step_by(2)) {
+            assert!(b.return_tile(g, 1));
+        }
+        let live = b.places.clone();
+        assert_eq!(b.partial.len(), 2);
+        for g in 0..per {
+            let tile = b.take_tile(false, true).unwrap();
+            assert_ne!(tile.0, 0);
+            b.places.insert(g, tile);
+        }
+        assert!(live.iter().all(|(g, tile)| b.places.get(g) == Some(tile)));
+        assert_eq!(b.heaps[0].used, 0);
+        assert_eq!(b.free.len() as u64, per);
+        assert!(b.partial.is_empty());
+        for g in 0..per {
+            assert!(b.return_tile(g, 2));
+        }
+        assert_eq!(b.take_tile(false, false), Some((0, 0)));
+        assert!(b.take_tile(true, true).is_none());
     }
 
     #[test]

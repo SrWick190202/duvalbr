@@ -274,7 +274,7 @@ pub unsafe fn install(base: usize, places: &Places) -> Result<(), String> {
     let descriptions = Arc::new(known(places).into_iter().map(created::List::new).collect::<Vec<_>>());
     if let Some(folder) = folder {
         let (known, r) = (descriptions.clone(), r.clone());
-        thread("pc-met".into(), Box::new(move || met.work(&folder, known, &|of| r.programs.soon(of))))?;
+        thread("pc-met".into(), Box::new(move || met.work(&folder, known, &|of| r.programs.soon(of), &|of| r.programs.nearby(of))))?;
     }
     {
         let l = lists.clone();
